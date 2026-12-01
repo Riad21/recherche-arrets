@@ -221,7 +221,7 @@ clearEl.addEventListener("click", () => {
   qEl.value = ""; clearEl.classList.remove("on"); run(); qEl.focus();
 });
 
-fetch("stops.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+fetch("stops.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
   buildIndex(data);
   const q = document.getElementById("q");
   q.disabled = false; q.focus();
