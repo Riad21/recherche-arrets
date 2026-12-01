@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""
+Construit stops.json pour la page de recherche d'arrêts.
+
+Source : jeu de données RTCM (Métropole Aix-Marseille-Provence + Bouches-du-Rhône)
+sur data.gouv.fr. Le script :
+  1. liste toutes les ressources du jeu de données et télécharge celles qui sont des GTFS
+     (ZIP contenant un stops.txt) — les fichiers NEPTUNE / SIRI sont ignorés ;
+  2. extrait les arrêts physiques (quais), les lignes qui les desservent et repère
+     les arrêts « sur appel » (pickup_type / drop_off_type = 2 dans stop_times.txt) ;
+  3. dédoublonne les arrêts présents dans plusieurs GTFS ;
+  4. calcule la commune de chaque arrêt avec les contours de geo.api.gouv.fr
+     (13 + départements limitrophes) ;
+  5. écrit stops.json.
+
+Uniquement la bibliothèque standard Python (3.9+) : aucune dépendance à installer.
+
+Usage :
+  python3 build_stops.py                      # tout le jeu de données
+  python3 build_stops.py --gtfs a.zip b.zip   # GTFS locaux uniquement (test)
+"""
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+import unicodedata
+import urllib.request
+import zipfile
+from datetime import date
+from pathlib import Path
+
+DATASET_API = (
+    "https://www.data.gouv.fr/api/1/datasets/"
+    "reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone/"
+)
+# 13 + limitrophes (84 Vaucluse, 83 Var, 30 Gard) + 04 par sécurité (lignes Cartreize longues)
+DEPARTEMENTS = ["13", "84", "83", "30", "04"]
+GEO_URL = (
+    "https://geo.api.gouv.fr/departements/{}/communes"
+    "?format=geojson&geometry=contour&fields=nom,code"
+)
+FLEX_FILES = ("locations.geojson", "booking_rules.txt", "location_groups.txt")
+TAD_WORDS = re.compile(r"\b(tad|appel|a la demande|transport a la demande)\b")
+
+CACHE = Path("cache")
+
+
+# ---------------------------------------------------------------- utilitaires
+def http_get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "recherche-arrets/1.0"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return r.read()
+
+
+def cached_get(url: str, name: str) -> bytes:
+    CACHE.mkdir(exist_ok=True)
+    path = CACHE / name
+    if path.exists():
+        return path.read_bytes()
+    print(f"  ↓ {name}", file=sys.stderr)
+    data = http_get(url)
+    path.write_bytes(data)
+    return data
+
+
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFD", s or "")
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = re.sub(r"[^a-z0-9]+", " ", s.lower())
+    return s.strip()
+
+
+def read_csv(zf: zipfile.ZipFile, filename: str):
+    """Itère sur les lignes d'un fichier GTFS (même s'il est dans un sous-dossier)."""
+    member = next((n for n in zf.namelist() if n.split("/")[-1] == filename), None)
+    if member is None:
+        return
+    with zf.open(member) as raw:
+        text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+        yield from csv.DictReader(text)
+
+
+def has_file(zf: zipfile.ZipFile, filename: str) -> bool:
+    return any(n.split("/")[-1] == filename for n in zf.namelist())
+
+
+# ---------------------------------------------------------------- sources GTFS
+def dataset_gtfs_sources():
+    """Retourne [(titre, bytes_zip)] pour chaque ressource GTFS du jeu de données."""
+    meta = json.loads(http_get(DATASET_API))
+    out = []
+    for res in meta.get("resources", []):
+        fmt = (res.get("format") or "").lower()
+        if fmt not in ("gtfs", "zip"):
+            continue
+        title = res.get("title") or res["id"]
+        try:
+            data = cached_get(res["url"], f"{res['id']}.zip")
+            zf = zipfile.ZipFile(io.BytesIO(data))
+        except Exception as e:  # ressource indisponible ou pas un ZIP
+            print(f"  ✗ {title} : {e}", file=sys.stderr)
+            continue
+        if has_file(zf, "stops.txt"):
+            out.append((title, zf))
+        else:
+            print(f"  – {title} : pas un GTFS (ignoré)", file=sys.stderr)
+    return out
+
+
+def local_gtfs_sources(paths):
+    return [(Path(p).stem, zipfile.ZipFile(p)) for p in paths]
+
+
+# ---------------------------------------------------------------- extraction
+def extract(title: str, zf: zipfile.ZipFile):
+    """Retourne une liste de dicts d'arrêts physiques pour un GTFS."""
+    flex = [f for f in FLEX_FILES if has_file(zf, f)]
+    if flex:
+        print(f"  ⚠ {title} : fichiers GTFS-Flex présents {flex} (zones TAD non gérées)",
+              file=sys.stderr)
+
+    stations = {}
+    quais = {}
+    for r in read_csv(zf, "stops.txt"):
+        lt = (r.get("location_type") or "0").strip() or "0"
+        if lt == "1":
+            stations[r["stop_id"]] = r.get("stop_name", "")
+        elif lt == "0":
+            try:
+                lat, lon = float(r["stop_lat"]), float(r["stop_lon"])
+            except (KeyError, ValueError):
+                continue
+            quais[r["stop_id"]] = {
+                "id": r["stop_id"],
+                "name": (r.get("stop_name") or "").strip(),
+                "lat": lat,
+                "lon": lon,
+                "parent": r.get("parent_station") or "",
+                "code": (r.get("stop_code") or "").strip(),
+            }
+
+    # lignes par arrêt + repérage « sur appel »
+    agencies = {a.get("agency_id", ""): a.get("agency_name", "") for a in read_csv(zf, "agency.txt")}
+    routes = {}
+    route_tad = set()
+    route_agency = {}
+    for r in read_csv(zf, "routes.txt"):
+        label = (r.get("route_short_name") or r.get("route_long_name") or "").strip()
+        routes[r["route_id"]] = label
+        route_agency[r["route_id"]] = agencies.get(r.get("agency_id", ""), "")
+        if TAD_WORDS.search(norm(f"{r.get('route_short_name','')} {r.get('route_long_name','')} {r.get('route_desc','')}")):
+            route_tad.add(r["route_id"])
+    trip_route = {t["trip_id"]: t["route_id"] for t in read_csv(zf, "trips.txt")}
+
+    stop_routes = {}
+    stop_tad = set()
+    for st in read_csv(zf, "stop_times.txt"):
+        sid = st["stop_id"]
+        rid = trip_route.get(st["trip_id"])
+        if rid:
+            stop_routes.setdefault(sid, set()).add(rid)
+            if rid in route_tad:
+                stop_tad.add(sid)
+        if st.get("pickup_type") == "2" or st.get("drop_off_type") == "2":
+            stop_tad.add(sid)
+
+    out = []
+    for sid, q in quais.items():
+        rids = stop_routes.get(sid, set())
+        nets = {route_agency.get(r) for r in rids if route_agency.get(r)} or {title}
+        out.append({
+            **q,
+            "station": stations.get(q["parent"], ""),
+            "lines": {routes[r] for r in rids if routes.get(r)},
+            "networks": nets,
+            "tad": sid in stop_tad,
+            "served": bool(rids),
+        })
+    return out
+
+
+# ---------------------------------------------------------------- communes
+def load_communes():
+    communes = []
+    for dep in DEPARTEMENTS:
+        gj = json.loads(cached_get(GEO_URL.format(dep), f"communes_{dep}.geojson"))
+        for f in gj["features"]:
+            g = f["geometry"]
+            polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+            xs = [p[0] for poly in polys for p in poly[0]]
+            ys = [p[1] for poly in polys for p in poly[0]]
+            communes.append({
+                "nom": f["properties"]["nom"],
+                "code": f["properties"]["code"],
+                "polys": polys,
+                "bbox": (min(xs), min(ys), max(xs), max(ys)),
+            })
+    return communes
+
+
+def in_ring(x, y, ring):
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def find_commune(lon, lat, communes):
+    for c in communes:
+        x0, y0, x1, y1 = c["bbox"]
+        if not (x0 <= lon <= x1 and y0 <= lat <= y1):
+            continue
+        for poly in c["polys"]:
+            if in_ring(lon, lat, poly[0]) and not any(in_ring(lon, lat, h) for h in poly[1:]):
+                return c
+    return None
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gtfs", nargs="*", help="GTFS locaux (sinon : tout le jeu data.gouv.fr)")
+    ap.add_argument("--out", default="stops.json")
+    args = ap.parse_args()
+
+    print("Sources GTFS…", file=sys.stderr)
+    sources = local_gtfs_sources(args.gtfs) if args.gtfs else dataset_gtfs_sources()
+    if not sources:
+        sys.exit("Aucun GTFS trouvé.")
+
+    merged = {}
+    for title, zf in sources:
+        stops = extract(title, zf)
+        print(f"  ✓ {title} : {len(stops)} quais", file=sys.stderr)
+        for s in stops:
+            key = (norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))
+            if key in merged:
+                m = merged[key]
+                m["lines"] |= s["lines"]
+                m["networks"] |= s["networks"]
+                m["tad"] = m["tad"] or s["tad"]
+                m["served"] = m["served"] or s["served"]
+                m["code"] = m["code"] or s["code"]
+            else:
+                merged[key] = s
+
+    print("Communes…", file=sys.stderr)
+    communes = load_communes()
+    rows, sans_commune = [], 0
+    for s in merged.values():
+        c = find_commune(s["lon"], s["lat"], communes)
+        if c is None:
+            sans_commune += 1
+        rows.append([
+            s["name"],
+            round(s["lat"], 6),
+            round(s["lon"], 6),
+            c["nom"] if c else "",
+            c["code"] if c else "",
+            " ".join(sorted(s["lines"], key=lambda x: (len(x), x))),
+            ", ".join(sorted(s["networks"])),
+            1 if s["tad"] else 0,
+            s["code"],
+            s["id"],
+        ])
+    rows.sort(key=lambda r: (r[3], r[0]))
+
+    payload = {
+        "generated": date.today().isoformat(),
+        "fields": ["name", "lat", "lon", "commune", "insee", "lines", "networks", "tad", "code", "id"],
+        "stops": rows,
+    }
+    Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                              encoding="utf-8")
+
+    print(f"\n{len(rows)} arrêts écrits dans {args.out}", file=sys.stderr)
+    print(f"  sans commune trouvée : {sans_commune}", file=sys.stderr)
+    print(f"  repérés « sur appel » : {sum(r[7] for r in rows)}", file=sys.stderr)
+    print(f"  non desservis (aucun horaire) : {sum(1 for s in merged.values() if not s['served'])}",
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
