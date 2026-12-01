@@ -35,8 +35,10 @@ Communes…
   ↓ communes_83.geojson
   ↓ communes_30.geojson
   ↓ communes_04.geojson
+  ↓ communes_05.geojson
+  ↓ communes_06.geojson
 
 10293 arrêts écrits dans site/stops.json
-  sans commune trouvée : 201
+  sans commune trouvée : 20
   repérés « sur appel » : 290
   non desservis (aucun horaire) : 73
