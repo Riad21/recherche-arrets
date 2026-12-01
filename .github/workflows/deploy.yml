@@ -31,6 +31,7 @@ jobs:
           python build_stops.py --out site/stops.json 2>&1 | tee site/stats.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp index.html site/
+          cp logo-urbaneo.png site/ 2>/dev/null || true
       - name: Archiver les données dans le dépôt (dossier data/)
         run: |
           mkdir -p data

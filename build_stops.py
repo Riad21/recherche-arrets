@@ -237,11 +237,35 @@ def nearest_commune(lon, lat, communes, max_deg=0.02):
     return best
 
 
+def load_extra(path: Path):
+    """Arrêts absents du GTFS, saisis à la main : code,nom,commune,lat,lon[,note]."""
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8-sig")
+    delim = ";" if text.splitlines()[0].count(";") > text.splitlines()[0].count(",") else ","
+    out = []
+    for r in csv.DictReader(io.StringIO(text), delimiter=delim):
+        try:
+            lat = float((r.get("lat") or "").replace(",", ".").strip())
+            lon = float((r.get("lon") or "").replace(",", ".").strip())
+        except ValueError:
+            continue  # coordonnées pas encore relevées
+        code = (r.get("code") or "").strip()
+        out.append({
+            "name": (r.get("nom") or "").strip(), "lat": lat, "lon": lon,
+            "codes": {code} if code else set(), "ids": {f"MANUEL-{code}"} if code else set(),
+            "lines": set(), "networks": {"Ajout manuel"}, "tad": set(), "served": True,
+            "commune_hint": (r.get("commune") or "").strip(),
+        })
+    return out
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gtfs", nargs="*", help="GTFS locaux (sinon : tout le jeu data.gouv.fr)")
     ap.add_argument("--out", default="stops.json")
+    ap.add_argument("--extra", default="extra_stops.csv", help="arrêts ajoutés à la main")
     args = ap.parse_args()
 
     print("Sources GTFS…", file=sys.stderr)
@@ -266,11 +290,18 @@ def main():
             else:
                 merged[key] = s
 
+    extra = load_extra(Path(args.extra))
+    for s in extra:
+        merged[(norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))] = s
+    print(f"  ✓ ajouts manuels ({args.extra}) : {len(extra)} arrêts", file=sys.stderr)
+
     print("Communes…", file=sys.stderr)
     communes = load_communes()
     rows, sans_commune = [], 0
     for s in merged.values():
         c = find_commune(s["lon"], s["lat"], communes) or nearest_commune(s["lon"], s["lat"], communes)
+        if c is None and s.get("commune_hint"):
+            c = {"nom": s["commune_hint"], "code": ""}
         if c is None:
             sans_commune += 1
         rows.append([

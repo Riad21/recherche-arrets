@@ -10,8 +10,17 @@
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { position:sticky; top:0; z-index:2; background:var(--accent); padding:12px 12px 10px; padding-top:max(12px, env(safe-area-inset-top)); }
-  h1 { margin:0 0 8px; font-size:15px; font-weight:600; color:#cfe0ee; letter-spacing:.02em; }
-  #q { width:100%; font-size:18px; padding:12px 14px; border:0; border-radius:10px; outline:none; }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .logo { height:34px; width:auto; background:#fff; border-radius:6px; padding:3px 6px; }
+  .logo-txt { font-weight:800; font-size:18px; color:#fff; letter-spacing:.04em; }
+  .brand-txt { line-height:1.2; }
+  h1 { margin:0; font-size:15px; font-weight:600; color:#fff; }
+  .author { font-size:12px; color:#cfe0ee; }
+  .search { position:relative; }
+  #q { width:100%; font-size:18px; padding:12px 46px 12px 14px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; }
+  #q::-webkit-search-cancel-button { display:none; }
+  #clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; border-radius:50%; background:#dfe5eb; color:#33475b; font-size:20px; line-height:36px; padding:0; display:none; }
+  #clear.on { display:block; }
   #status { color:#cfe0ee; font-size:13px; margin-top:6px; min-height:1em; }
   main { padding:10px; max-width:720px; margin:0 auto; }
   .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
@@ -21,6 +30,7 @@
   .b { font-size:12px; padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
   .b.tad { background:#fdecd3; color:var(--tad); font-weight:600; }
   .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0 8px 8px 0; padding-bottom:8px; }
   .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
   .coords { font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; width:100%; text-align:left; color:var(--ink); }
   .actions { display:flex; gap:8px; margin-top:8px; }
@@ -32,8 +42,17 @@
 </head>
 <body>
 <header>
-  <h1>Recherche d'arrêts — 13 &amp; limitrophes</h1>
-  <input id="q" type="search" placeholder="Nom de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+  <div class="brand">
+    <img class="logo" src="logo-urbaneo.png" alt="Urbanéo" onerror="this.outerHTML='<span class=&quot;logo-txt&quot;>URBANÉO</span>'">
+    <div class="brand-txt">
+      <h1>Recherche d'arrêts de bus</h1>
+      <div class="author">Riad DRAOUI</div>
+    </div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Nom ou code de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
+    <button id="clear" type="button" aria-label="Effacer la recherche">×</button>
+  </div>
   <div id="status">Chargement des arrêts…</div>
 </header>
 <main id="results"></main>
@@ -88,7 +107,9 @@ function buildIndex(data) {
             quais: [], tad: new Set(), networks: new Set() };
       map.set(key, g);
     }
-    g.quais.push({ lat: r[F.lat], lon: r[F.lon], lines: r[F.lines], code: String(r[F.code] || ""), id: String(r[F.id] || "") });
+    const code = String(r[F.code] || ""), id = String(r[F.id] || "");
+    const codes = [...new Set([...code.split(" "), ...id.replace(/\D+/g, " ").split(" ").filter(t => t.length >= 4)].filter(Boolean))];
+    g.quais.push({ lat: r[F.lat], lon: r[F.lon], lines: r[F.lines], codes });
     for (const l of String(r[F.tad] || "").split(", ")) if (l) g.tad.add(l);
     for (const n of (r[F.networks] || "").split(", ")) if (n) g.networks.add(n);
   }
@@ -115,7 +136,7 @@ function search(q, fuzzy) {
   if (!qN) return [];
   // Recherche par code (ex. code mobilier de la feuille de tournée) : correspondance exacte
   if (/^\d{3,}$/.test(qN)) {
-    const hit = p => p.code.split(" ").includes(qN) || p.id.replace(/\D+/g, " ").split(" ").includes(qN);
+    const hit = p => p.codes.includes(qN);
     const byCode = GROUPS.filter(g => g.quais.some(hit));
     if (byCode.length) return byCode;
   }
@@ -140,9 +161,9 @@ function search(q, fuzzy) {
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function render(groups, fuzzy) {
+function render(groups, fuzzy, codeQ) {
   const el = document.getElementById("results");
-  if (!groups.length) { el.innerHTML = '<div class="empty">Aucun arrêt trouvé.</div>'; return; }
+  if (!groups.length) { el.innerHTML = '<div class="empty">Aucun arrêt trouvé.<br><small>Il est peut-être absent des données officielles : ajoute-le dans extra_stops.csv.</small></div>'; return; }
   const shown = groups.slice(0, MAX_GROUPS);
   el.innerHTML = (fuzzy ? '<div class="empty" style="padding:4px">Résultats approchés (orthographe corrigée)</div>' : "") +
     shown.map(g => `
@@ -155,8 +176,9 @@ function render(groups, fuzzy) {
       </div>
       ${g.quais.map((p, i) => {
         const ll = `${p.lat},${p.lon}`;
-        return `<div class="quai">
-          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.code ? " · code " + esc(p.code.split(" ").join(" / ")) : ""}</div>
+        const m = codeQ && p.codes.includes(codeQ);
+        return `<div class="quai${m ? " match" : ""}">
+          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
           <button class="coords" data-ll="${ll}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
           <div class="actions">
             <a class="gm" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
@@ -175,7 +197,8 @@ function run() {
   let r = search(q, false), fuzzy = false;
   if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
   st.textContent = `${r.length} résultat${r.length > 1 ? "s" : ""}`;
-  render(r, fuzzy);
+  const qN = norm(q);
+  render(r, fuzzy, /^\d{3,}$/.test(qN) ? qN : "");
 }
 
 document.getElementById("results").addEventListener("click", async e => {
@@ -186,14 +209,22 @@ document.getElementById("results").addEventListener("click", async e => {
 });
 
 let timer;
-document.getElementById("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+const qEl = document.getElementById("q"), clearEl = document.getElementById("clear");
+qEl.addEventListener("input", () => {
+  clearEl.classList.toggle("on", qEl.value.length > 0);
+  clearTimeout(timer); timer = setTimeout(run, 120);
+});
+qEl.addEventListener("keydown", e => { if (e.key === "Enter") qEl.blur(); });  // ferme le clavier iPhone
+clearEl.addEventListener("click", () => {
+  qEl.value = ""; clearEl.classList.remove("on"); run(); qEl.focus();
+});
 
 fetch("stops.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
   buildIndex(data);
   const q = document.getElementById("q");
   q.disabled = false; q.focus();
   document.getElementById("status").textContent = `${GROUPS.length} arrêts chargés`;
-  document.getElementById("foot").textContent = `Données RTCM (data.gouv.fr, Licence Ouverte) · générées le ${data.generated}`;
+  document.getElementById("foot").textContent = `Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) · générées le ${data.generated}`;
 }).catch(err => {
   document.getElementById("status").textContent = "Erreur de chargement de stops.json (" + err.message + ")";
 });
