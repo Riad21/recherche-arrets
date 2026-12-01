@@ -9,9 +9,11 @@ sur data.gouv.fr. Le script :
   2. extrait les arrêts physiques (quais), les lignes qui les desservent et repère
      les arrêts « sur appel » (pickup_type / drop_off_type = 2 dans stop_times.txt) ;
   3. dédoublonne les arrêts présents dans plusieurs GTFS ;
-  4. calcule la commune de chaque arrêt avec les contours de geo.api.gouv.fr
+  4. ajoute en source supplémentaire les arrêts OpenStreetMap absents des données
+     officielles (+ extra_stops.csv pour les ajouts manuels) ;
+  5. calcule la commune de chaque arrêt avec les contours de geo.api.gouv.fr
      (13 + départements limitrophes) ;
-  5. écrit stops.json.
+  6. écrit stops.json.
 
 Uniquement la bibliothèque standard Python (3.9+) : aucune dépendance à installer.
 
@@ -26,6 +28,7 @@ import json
 import re
 import sys
 import unicodedata
+import urllib.parse
 import urllib.request
 import zipfile
 from datetime import date
@@ -45,6 +48,23 @@ FLEX_FILES = ("locations.geojson", "booking_rules.txt", "location_groups.txt")
 TAD_WORDS = re.compile(r"\b(tad|appel|a la demande|transport a la demande)\b")
 
 CACHE = Path("cache")
+
+# OpenStreetMap (source supplémentaire) : 13 + marges sur les départements voisins
+OSM_BBOX = (43.10, 4.10, 44.00, 6.00)  # sud, ouest, nord, est
+OVERPASS_URLS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
+OSM_QUERY = """
+[out:json][timeout:180];
+(
+  nwr["highway"="bus_stop"]["name"]({s},{w},{n},{e});
+  nwr["public_transport"="platform"]["bus"="yes"]["name"]({s},{w},{n},{e});
+);
+out center tags;
+"""
+OSM_SAME_SPOT_M = 40     # un arrêt officiel à moins de 40 m = même arrêt
+OSM_SAME_NAME_M = 150    # même nom à moins de 150 m = même arrêt
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -260,12 +280,77 @@ def load_extra(path: Path):
     return out
 
 
+def fetch_osm():
+    """Retourne les éléments OSM (dict JSON Overpass) ou None si indisponible."""
+    s_, w, n, e = OSM_BBOX
+    body = urllib.parse.urlencode({"data": OSM_QUERY.format(s=s_, w=w, n=n, e=e)}).encode()
+    for url in OVERPASS_URLS:
+        try:
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "recherche-arrets/1.0"})
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.loads(r.read())
+        except Exception as ex:
+            print(f"  ✗ Overpass {url} : {ex}", file=sys.stderr)
+    return None
+
+
+def osm_stops(data):
+    out = []
+    for el in (data or {}).get("elements", []):
+        t = el.get("tags", {})
+        lat = el.get("lat", el.get("center", {}).get("lat"))
+        lon = el.get("lon", el.get("center", {}).get("lon"))
+        name = (t.get("name") or "").strip()
+        if lat is None or lon is None or not name:
+            continue
+        codes = {v.strip() for k, v in t.items()
+                 if (k == "ref" or k.startswith("ref:") or k == "local_ref") and v.strip()}
+        lines = {x.strip() for x in re.split(r"[;,]", t.get("route_ref", "")) if x.strip()}
+        out.append({
+            "name": name, "lat": float(lat), "lon": float(lon),
+            "codes": codes, "ids": {f"OSM-{el['type']}-{el['id']}"},
+            "lines": lines, "networks": {"OpenStreetMap"}, "tad": set(), "served": True,
+        })
+    return out
+
+
+def add_supplementary(merged, extra_stops, label):
+    """Ajoute seulement les arrêts absents (ni même endroit, ni même nom tout près)."""
+    m_lat, m_lon = 111_000, 81_000  # mètres par degré à ~43,5° N
+    grid = {}
+    for s in merged.values():
+        grid.setdefault((round(s["lat"], 2), round(s["lon"], 2)), []).append(s)
+
+    def known(s):
+        for dl in (-0.01, 0, 0.01):
+            for dn in (-0.01, 0, 0.01):
+                for o in grid.get((round(s["lat"] + dl, 2), round(s["lon"] + dn, 2)), ()):
+                    d = ((o["lat"] - s["lat"]) * m_lat) ** 2 + ((o["lon"] - s["lon"]) * m_lon) ** 2
+                    if d < OSM_SAME_SPOT_M ** 2:
+                        return True
+                    if d < OSM_SAME_NAME_M ** 2 and norm(o["name"]) == norm(s["name"]):
+                        return True
+        return False
+
+    added = 0
+    for s in extra_stops:
+        if known(s):
+            continue
+        merged[(norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))] = s
+        grid.setdefault((round(s["lat"], 2), round(s["lon"], 2)), []).append(s)
+        added += 1
+    print(f"  ✓ {label} : {len(extra_stops)} arrêts lus, {added} absents des données officielles ajoutés",
+          file=sys.stderr)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gtfs", nargs="*", help="GTFS locaux (sinon : tout le jeu data.gouv.fr)")
     ap.add_argument("--out", default="stops.json")
     ap.add_argument("--extra", default="extra_stops.csv", help="arrêts ajoutés à la main")
+    ap.add_argument("--no-osm", action="store_true", help="ne pas interroger OpenStreetMap")
+    ap.add_argument("--osm-file", help="réponse Overpass locale (tests)")
     args = ap.parse_args()
 
     print("Sources GTFS…", file=sys.stderr)
@@ -294,6 +379,14 @@ def main():
     for s in extra:
         merged[(norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))] = s
     print(f"  ✓ ajouts manuels ({args.extra}) : {len(extra)} arrêts", file=sys.stderr)
+
+    if not args.no_osm:
+        print("OpenStreetMap…", file=sys.stderr)
+        data = json.loads(Path(args.osm_file).read_text()) if args.osm_file else fetch_osm()
+        if data is None:
+            print("  ⚠ OSM indisponible : génération sans cette source", file=sys.stderr)
+        else:
+            add_supplementary(merged, osm_stops(data), "OpenStreetMap")
 
     print("Communes…", file=sys.stderr)
     communes = load_communes()

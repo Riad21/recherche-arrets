@@ -29,6 +29,8 @@
   .badges { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
   .b { font-size:12px; padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
   .b.tad { background:#fdecd3; color:var(--tad); font-weight:600; }
+  .b.osm { background:#e6f4ea; color:#1e6b34; }
+  .b.man { background:#ede9fe; color:#5b21b6; }
   .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
   .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0 8px 8px 0; padding-bottom:8px; }
   .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
@@ -172,7 +174,7 @@ function render(groups, fuzzy, codeQ) {
       <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " · " + esc(g.insee.slice(0,2)) : ""}</div>
       <div class="badges">
         ${g.tad.size ? `<span class="b tad">Sur appel : ${esc([...g.tad].join(", "))}</span>` : ""}
-        ${[...g.networks].map(n => `<span class="b">${esc(n)}</span>`).join("")}
+        ${[...g.networks].map(n => `<span class="b${n === "OpenStreetMap" ? " osm" : n === "Ajout manuel" ? " man" : ""}">${esc(n)}</span>`).join("")}
       </div>
       ${g.quais.map((p, i) => {
         const ll = `${p.lat},${p.lon}`;
@@ -224,7 +226,7 @@ fetch("stops.json").then(r => { if (!r.ok) throw new Error(r.status); return r.j
   const q = document.getElementById("q");
   q.disabled = false; q.focus();
   document.getElementById("status").textContent = `${GROUPS.length} arrêts chargés`;
-  document.getElementById("foot").textContent = `Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) · générées le ${data.generated}`;
+  document.getElementById("foot").textContent = `Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · générées le ${data.generated}`;
 }).catch(err => {
   document.getElementById("status").textContent = "Erreur de chargement de stops.json (" + err.message + ")";
 });
