@@ -1,8 +1,11 @@
 /**
  * Journal des usages de la page « Recherche d'arrêts ».
- * À coller dans Extensions > Apps Script d'un Google Sheet, puis
- * Déployer > Nouveau déploiement > Application Web (exécuter en tant que : moi,
- * accès : tout le monde). L'URL obtenue va dans LOG_URL (index.html).
+ * 1. script.google.com > Nouveau projet > coller ce code > Enregistrer
+ * 2. Déployer > Nouveau déploiement > type « Application Web »
+ *    Exécuter en tant que : moi — Qui a accès : tout le monde > Déployer > Autoriser
+ * 3. L'URL obtenue (…/exec) va dans LOG_URL (index.html).
+ * Le Google Sheet « Journal recherche arrêts » est créé dans ton Drive au premier événement
+ * (ou utilise la feuille à laquelle le script est rattaché).
  */
 const SHEET_NAME = "logs";
 const HEADERS = [
@@ -16,7 +19,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getSpreadsheet_();
     const sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
     if (sh.getLastRow() === 0) {
       sh.appendRow(HEADERS);
@@ -32,6 +35,23 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function getSpreadsheet_() {
+  const bound = SpreadsheetApp.getActiveSpreadsheet();
+  if (bound) return bound;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create("Journal recherche arrêts");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
+// Lancer une fois depuis l'éditeur (▶ Exécuter) : crée le Google Sheet et affiche son lien.
+function setup() {
+  const ss = getSpreadsheet_();
+  Logger.log(ss.getUrl());
 }
 
 // Coupe les valeurs trop longues et neutralise les formules (=, +, -, @).
