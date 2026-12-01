@@ -1,0 +1,42 @@
+Sources GTFS…
+  ↓ 0d9a808a-9a9b-4fa1-b04f-339bbf2cfeb1.zip
+  ↓ 304e9bce-2f14-417f-a02e-3b3827de8d5f.zip
+  ↓ e8a86701-6359-45de-bee5-95e648ec04e3.zip
+  ↓ 7eef6ec9-9ebb-44f2-becb-2efc522522d6.zip
+  ↓ 3fc0ab9d-e7a3-4728-ac2b-be55d927e757.zip
+  ↓ 42b6ba26-f817-455b-8ba2-fa30c100fff4.zip
+  ↓ d61403a1-7694-4a04-a229-044a43aff5c7.zip
+  ↓ 2bbfc260-c908-4242-9796-c30cb36511ea.zip
+  ↓ 05c200aa-798d-4660-bae7-3bf77e551c4c.zip
+  ↓ c671fcc9-fe50-4bee-bed0-78e6443c1010.zip
+  ↓ cde22673-d7e4-4cbd-837f-3c8bd9fb2f9b.zip
+  ↓ 2316529b-3075-4013-8b85-46777fefd56e.zip
+  ↓ ab931edc-0bc1-4c66-960a-dc546b46df03.zip
+  ↓ 10e025a1-9048-4c19-925a-466b2a79232f.zip
+  ↓ 9b44cd04-63b5-46e7-a1f8-d5c1c9151d5a.zip
+  ✓ Référentiel complet (tous les réseaux) : 10085 quais
+  ✓ GTFS CIOTABUS : 208 quais
+  ✓ GTFS SANPROVENCE Ulysse (Navette Mille Sabords inclus)  : 1057 quais
+  ✓ GTFS RTM : 2747 quais
+  ✓ GTFS Libébus : 585 quais
+  ✓ GTFS Bus des collines : 39 quais
+  ✓ GTFS Les bus des Cigales : 66 quais
+  ✓ GTFS  Les bus de la Marcouline : 162 quais
+  ✓ GTFS Les bus de la Côte Bleue : 250 quais
+  ✓ GTFS Les bus de l'étang : 836 quais
+  ✓ GTFS Agglobus - Les lignes de l'agglo : 578 quais
+  ✓ GTFS Frioul if express : 5 quais
+  ✓ GTFS CPA : 1545 quais
+  ✓ GTFS CG13 Cartreize : 1014 quais
+  ✓ GTFS AIXENBUS  : 894 quais
+Communes…
+  ↓ communes_13.geojson
+  ↓ communes_84.geojson
+  ↓ communes_83.geojson
+  ↓ communes_30.geojson
+  ↓ communes_04.geojson
+
+10293 arrêts écrits dans site/stops.json
+  sans commune trouvée : 201
+  repérés « sur appel » : 290
+  non desservis (aucun horaire) : 73
