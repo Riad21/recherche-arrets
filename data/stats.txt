@@ -29,6 +29,7 @@ Sources GTFS…
   ✓ GTFS CPA : 1545 quais
   ✓ GTFS CG13 Cartreize : 1014 quais
   ✓ GTFS AIXENBUS  : 894 quais
+  ✓ ajouts manuels (extra_stops.csv) : 0 arrêts
 Communes…
   ↓ communes_13.geojson
   ↓ communes_84.geojson
