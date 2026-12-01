@@ -36,7 +36,7 @@ DATASET_API = (
     "reseaux-de-transports-en-commun-de-la-metropole-daix-marseille-provence-et-des-bouches-du-rhone/"
 )
 # 13 + limitrophes (84 Vaucluse, 83 Var, 30 Gard) + 04 par sécurité (lignes Cartreize longues)
-DEPARTEMENTS = ["13", "84", "83", "30", "04"]
+DEPARTEMENTS = ["13", "84", "83", "30", "04", "05", "06"]
 GEO_URL = (
     "https://geo.api.gouv.fr/departements/{}/communes"
     "?format=geojson&geometry=contour&fields=nom,code"
@@ -133,12 +133,12 @@ def extract(title: str, zf: zipfile.ZipFile):
             except (KeyError, ValueError):
                 continue
             quais[r["stop_id"]] = {
-                "id": r["stop_id"],
+                "ids": {r["stop_id"]},
                 "name": (r.get("stop_name") or "").strip(),
                 "lat": lat,
                 "lon": lon,
                 "parent": r.get("parent_station") or "",
-                "code": (r.get("stop_code") or "").strip(),
+                "codes": {c for c in [(r.get("stop_code") or "").strip()] if c},
             }
 
     # lignes par arrêt + repérage « sur appel »
@@ -155,16 +155,15 @@ def extract(title: str, zf: zipfile.ZipFile):
     trip_route = {t["trip_id"]: t["route_id"] for t in read_csv(zf, "trips.txt")}
 
     stop_routes = {}
-    stop_tad = set()
+    stop_tad = {}  # stop_id -> lignes sur appel à cet arrêt
     for st in read_csv(zf, "stop_times.txt"):
         sid = st["stop_id"]
         rid = trip_route.get(st["trip_id"])
-        if rid:
-            stop_routes.setdefault(sid, set()).add(rid)
-            if rid in route_tad:
-                stop_tad.add(sid)
-        if st.get("pickup_type") == "2" or st.get("drop_off_type") == "2":
-            stop_tad.add(sid)
+        if not rid:
+            continue
+        stop_routes.setdefault(sid, set()).add(rid)
+        if rid in route_tad or st.get("pickup_type") == "2" or st.get("drop_off_type") == "2":
+            stop_tad.setdefault(sid, set()).add(rid)
 
     out = []
     for sid, q in quais.items():
@@ -175,7 +174,7 @@ def extract(title: str, zf: zipfile.ZipFile):
             "station": stations.get(q["parent"], ""),
             "lines": {routes[r] for r in rids if routes.get(r)},
             "networks": nets,
-            "tad": sid in stop_tad,
+            "tad": {routes[r] for r in stop_tad.get(sid, ()) if routes.get(r)},
             "served": bool(rids),
         })
     return out
@@ -223,6 +222,21 @@ def find_commune(lon, lat, communes):
     return None
 
 
+def nearest_commune(lon, lat, communes, max_deg=0.02):
+    """Repli pour les arrêts en bord de mer / de frontière (~2 km max)."""
+    best, best_d = None, max_deg ** 2
+    for c in communes:
+        x0, y0, x1, y1 = c["bbox"]
+        if not (x0 - max_deg <= lon <= x1 + max_deg and y0 - max_deg <= lat <= y1 + max_deg):
+            continue
+        for poly in c["polys"]:
+            for x, y in poly[0]:
+                d = (x - lon) ** 2 + (y - lat) ** 2
+                if d < best_d:
+                    best, best_d = c, d
+    return best
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -245,9 +259,10 @@ def main():
                 m = merged[key]
                 m["lines"] |= s["lines"]
                 m["networks"] |= s["networks"]
-                m["tad"] = m["tad"] or s["tad"]
+                m["tad"] |= s["tad"]
                 m["served"] = m["served"] or s["served"]
-                m["code"] = m["code"] or s["code"]
+                m["codes"] |= s["codes"]
+                m["ids"] |= s["ids"]
             else:
                 merged[key] = s
 
@@ -255,7 +270,7 @@ def main():
     communes = load_communes()
     rows, sans_commune = [], 0
     for s in merged.values():
-        c = find_commune(s["lon"], s["lat"], communes)
+        c = find_commune(s["lon"], s["lat"], communes) or nearest_commune(s["lon"], s["lat"], communes)
         if c is None:
             sans_commune += 1
         rows.append([
@@ -266,9 +281,9 @@ def main():
             c["code"] if c else "",
             " ".join(sorted(s["lines"], key=lambda x: (len(x), x))),
             ", ".join(sorted(s["networks"])),
-            1 if s["tad"] else 0,
-            s["code"],
-            s["id"],
+            ", ".join(sorted(s["tad"], key=lambda x: (len(x), x))),
+            " ".join(sorted(s["codes"])),
+            " ".join(sorted(s["ids"])),
         ])
     rows.sort(key=lambda r: (r[3], r[0]))
 
@@ -282,7 +297,7 @@ def main():
 
     print(f"\n{len(rows)} arrêts écrits dans {args.out}", file=sys.stderr)
     print(f"  sans commune trouvée : {sans_commune}", file=sys.stderr)
-    print(f"  repérés « sur appel » : {sum(r[7] for r in rows)}", file=sys.stderr)
+    print(f"  repérés « sur appel » : {sum(1 for r in rows if r[7])}", file=sys.stderr)
     print(f"  non desservis (aucun horaire) : {sum(1 for s in merged.values() if not s['served'])}",
           file=sys.stderr)
 

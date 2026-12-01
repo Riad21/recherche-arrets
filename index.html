@@ -85,11 +85,11 @@ function buildIndex(data) {
       const nameN = norm(r[F.name]);
       g = { name: r[F.name], commune: r[F.commune], insee: r[F.insee], nameN,
             nameT: nameN.split(" "), comT: norm(r[F.commune]).split(" ").filter(Boolean),
-            quais: [], tad: false, networks: new Set() };
+            quais: [], tad: new Set(), networks: new Set() };
       map.set(key, g);
     }
     g.quais.push({ lat: r[F.lat], lon: r[F.lon], lines: r[F.lines], code: String(r[F.code] || ""), id: String(r[F.id] || "") });
-    if (r[F.tad]) g.tad = true;
+    for (const l of String(r[F.tad] || "").split(", ")) if (l) g.tad.add(l);
     for (const n of (r[F.networks] || "").split(", ")) if (n) g.networks.add(n);
   }
   GROUPS = [...map.values()];
@@ -115,7 +115,7 @@ function search(q, fuzzy) {
   if (!qN) return [];
   // Recherche par code (ex. code mobilier de la feuille de tournée) : correspondance exacte
   if (/^\d{3,}$/.test(qN)) {
-    const hit = p => p.code === qN || p.id === qN || (qN.length >= 4 && p.id.replace(/\D+/g, " ").split(" ").includes(qN));
+    const hit = p => p.code.split(" ").includes(qN) || p.id.replace(/\D+/g, " ").split(" ").includes(qN);
     const byCode = GROUPS.filter(g => g.quais.some(hit));
     if (byCode.length) return byCode;
   }
@@ -150,13 +150,13 @@ function render(groups, fuzzy) {
       <div class="title">${esc(g.name)}</div>
       <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " · " + esc(g.insee.slice(0,2)) : ""}</div>
       <div class="badges">
-        ${g.tad ? '<span class="b tad">Sur appel / TAD</span>' : ""}
+        ${g.tad.size ? `<span class="b tad">Sur appel : ${esc([...g.tad].join(", "))}</span>` : ""}
         ${[...g.networks].map(n => `<span class="b">${esc(n)}</span>`).join("")}
       </div>
       ${g.quais.map((p, i) => {
         const ll = `${p.lat},${p.lon}`;
         return `<div class="quai">
-          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.code ? " · code " + esc(p.code) : ""}</div>
+          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.code ? " · code " + esc(p.code.split(" ").join(" / ")) : ""}</div>
           <button class="coords" data-ll="${ll}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
           <div class="actions">
             <a class="gm" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
