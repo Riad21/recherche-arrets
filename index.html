@@ -8,7 +8,8 @@
 <style>
   :root { --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed; }
   * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  html, body { height:100%; }
+  body { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   header { position:sticky; top:0; z-index:2; background:var(--accent); padding:12px 12px 10px; padding-top:max(12px, env(safe-area-inset-top)); }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
   .logo { height:34px; width:auto; background:#fff; border-radius:6px; padding:3px 6px; }
@@ -22,7 +23,7 @@
   #clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; border-radius:50%; background:#dfe5eb; color:#33475b; font-size:20px; line-height:36px; padding:0; display:none; }
   #clear.on { display:block; }
   #status { color:#cfe0ee; font-size:13px; margin-top:6px; min-height:1em; }
-  main { padding:10px; max-width:720px; margin:0 auto; }
+  main { flex:1; width:100%; padding:10px; max-width:720px; margin:0 auto; }
   .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
   .title { font-weight:650; font-size:17px; }
   .commune { color:var(--mute); font-size:14px; }
@@ -39,7 +40,7 @@
   .actions a { flex:1; text-align:center; text-decoration:none; font-weight:600; padding:11px 0; border-radius:10px; color:#fff; }
   .gm { background:#1a73e8; } .wz { background:#05c8f7; color:#06323d !important; }
   .empty { text-align:center; color:var(--mute); padding:30px 10px; }
-  footer { text-align:center; color:var(--mute); font-size:12px; padding:10px 10px 30px; }
+  footer { text-align:center; color:var(--mute); font-size:12px; padding:10px 10px max(20px, env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -63,6 +64,83 @@
 <script>
 "use strict";
 const MAX_GROUPS = 40;
+
+// ---------------------------------------------------------------- journal (Google Sheets)
+const LOG_URL = "";   // URL de l'application Web Apps Script ; vide = journal désactivé
+const SESSION_ID = Math.random().toString(36).slice(2, 10);
+const DEVICE_ID = (() => {
+  try {
+    let id = localStorage.getItem("ra_device");
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)).slice(0, 8); localStorage.setItem("ra_device", id); }
+    return id;
+  } catch { return "inconnu"; }
+})();
+
+function deviceInfo() {
+  const ua = navigator.userAgent;
+  let appareil = "Ordinateur", systeme = "", navig = "Autre";
+  let m;
+  if ((m = ua.match(/iPhone OS (\d+)_(\d+)/))) { appareil = "iPhone"; systeme = `iOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/iPad.*OS (\d+)_(\d+)/))) { appareil = "iPad"; systeme = `iPadOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/Android ([\d.]+)/))) {
+    systeme = `Android ${m[1]}`;
+    const mod = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);
+    appareil = mod && mod[1] !== "K" ? mod[1] : "Android";
+  }
+  else if (/Windows/.test(ua)) systeme = "Windows";
+  else if (/Mac OS X/.test(ua)) systeme = "macOS";
+  if (/CriOS|Chrome\//.test(ua) && !/Edg/.test(ua)) navig = "Chrome";
+  else if (/FxiOS|Firefox\//.test(ua)) navig = "Firefox";
+  else if (/Edg/.test(ua)) navig = "Edge";
+  else if (/Safari\//.test(ua)) navig = "Safari";
+  return {
+    appareil, systeme, navigateur: navig,
+    ecran: `${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`,
+    langue: navigator.language || "",
+    ecran_accueil: (navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? "oui" : "non",
+    user_agent: ua,
+  };
+}
+const DEVICE = deviceInfo();
+let DATA_VERSION = "";
+
+// Android/Chrome : modèle exact du téléphone quand le navigateur l'expose
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(v => {
+    if (v.model) DEVICE.appareil = v.model;
+    if (v.platform === "Android" && v.platformVersion) DEVICE.systeme = "Android " + v.platformVersion.split(".")[0];
+  }).catch(() => {});
+}
+
+function log(evenement, data = {}) {
+  if (!LOG_URL) return;
+  const body = JSON.stringify({
+    evenement, horodatage_client: new Date().toISOString(),
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION,
+    ...DEVICE, ...data,
+  });
+  try {
+    fetch(LOG_URL, { method: "POST", mode: "no-cors", keepalive: true,
+                     headers: { "Content-Type": "text/plain;charset=utf-8" }, body }).catch(() => {});
+  } catch {}
+}
+
+// Une recherche est journalisée quand on arrête de taper (1,5 s), pas à chaque lettre.
+let pendingSearch = null, searchTimer = null, lastLogged = "";
+function queueSearchLog(entry) {
+  pendingSearch = entry;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(flushSearchLog, 1500);
+}
+function flushSearchLog() {
+  clearTimeout(searchTimer);
+  if (pendingSearch && pendingSearch.recherche !== lastLogged) {
+    log("recherche", pendingSearch);
+    lastLogged = pendingSearch.recherche;
+  }
+  pendingSearch = null;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSearchLog(); });
 const ABBR = {
   st:"saint", ste:"sainte", sts:"saints", av:"avenue", ave:"avenue", bd:"boulevard", bld:"boulevard",
   bvd:"boulevard", che:"chemin", chem:"chemin", rte:"route", pl:"place", gal:"general", gl:"general",
@@ -165,7 +243,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 
 function render(groups, fuzzy, codeQ) {
   const el = document.getElementById("results");
-  if (!groups.length) { el.innerHTML = '<div class="empty">Aucun arrêt trouvé.<br><small>Il est peut-être absent des données officielles : ajoute-le dans extra_stops.csv.</small></div>'; return; }
+  if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
   const shown = groups.slice(0, MAX_GROUPS);
   el.innerHTML = (fuzzy ? '<div class="empty" style="padding:4px">Résultats approchés (orthographe corrigée)</div>' : "") +
     shown.map(g => `
@@ -181,10 +259,10 @@ function render(groups, fuzzy, codeQ) {
         const m = codeQ && p.codes.includes(codeQ);
         return `<div class="quai${m ? " match" : ""}">
           <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
-          <button class="coords" data-ll="${ll}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
+          <button class="coords" data-ll="${ll}" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
           <div class="actions">
-            <a class="gm" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
-            <a class="wz" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+            <a class="gm" data-action="google_maps" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
+            <a class="wz" data-action="waze" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
           </div>
         </div>`;
       }).join("")}
@@ -200,12 +278,18 @@ function run() {
   if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
   st.textContent = `${r.length} résultat${r.length > 1 ? "s" : ""}`;
   const qN = norm(q);
-  render(r, fuzzy, /^\d{3,}$/.test(qN) ? qN : "");
+  const isCode = /^\d{3,}$/.test(qN);
+  render(r, fuzzy, isCode ? qN : "");
+  queueSearchLog({ recherche: q.trim(), mode: isCode ? "code" : "nom", nb_resultats: r.length, approche: fuzzy ? "oui" : "non" });
 }
 
 document.getElementById("results").addEventListener("click", async e => {
+  const a = e.target.closest("a[data-action]");
+  if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
   const b = e.target.closest(".coords");
   if (!b) return;
+  flushSearchLog();
+  log("action", { action: "copier_coordonnees", recherche: qEl.value.trim(), ...JSON.parse(b.dataset.log) });
   try { await navigator.clipboard.writeText(b.dataset.ll); b.lastElementChild.textContent = "(copié ✓)"; }
   catch { b.lastElementChild.textContent = "(copie impossible)"; }
 });
@@ -218,15 +302,18 @@ qEl.addEventListener("input", () => {
 });
 qEl.addEventListener("keydown", e => { if (e.key === "Enter") qEl.blur(); });  // ferme le clavier iPhone
 clearEl.addEventListener("click", () => {
+  flushSearchLog();
   qEl.value = ""; clearEl.classList.remove("on"); run(); qEl.focus();
 });
 
 fetch("stops.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  DATA_VERSION = data.generated;
   buildIndex(data);
+  log("ouverture");
   const q = document.getElementById("q");
   q.disabled = false; q.focus();
   document.getElementById("status").textContent = `${GROUPS.length} arrêts chargés`;
-  document.getElementById("foot").textContent = `Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · générées le ${data.generated}`;
+  document.getElementById("foot").textContent = `Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · générées le ${data.generated}` + (LOG_URL ? " · Version de test : recherches et type d'appareil enregistrés anonymement" : "");
 }).catch(err => {
   document.getElementById("status").textContent = "Erreur de chargement de stops.json (" + err.message + ")";
 });
