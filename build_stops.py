@@ -27,6 +27,7 @@ import io
 import json
 import re
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -53,8 +54,12 @@ CACHE = Path("cache")
 OSM_BBOX = (43.10, 4.10, 44.00, 6.00)  # sud, ouest, nord, est
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
+OSM_SNAPSHOT_OUT = Path("osm_snapshot.json")          # écrit après un succès
+OSM_SNAPSHOT_PREV = Path("data") / "osm_snapshot.json"  # dernière version réussie (dépôt)
 OSM_QUERY = """
 [out:json][timeout:180];
 (
@@ -286,14 +291,32 @@ def fetch_osm():
     """Retourne les éléments OSM (dict JSON Overpass) ou None si indisponible."""
     s_, w, n, e = OSM_BBOX
     body = urllib.parse.urlencode({"data": OSM_QUERY.format(s=s_, w=w, n=n, e=e)}).encode()
-    for url in OVERPASS_URLS:
-        try:
-            req = urllib.request.Request(url, data=body, headers={"User-Agent": "recherche-arrets/1.0"})
-            with urllib.request.urlopen(req, timeout=300) as r:
-                return json.loads(r.read())
-        except Exception as ex:
-            print(f"  ✗ Overpass {url} : {ex}", file=sys.stderr)
+    for attempt in range(1, 4):
+        for url in OVERPASS_URLS:
+            try:
+                req = urllib.request.Request(url, data=body, headers={"User-Agent": "recherche-arrets/1.0"})
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    data = json.loads(r.read())
+                if len(data.get("elements", [])) < 1000:  # réponse tronquée / vide
+                    raise ValueError(f"réponse suspecte ({len(data.get('elements', []))} éléments)")
+                print(f"  ✓ Overpass {url}", file=sys.stderr)
+                return data
+            except Exception as ex:
+                print(f"  ✗ Overpass {url} (essai {attempt}) : {ex}", file=sys.stderr)
+        time.sleep(30 * attempt)
     return None
+
+
+def save_osm_snapshot(stops):
+    rows = [{**s, **{k: sorted(s[k]) for k in ("codes", "ids", "lines", "networks", "tad")}} for s in stops]
+    OSM_SNAPSHOT_OUT.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def load_osm_snapshot():
+    if not OSM_SNAPSHOT_PREV.exists():
+        return None
+    rows = json.loads(OSM_SNAPSHOT_PREV.read_text(encoding="utf-8"))
+    return [{**r, **{k: set(r[k]) for k in ("codes", "ids", "lines", "networks", "tad")}} for r in rows]
 
 
 def osm_stops(data):
@@ -385,10 +408,19 @@ def main():
     if not args.no_osm:
         print("OpenStreetMap…", file=sys.stderr)
         data = json.loads(Path(args.osm_file).read_text()) if args.osm_file else fetch_osm()
-        if data is None:
-            print("  ⚠ OSM indisponible : génération sans cette source", file=sys.stderr)
+        if data is not None:
+            stops = osm_stops(data)
+            save_osm_snapshot(stops)
         else:
-            add_supplementary(merged, osm_stops(data), "OpenStreetMap")
+            stops = load_osm_snapshot()
+            if stops is None:
+                print("  ⚠ OSM indisponible et aucune sauvegarde : génération sans cette source",
+                      file=sys.stderr)
+            else:
+                print(f"  ⚠ OSM indisponible : réutilisation de la dernière sauvegarde ({OSM_SNAPSHOT_PREV})",
+                      file=sys.stderr)
+        if stops:
+            add_supplementary(merged, stops, "OpenStreetMap")
 
     print("Communes…", file=sys.stderr)
     communes = load_communes()

@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p data
           cp site/stops.json site/stats.txt data/
+          if [ -f osm_snapshot.json ]; then cp osm_snapshot.json data/; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
