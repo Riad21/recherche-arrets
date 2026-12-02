@@ -258,7 +258,7 @@ def nearest_commune(lon, lat, communes, max_deg=0.02):
 
 
 def load_extra(path: Path):
-    """Arrêts absents du GTFS, saisis à la main : code,nom,commune,lat,lon[,note]."""
+    """Arrêts absents du GTFS, saisis à la main : code,nom,commune,lat,lon,sur_appel,note."""
     if not path.exists():
         return []
     text = path.read_text(encoding="utf-8-sig")
@@ -274,7 +274,9 @@ def load_extra(path: Path):
         out.append({
             "name": (r.get("nom") or "").strip(), "lat": lat, "lon": lon,
             "codes": {code} if code else set(), "ids": {f"MANUEL-{code}"} if code else set(),
-            "lines": set(), "networks": {"Ajout manuel"}, "tad": set(), "served": True,
+            "lines": set(), "networks": {"Ajout manuel"},
+            "tad": {"à la demande"} if (r.get("sur_appel") or "").strip().lower() in ("oui", "1", "x") else set(),
+            "served": True,
             "commune_hint": (r.get("commune") or "").strip(),
         })
     return out

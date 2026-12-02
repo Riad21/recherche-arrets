@@ -1,2 +1,3 @@
-code,nom,commune,lat,lon,note
-37921,Foux,Fuveau,43.4502831,5.5675470,OpenStreetMap - absent du GTFS
+code,nom,commune,lat,lon,sur_appel,note
+37921,Foux,Fuveau,43.4502831,5.5675470,,OpenStreetMap - absent du GTFS
+25331,Saint Marc,Lambesc,43.6583698,5.2697193,oui,relevé sur place 02/12/2026 - panneau St Marc - bus à la demande
