@@ -1,28 +1,47 @@
 == chromium (Pixel 7)
-  ✓ android : barre de progression visible pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)
-  ✓ android : liste téléchargée et disponible hors ligne — Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne
+  ✓ android : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)
+  ✓ android : liste disponible hors ligne — Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne
   ✓ android : recherche par nom
   ✓ android : recherche par code
-  ✓ android : compteur tournée = 2 — 2
-  ✓ android : 2 arrêts dans l'onglet Ma tournée — 2
+  ✓ android : champ sans mot déclenchant l'autoremplissage (nom, commune…) — search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt
+  ✓ android : aucun emoji dans la page
+  ✓ android : nouvelle liste créée via la boîte de dialogue
+  ✓ android : 3 arrêts dans « Lundi test » — 3
+  ✓ android : listes indépendantes (1 et 3 arrêts) — 1 / 3
+  ✓ android : ordre calculé par la route (OSRM) —  Ordre calculé par la route : 54,4 km · 1 h 22.
+  ✓ android : temps de trajet affiché entre les arrêts
+  ✓ android : écran « tournée en cours » ouvert — 0 / 3 arrêts faits
+  ✓ android : arrêt validé (1 / 3)
+  ✓ android : tournée reprise après fermeture de l'app
+  ✓ android : arrêt passé gardé dans « Ensuite »
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 21:42.
+  ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
-  ✓ android : hors ligne — badge affiché
-  ✓ android : hors ligne — tournée conservée
-  ✓ android : en-tête en position fixe — fixed
+  ✓ android : hors ligne — listes conservées
   ✓ android : aucune erreur JavaScript
-== webkit (iPhone 15 Pro)
-  ✓ ios : barre de progression visible pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)
-  ✓ ios : liste téléchargée et disponible hors ligne — Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne
+== webkit (iPhone 13 Pro)
+  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)
+  ✓ ios : liste disponible hors ligne — Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne
   ✓ ios : recherche par nom
   ✓ ios : recherche par code
-  ✓ ios : compteur tournée = 2 — 2
-  ✓ ios : 2 arrêts dans l'onglet Ma tournée — 2
+  ✓ ios : champ sans mot déclenchant l'autoremplissage (nom, commune…) — search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt
+  ✓ ios : aucun emoji dans la page
+  ✓ ios : nouvelle liste créée via la boîte de dialogue
+  ✓ ios : 3 arrêts dans « Lundi test » — 3
+  ✓ ios : listes indépendantes (1 et 3 arrêts) — 1 / 3
+  ✓ ios : ordre calculé par la route (OSRM) —  Ordre calculé par la route : 49,4 km · 53 min.
+  ✓ ios : temps de trajet affiché entre les arrêts
+  ✓ ios : écran « tournée en cours » ouvert — 0 / 3 arrêts faits
+  ✓ ios : arrêt validé (1 / 3)
+  ✓ ios : tournée reprise après fermeture de l'app
+  ✓ ios : arrêt passé gardé dans « Ensuite »
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 21:43.
+  ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
-  ✓ ios : hors ligne — badge affiché
-  ✓ ios : hors ligne — tournée conservée
-  ✓ ios : en-tête en position fixe — fixed
+  ✓ ios : hors ligne — listes conservées
   ✓ ios : aucune erreur JavaScript
-  ✓ android : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 611 arrêts · mise à jour ✓ · disponible hors ligne
-  ✓ ios : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 611 arrêts · disponible hors ligne
+  ✓ ios : app installée — contenu sous la zone floue (marge ≥ 60 px) — 62 px
+  ✓ android : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 582 arrêts · mise à jour · disponible hors ligne
+  ✓ ios : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 582 arrêts · disponible hors ligne
 
-24/24 vérifications OK
+43/43 vérifications OK

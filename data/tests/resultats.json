@@ -1,13 +1,13 @@
 [
  {
-  "test": "android : barre de progression visible pendant le téléchargement",
+  "test": "android : barre de progression pendant le téléchargement",
   "ok": true,
-  "detail": "Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)"
+  "detail": "Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)"
  },
  {
-  "test": "android : liste téléchargée et disponible hors ligne",
+  "test": "android : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne"
+  "detail": "Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne"
  },
  {
   "test": "android : recherche par nom",
@@ -20,14 +20,69 @@
   "detail": ""
  },
  {
-  "test": "android : compteur tournée = 2",
+  "test": "android : champ sans mot déclenchant l'autoremplissage (nom, commune…)",
   "ok": true,
-  "detail": "2"
+  "detail": "search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt"
  },
  {
-  "test": "android : 2 arrêts dans l'onglet Ma tournée",
+  "test": "android : aucun emoji dans la page",
   "ok": true,
-  "detail": "2"
+  "detail": ""
+ },
+ {
+  "test": "android : nouvelle liste créée via la boîte de dialogue",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : 3 arrêts dans « Lundi test »",
+  "ok": true,
+  "detail": "3"
+ },
+ {
+  "test": "android : listes indépendantes (1 et 3 arrêts)",
+  "ok": true,
+  "detail": "1 / 3"
+ },
+ {
+  "test": "android : ordre calculé par la route (OSRM)",
+  "ok": true,
+  "detail": " Ordre calculé par la route : 54,4 km · 1 h 22."
+ },
+ {
+  "test": "android : temps de trajet affiché entre les arrêts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : écran « tournée en cours » ouvert",
+  "ok": true,
+  "detail": "0 / 3 arrêts faits"
+ },
+ {
+  "test": "android : arrêt validé (1 / 3)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : tournée reprise après fermeture de l'app",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : arrêt passé gardé dans « Ensuite »",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : tournée terminée",
+  "ok": true,
+  "detail": "3 arrêts faits. Démarrée à 21:42."
+ },
+ {
+  "test": "android : retour à l'onglet Tournées",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : hors ligne — recherche OK",
@@ -35,19 +90,9 @@
   "detail": ""
  },
  {
-  "test": "android : hors ligne — badge affiché",
+  "test": "android : hors ligne — listes conservées",
   "ok": true,
   "detail": ""
- },
- {
-  "test": "android : hors ligne — tournée conservée",
-  "ok": true,
-  "detail": ""
- },
- {
-  "test": "android : en-tête en position fixe",
-  "ok": true,
-  "detail": "fixed"
  },
  {
   "test": "android : aucune erreur JavaScript",
@@ -55,14 +100,14 @@
   "detail": ""
  },
  {
-  "test": "ios : barre de progression visible pendant le téléchargement",
+  "test": "ios : barre de progression pendant le téléchargement",
   "ok": true,
-  "detail": "Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)"
+  "detail": "Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)"
  },
  {
-  "test": "ios : liste téléchargée et disponible hors ligne",
+  "test": "ios : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne"
+  "detail": "Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne"
  },
  {
   "test": "ios : recherche par nom",
@@ -75,14 +120,69 @@
   "detail": ""
  },
  {
-  "test": "ios : compteur tournée = 2",
+  "test": "ios : champ sans mot déclenchant l'autoremplissage (nom, commune…)",
   "ok": true,
-  "detail": "2"
+  "detail": "search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt"
  },
  {
-  "test": "ios : 2 arrêts dans l'onglet Ma tournée",
+  "test": "ios : aucun emoji dans la page",
   "ok": true,
-  "detail": "2"
+  "detail": ""
+ },
+ {
+  "test": "ios : nouvelle liste créée via la boîte de dialogue",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : 3 arrêts dans « Lundi test »",
+  "ok": true,
+  "detail": "3"
+ },
+ {
+  "test": "ios : listes indépendantes (1 et 3 arrêts)",
+  "ok": true,
+  "detail": "1 / 3"
+ },
+ {
+  "test": "ios : ordre calculé par la route (OSRM)",
+  "ok": true,
+  "detail": " Ordre calculé par la route : 49,4 km · 53 min."
+ },
+ {
+  "test": "ios : temps de trajet affiché entre les arrêts",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : écran « tournée en cours » ouvert",
+  "ok": true,
+  "detail": "0 / 3 arrêts faits"
+ },
+ {
+  "test": "ios : arrêt validé (1 / 3)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : tournée reprise après fermeture de l'app",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : arrêt passé gardé dans « Ensuite »",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : tournée terminée",
+  "ok": true,
+  "detail": "3 arrêts faits. Démarrée à 21:43."
+ },
+ {
+  "test": "ios : retour à l'onglet Tournées",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : hors ligne — recherche OK",
@@ -90,19 +190,9 @@
   "detail": ""
  },
  {
-  "test": "ios : hors ligne — badge affiché",
+  "test": "ios : hors ligne — listes conservées",
   "ok": true,
   "detail": ""
- },
- {
-  "test": "ios : hors ligne — tournée conservée",
-  "ok": true,
-  "detail": ""
- },
- {
-  "test": "ios : en-tête en position fixe",
-  "ok": true,
-  "detail": "fixed"
  },
  {
   "test": "ios : aucune erreur JavaScript",
@@ -110,13 +200,18 @@
   "detail": ""
  },
  {
+  "test": "ios : app installée — contenu sous la zone floue (marge ≥ 60 px)",
+  "ok": true,
+  "detail": "62 px"
+ },
+ {
   "test": "android : nouvelle liste détectée et appliquée",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 611 arrêts · mise à jour ✓ · disponible hors ligne"
+  "detail": "Liste du 07/12/2026 · 9 582 arrêts · mise à jour · disponible hors ligne"
  },
  {
   "test": "ios : nouvelle liste détectée et appliquée",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 611 arrêts · disponible hors ligne"
+  "detail": "Liste du 07/12/2026 · 9 582 arrêts · disponible hors ligne"
  }
 ]
