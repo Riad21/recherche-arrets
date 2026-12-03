@@ -50,14 +50,15 @@ jobs:
           cp logo-urbaneo.png site/v2/ 2>/dev/null || true
       - name: Tester la V2 (WebKit = moteur d'iOS, Chromium = Android)
         continue-on-error: true
+        timeout-minutes: 12
         run: |
-          pip install -q playwright
-          python -m playwright install --with-deps webkit chromium > /dev/null
-          rm -rf /tmp/testsite && cp -r site /tmp/testsite
-          python tests/slow_server.py /tmp/testsite 8768 &
-          sleep 2
           mkdir -p tests-out
-          python tests/test_v2.py http://127.0.0.1:8768/v2/ tests-out tous /tmp/testsite/v2 2>&1 | tee tests-out/sortie.txt
+          pip install -q playwright
+          timeout 300 python -m playwright install --with-deps webkit chromium > tests-out/installation.txt 2>&1 || echo "installation incomplète"
+          rm -rf /tmp/testsite && cp -r site /tmp/testsite
+          nohup python tests/slow_server.py /tmp/testsite 8768 > /dev/null 2>&1 &
+          sleep 2
+          timeout 360 python -u tests/test_v2.py http://127.0.0.1:8768/v2/ tests-out tous /tmp/testsite/v2 2>&1 | tee tests-out/sortie.txt || true
           echo '## Tests V2' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat tests-out/sortie.txt >> "$GITHUB_STEP_SUMMARY"

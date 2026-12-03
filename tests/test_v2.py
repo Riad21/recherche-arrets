@@ -26,14 +26,16 @@ results = []
 
 def check(name, cond, detail=""):
     results.append({"test": name, "ok": bool(cond), "detail": detail})
-    print(("  ✓ " if cond else "  ✗ ") + name + (f" — {detail}" if detail else ""))
+    (OUT / "resultats.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(("  ✓ " if cond else "  ✗ ") + name + (f" — {detail}" if detail else ""), flush=True)
 
 
 def run(p, engine):
     device, tag = DEVICES[engine]
-    print(f"== {engine} ({device})")
+    print(f"== {engine} ({device})", flush=True)
     browser = getattr(p, engine).launch()
     ctx = browser.new_context(**p.devices[device])
+    ctx.set_default_timeout(15000)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -93,6 +95,7 @@ def run_update(p, engine, root):
     device, tag = DEVICES[engine]
     browser = getattr(p, engine).launch()
     ctx = browser.new_context(**p.devices[device])
+    ctx.set_default_timeout(15000)
     page = ctx.new_page()
     page.goto(URL); page.wait_for_function("document.getElementById('liste').textContent.includes('arrêts')", timeout=30000)
     page.wait_for_timeout(500)
