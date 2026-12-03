@@ -23,6 +23,7 @@ Usage :
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import re
@@ -82,6 +83,7 @@ out center tags;
 """
 OSM_AREA = 'area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="{}"];'
 OSM_AREA_COMMUNE = 'area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="{}"];'
+SECONDARY_ATTACH_M = 20  # GTFS secondaire (Mistral, Zou!) : rattaché au quai existant le plus proche
 OSM_SAME_SPOT_M = 40     # un arrêt officiel à moins de 40 m = même arrêt
 OSM_SAME_NAME_M = 150    # même nom à moins de 150 m = même arrêt
 
@@ -390,6 +392,53 @@ def add_supplementary(merged, extra_stops, label):
           file=sys.stderr)
 
 
+def url_gtfs_sources(specs):
+    """GTFS supplémentaires donnés par « Nom=URL » (ex. Mistral, Zou!)."""
+    out = []
+    for spec in specs or []:
+        title, _, url = spec.partition("=")
+        if not url:
+            title, url = url or spec, spec
+        name = re.sub(r"[^a-z0-9]+", "_", norm(title)) or "gtfs"
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(cached_get(url, f"extra_{name}.zip")))
+            if not has_file(zf, "stops.txt"):
+                raise ValueError("pas de stops.txt")
+            out.append((title, zf))
+        except Exception as e:
+            print(f"  ✗ {title} : {e} (source ignorée cette fois)", file=sys.stderr)
+    return out
+
+
+def add_secondary_gtfs(merged, stops, label):
+    """Rattache chaque quai au quai existant le plus proche (< 20 m), sinon l'ajoute."""
+    m_lat, m_lon = 111_000, 81_000
+    grid = {}
+    for o in merged.values():
+        grid.setdefault((round(o["lat"], 2), round(o["lon"], 2)), []).append(o)
+    attached = added = 0
+    for s in stops:
+        best, best_d = None, SECONDARY_ATTACH_M ** 2
+        for dl in (-0.01, 0, 0.01):
+            for dn in (-0.01, 0, 0.01):
+                for o in grid.get((round(s["lat"] + dl, 2), round(s["lon"] + dn, 2)), ()):
+                    d = ((o["lat"] - s["lat"]) * m_lat) ** 2 + ((o["lon"] - s["lon"]) * m_lon) ** 2
+                    if d < best_d:
+                        best, best_d = o, d
+        if best is not None:
+            for k in ("lines", "networks", "tad", "codes", "ids"):
+                best[k] |= s[k]
+            best["served"] = best["served"] or s["served"]
+            attached += 1
+        else:
+            s["zone_only"] = True  # filtré ensuite sur la zone (--zone-depts / --zone-communes)
+            merged[(norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))] = s
+            grid.setdefault((round(s["lat"], 2), round(s["lon"], 2)), []).append(s)
+            added += 1
+    print(f"  ✓ {label} : {len(stops)} quais, {attached} rattachés à un quai existant, {added} nouveaux",
+          file=sys.stderr)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -403,6 +452,11 @@ def main():
     ap.add_argument("--osm-depts", default="13,83", help="codes INSEE des départements (mode depts)")
     ap.add_argument("--osm-communes", default="",
                     help="communes hors départements à ajouter (code INSEE), ex. 84089 = Pertuis")
+    ap.add_argument("--gtfs-url", action="append", default=[],
+                    help="GTFS supplémentaire « Nom=URL » (répétable), ex. Mistral, Zou!")
+    ap.add_argument("--zone-depts", default="", help="garder les quais des GTFS supplémentaires dans ces départements")
+    ap.add_argument("--zone-communes", default="", help="… et dans ces communes (code INSEE)")
+    ap.add_argument("--meta", help="écrire aussi un petit fichier de version (taille, date, empreinte)")
     ap.add_argument("--osm-snapshot", default="osm_snapshot.json", help="nom du fichier de sauvegarde OSM")
     args = ap.parse_args()
 
@@ -427,6 +481,11 @@ def main():
                 m["ids"] |= s["ids"]
             else:
                 merged[key] = s
+
+    if args.gtfs_url:
+        print("GTFS supplémentaires…", file=sys.stderr)
+        for title, zf in url_gtfs_sources(args.gtfs_url):
+            add_secondary_gtfs(merged, extract(title, zf), title)
 
     extra = load_extra(Path(args.extra))
     for s in extra:
@@ -459,11 +518,18 @@ def main():
 
     print("Communes…", file=sys.stderr)
     communes = load_communes()
-    rows, sans_commune = [], 0
+    zone_depts = {d.strip() for d in args.zone_depts.split(",") if d.strip()}
+    zone_communes = {c.strip() for c in args.zone_communes.split(",") if c.strip()}
+    rows, sans_commune, hors_zone = [], 0, 0
     for s in merged.values():
         c = find_commune(s["lon"], s["lat"], communes) or nearest_commune(s["lon"], s["lat"], communes)
         if c is None and s.get("commune_hint"):
             c = {"nom": s["commune_hint"], "code": ""}
+        if s.get("zone_only") and (zone_depts or zone_communes):
+            code = c["code"] if c else ""
+            if code[:2] not in zone_depts and code not in zone_communes:
+                hors_zone += 1
+                continue
         if c is None:
             sans_commune += 1
         rows.append([
@@ -480,15 +546,24 @@ def main():
         ])
     rows.sort(key=lambda r: (r[3], r[0]))
 
+    version = hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode()).hexdigest()[:12]
     payload = {
         "generated": date.today().isoformat(),
+        "version": version,
         "fields": ["name", "lat", "lon", "commune", "insee", "lines", "networks", "tad", "code", "id"],
         "stops": rows,
     }
     Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
                               encoding="utf-8")
 
-    print(f"\n{len(rows)} arrêts écrits dans {args.out}", file=sys.stderr)
+    if args.meta:
+        meta = {"version": version, "generated": payload["generated"],
+                "bytes": Path(args.out).stat().st_size, "count": len(rows)}
+        Path(args.meta).write_text(json.dumps(meta), encoding="utf-8")
+
+    print(f"\n{len(rows)} arrêts écrits dans {args.out} (version {version})", file=sys.stderr)
+    if hors_zone:
+        print(f"  quais des GTFS supplémentaires hors zone ignorés : {hors_zone}", file=sys.stderr)
     print(f"  sans commune trouvée : {sans_commune}", file=sys.stderr)
     print(f"  repérés « sur appel » : {sum(1 for r in rows if r[7])}", file=sys.stderr)
     print(f"  non desservis (aucun horaire) : {sum(1 for s in merged.values() if not s['served'])}",

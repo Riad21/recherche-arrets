@@ -19,8 +19,10 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 
 ## V2 — application hors ligne (PWA)
 
-- `v2/index.html` : même recherche que la V1 + statut hors ligne, date de la liste, mise à jour automatique
-- `v2/sw.js` : service worker (page et liste enregistrées dans le téléphone, vérification d'une nouvelle liste en arrière-plan)
+- `v2/index.html` : recherche (nom/code), onglet « Ma tournée » (enregistrée dans le téléphone), barre de progression,
+  liste téléchargée une fois puis mise à jour seulement si `stops-meta.json` annonce une nouvelle version
+- `v2/sw.js` : service worker (garde l'application dans le téléphone pour l'ouvrir sans réseau)
 - `v2/manifest.webmanifest` + `v2/icons/` : installation sur l'écran d'accueil
-- Données : GTFS officiel + OSM sur les départements 13 et 83 entiers (`--osm-mode depts`), archivées dans `data/v2/`
+- Données : GTFS RTCM + Mistral + Zou! (limités au 13, 83 et Pertuis) + OSM 13/83/Pertuis, archivées dans `data/v2/`
+- Tests : `tests/test_v2.py` (Playwright, WebKit = iOS et Chromium = Android) lancés à chaque publication, résultats dans `data/tests/`
 - Modifier `v2/index.html` → augmenter `VERSION` dans `v2/sw.js` pour forcer la mise à jour sur les téléphones

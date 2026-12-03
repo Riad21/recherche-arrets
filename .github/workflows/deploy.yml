@@ -33,23 +33,43 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp index.html site/
           cp logo-urbaneo.png site/ 2>/dev/null || true
-      - name: Générer la V2 (PWA hors ligne, OSM 13 + 83 + Pertuis)
+      - name: Générer la V2 (PWA hors ligne, RTCM + Mistral + Zou!, OSM 13 + 83 + Pertuis)
         run: |
           mkdir -p site/v2
           echo '## V2' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python build_stops.py --osm-mode depts --osm-depts 13,83 --osm-communes 84089 --osm-snapshot osm_13_83.json \
-            --out site/v2/stops.json 2>&1 | tee site/v2/stats.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python build_stops.py \
+            --gtfs-url "Mistral=https://s3.eu-west-1.amazonaws.com/files.orchestra.ratpdev.com/networks/rd-toulon/exports/gtfs-complet.zip" \
+            --gtfs-url "Zou! Express=https://www.datasud.fr/fr/dataset/datasets/3743/resource/5153/download/" \
+            --gtfs-url "Zou! Proximité=https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/" \
+            --zone-depts 13,83 --zone-communes 84089 \
+            --osm-mode depts --osm-depts 13,83 --osm-communes 84089 --osm-snapshot osm_13_83.json \
+            --out site/v2/stops.json --meta site/v2/stops-meta.json 2>&1 | tee site/v2/stats.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp -r v2/. site/v2/
           cp logo-urbaneo.png site/v2/ 2>/dev/null || true
+      - name: Tester la V2 (WebKit = moteur d'iOS, Chromium = Android)
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps webkit chromium > /dev/null
+          rm -rf /tmp/testsite && cp -r site /tmp/testsite
+          python tests/slow_server.py /tmp/testsite 8768 &
+          sleep 2
+          mkdir -p tests-out
+          python tests/test_v2.py http://127.0.0.1:8768/v2/ tests-out tous /tmp/testsite/v2 2>&1 | tee tests-out/sortie.txt
+          echo '## Tests V2' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat tests-out/sortie.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Archiver les données dans le dépôt (dossier data/)
         run: |
           mkdir -p data
           cp site/stops.json site/stats.txt data/
           if [ -f osm_snapshot.json ]; then cp osm_snapshot.json data/; fi
           mkdir -p data/v2
-          cp site/v2/stops.json site/v2/stats.txt data/v2/
+          cp site/v2/stops.json site/v2/stats.txt site/v2/stops-meta.json data/v2/
+          if [ -d tests-out ]; then rm -rf data/tests && cp -r tests-out data/tests; fi
           if [ -f osm_13_83.json ]; then cp osm_13_83.json data/; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

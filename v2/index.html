@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d5e">
+<meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,24 +14,67 @@
 <link rel="icon" href="icons/icon-192.png">
 <title>Arrêts de bus — recherche (V2)</title>
 <style>
-  :root { --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed; }
+  :root {
+    --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed;
+    --ok:#15803d; --header-h:190px; --target-size:24px;
+    color-scheme: light;
+  }
+  @media (pointer: coarse) { :root { --target-size:44px; } }
   * { box-sizing:border-box; }
-  html, body { height:100%; }
-  body { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { position:sticky; top:0; z-index:2; background:var(--accent); padding:12px 12px 10px; padding-top:max(12px, env(safe-area-inset-top)); }
-  .brand { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-  .logo { height:34px; width:auto; background:#fff; border-radius:6px; padding:3px 6px; }
-  .logo-txt { font-weight:800; font-size:18px; color:#fff; letter-spacing:.04em; }
-  .brand-txt { line-height:1.2; }
-  h1 { margin:0; font-size:15px; font-weight:600; color:#fff; }
+  /* Couleur de fond du « canevas » = couleur de l'en-tête : sous la barre d'état et au rebond du haut */
+  html { background:var(--accent); scroll-padding-top:var(--header-h); }
+  body { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+         font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink);
+         overflow-wrap:break-word; -webkit-text-size-adjust:100%; }
+  :where(button, input, [role="tab"]) { min-block-size:var(--target-size); }
+  button { font:inherit; cursor:pointer; }
+
+  /* En-tête FIXE (et non « sticky ») : iOS 26+ reprend alors sa couleur sous la barre d'état au lieu d'un flou clair */
+  header { position:fixed; inset:0 0 auto 0; z-index:10; background:var(--accent); color:#fff;
+           padding:calc(env(safe-area-inset-top, 0px) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .logo { block-size:32px; inline-size:auto; background:#fff; border-radius:6px; padding:3px 6px; }
+  .logo-txt { font-weight:800; font-size:17px; letter-spacing:.04em; }
+  .brand-txt { line-height:1.2; min-inline-size:0; }
+  h1 { margin:0; font-size:15px; font-weight:600; text-wrap:balance; }
+  .v { font-size:11px; font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
   .author { font-size:12px; color:#cfe0ee; }
+
+  .tabs { display:flex; gap:4px; margin:0 0 8px; }
+  [role="tab"] { position:relative; flex:1; border:0; background:none; color:#cfe0ee; padding:6px 4px; font-weight:600; }
+  [role="tab"][aria-selected="true"] { color:#fff; }
+  [role="tab"][aria-selected="true"]::after { content:""; position:absolute; inset:auto 12% 0; border-block-end:3px solid #fff; border-radius:2px; }
+  .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:13px; }
+
   .search { position:relative; }
-  #q { width:100%; font-size:18px; padding:12px 46px 12px 14px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; }
+  #q { inline-size:100%; font-size:18px; padding:12px 50px 12px 14px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
+  #q:focus-visible { outline:3px solid #8cc4ec; outline-offset:1px; }
   #q::-webkit-search-cancel-button { display:none; }
-  #clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; border-radius:50%; background:#dfe5eb; color:#33475b; font-size:20px; line-height:36px; padding:0; display:none; }
-  #clear.on { display:block; }
-  #status { color:#cfe0ee; font-size:13px; margin-top:6px; min-height:1em; }
-  main { flex:1; width:100%; padding:10px; max-width:720px; margin:0 auto; }
+  #clear { position:absolute; right:4px; top:50%; translate:0 -50%; inline-size:44px; block-size:44px; border:0; border-radius:50%; background:transparent; color:#33475b; font-size:22px; line-height:1; padding:0; }
+  #clear[hidden] { display:none; }
+  #status { margin:6px 0 0; font-size:13px; color:#cfe0ee; min-block-size:1.3em; }
+  .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
+
+  /* Barre de progression (élément <progress> natif, style complet) */
+  #dl { margin-top:6px; font-size:13px; color:#cfe0ee; }
+  #dl[hidden] { display:none; }
+  progress {
+    appearance:none; -webkit-appearance:none; border:0 solid; overflow:clip; display:block; inline-size:100%; block-size:8px; margin-top:4px;
+    --progress-bar-radius:1e5px; border-radius:var(--progress-bar-radius); background:rgb(255 255 255 / .25);
+    container-type:inline-size; --progress-bar-indeterminate-size:30%; --progress-bar-indeterminate-animation-duration:1.5s;
+  }
+  @media (prefers-reduced-motion: reduce) { progress { --progress-bar-indeterminate-animation-duration:10s; } }
+  progress::-webkit-progress-bar { background:transparent; }
+  progress::-webkit-progress-value { background:#fff; border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress::-moz-progress-bar { background:#fff; border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress:indeterminate { --progress-bar-animation:progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear; }
+  @keyframes progress-bar-indeterminate {
+    from, to { inline-size:var(--progress-bar-indeterminate-size); margin-right:auto; }
+    from { translate:-100%; }
+    to { translate:100cqi; }
+  }
+
+  main { flex:1; inline-size:100%; max-inline-size:720px; margin:0 auto; padding:calc(var(--header-h) + 10px) max(10px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px)); }
   .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
   .title { font-weight:650; font-size:17px; }
   .commune { color:var(--mute); font-size:14px; }
@@ -40,21 +84,42 @@
   .b.osm { background:#e6f4ea; color:#1e6b34; }
   .b.man { background:#ede9fe; color:#5b21b6; }
   .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
-  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0 8px 8px 0; padding-bottom:8px; }
+  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0; padding-bottom:8px; }
   .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
-  .coords { font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; width:100%; text-align:left; color:var(--ink); }
+  .coords { font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
   .actions { display:flex; gap:8px; margin-top:8px; }
-  .actions a { flex:1; text-align:center; text-decoration:none; font-weight:600; padding:11px 0; border-radius:10px; color:#fff; }
+  .actions a { flex:1; display:flex; align-items:center; justify-content:center; min-block-size:44px; text-decoration:none; font-weight:600; border-radius:10px; color:#fff; }
   .gm { background:#1a73e8; } .wz { background:#05c8f7; color:#06323d !important; }
-  .empty { text-align:center; color:var(--mute); padding:30px 10px; }
-  .v { font-size:11px; font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
-  .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
+  .tour-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border-radius:10px; border:2px solid var(--accent); background:#fff; color:var(--accent); font-weight:600; }
+  .tour-btn[aria-pressed="true"] { border-color:var(--ok); background:#f0fdf4; color:var(--ok); }
+  .empty { text-align:center; color:var(--mute); padding:30px 10px; text-wrap:pretty; }
+
+  /* Ma tournée */
+  .tour-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .tour-bar strong { font-size:17px; }
+  .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
+  .ghost.danger { color:#b91c1c; border-color:#fecaca; }
+  .ghost.danger[data-confirm="1"] { background:#b91c1c; color:#fff; border-color:#b91c1c; }
+  #tour-list { list-style:none; margin:0; padding:0; counter-reset:stop; }
+  #tour-list li { counter-increment:stop; }
+  .t-head { display:flex; gap:10px; align-items:flex-start; }
+  .t-head::before { content:counter(stop); flex:none; inline-size:28px; block-size:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; margin-top:2px; }
+  .t-main { flex:1; min-inline-size:0; }
+  .t-remove { flex:none; inline-size:44px; block-size:44px; border:0; background:none; color:#b91c1c; font-size:22px; border-radius:50%; }
+
+  footer { text-align:center; color:var(--mute); font-size:12px; background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
   #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
-  footer { text-align:center; color:var(--mute); font-size:12px; padding:10px 10px max(20px, env(safe-area-inset-bottom)); }
+  #install { margin:8px auto 0; }
+  #install[hidden] { display:none; }
+
+  #toast { position:fixed; left:50%; translate:-50% 0; bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:20; max-inline-size:min(92vw, 480px);
+           background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:14px; }
+  #toast[hidden] { display:none; }
+  #toast button { border:0; background:#fff; color:#15202b; border-radius:8px; padding:6px 10px; font-weight:600; }
 </style>
 </head>
 <body>
-<header>
+<header id="top">
   <div class="brand">
     <img class="logo" src="logo-urbaneo.png" alt="Urbanéo" onerror="this.outerHTML='<span class=&quot;logo-txt&quot;>URBANÉO</span>'">
     <div class="brand-txt">
@@ -62,14 +127,40 @@
       <div class="author">Riad DRAOUI</div>
     </div>
   </div>
-  <div class="search">
-    <input id="q" type="search" placeholder="Nom ou code de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
-    <button id="clear" type="button" aria-label="Effacer la recherche">×</button>
+  <div class="tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Vues de l'application">
+    <button type="button" role="tab" id="tab-search" aria-selected="true" focusgroupstart>Recherche</button>
+    <button type="button" role="tab" id="tab-tour" aria-selected="false">Ma tournée <span id="tour-count" class="count">0</span></button>
   </div>
-  <div id="status">Chargement des arrêts…</div>
+  <div class="search" id="search-bar">
+    <input id="q" type="search" placeholder="Nom ou code de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un arrêt par nom ou code" disabled>
+    <button id="clear" type="button" aria-label="Effacer la recherche" hidden>×</button>
+  </div>
+  <p id="status" role="status">Chargement…</p>
+  <div id="dl" hidden>
+    <span id="dl-label">Téléchargement de la liste des arrêts…</span>
+    <progress id="dl-bar" max="1" aria-labelledby="dl-label"></progress>
+  </div>
 </header>
-<main id="results"></main>
-<footer><div id="liste"></div><div id="foot"></div></footer>
+
+<main>
+  <section id="panel-search" role="tabpanel" aria-labelledby="tab-search"><div id="results"></div></section>
+  <section id="panel-tour" role="tabpanel" aria-labelledby="tab-tour" hidden>
+    <div class="tour-bar">
+      <strong id="tour-title">Ma tournée</strong>
+      <button type="button" class="ghost danger" id="tour-clear" hidden>Tout effacer</button>
+    </div>
+    <ol id="tour-list"></ol>
+    <p class="empty" id="tour-empty">Aucun arrêt pour l'instant. Cherche un arrêt puis appuie sur « Ajouter à la tournée ».</p>
+  </section>
+</main>
+
+<footer>
+  <div id="liste"></div>
+  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL)</div>
+  <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
+</footer>
+
+<div id="toast" role="status" hidden><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button></div>
 
 <script>
 "use strict";
@@ -251,9 +342,303 @@ function search(q, fuzzy) {
 }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const qEl = $("q"), clearEl = $("clear"), statusEl = $("status");
+const fmtInt = n => n.toLocaleString("fr-FR");
+const fmtMo = b => (b / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Mo";
+const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
 
+// ---------------------------------------------------------------- en-tête fixe : hauteur réelle
+const headerEl = $("top");
+const setHeaderH = () => document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
+if ("ResizeObserver" in window) new ResizeObserver(setHeaderH).observe(headerEl);
+setHeaderH();
+
+// ---------------------------------------------------------------- messages
+let toastTimer;
+function toast(msg, btnLabel, onBtn) {
+  $("toast-msg").textContent = msg;
+  const b = $("toast-btn");
+  b.hidden = !btnLabel; b.textContent = btnLabel || ""; b.onclick = onBtn || null;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  if (!btnLabel) toastTimer = setTimeout(() => { $("toast").hidden = true; }, 2500);
+}
+
+function setStatus(text) {
+  statusEl.textContent = text;
+  if (!navigator.onLine) statusEl.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
+}
+function idleStatus() {
+  if (!GROUPS.length) return;
+  if (currentTab === "search" && norm(qEl.value)) return;   // le nombre de résultats reste affiché
+  setStatus(`${fmtInt(GROUPS.length)} arrêts dans la liste`);
+}
+
+// ---------------------------------------------------------------- liste d'arrêts (téléchargée une fois, gardée dans le téléphone)
+const DATA_CACHE = "arrets-v2-data";
+const DATA_URL = "stops.json", META_URL = "stops-meta.json";
+const CHECK_EVERY_MS = 6 * 3600 * 1000;
+let DATA_STORED = false, SW_READY = false, JUST_UPDATED = false, lastCheck = 0, busy = false;
+
+async function openCache() { try { return await caches.open(DATA_CACHE); } catch { return null; } }
+
+async function readLocal() {
+  const c = await openCache();
+  if (!c) return null;
+  const r = await c.match(DATA_URL);
+  if (!r) return null;
+  try { return await r.json(); } catch { return null; }
+}
+
+async function fetchMeta() {
+  const r = await fetch(`${META_URL}?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+function showProgress(label, got, total) {
+  $("dl").hidden = false;
+  const bar = $("dl-bar");
+  if (total) {
+    const ratio = Math.min(got / total, 1);
+    bar.value = ratio;
+    $("dl-label").textContent = `${label}… ${Math.round(ratio * 100)} % (${fmtMo(got)} / ${fmtMo(total)})`;
+  } else {
+    bar.removeAttribute("value");   // état indéterminé
+    $("dl-label").textContent = `${label}… ${fmtMo(got)}`;
+  }
+}
+function hideProgress() { $("dl").hidden = true; }
+
+async function download(meta, label) {
+  const url = meta ? `${DATA_URL}?v=${meta.version}` : `${DATA_URL}?t=${Date.now()}`;
+  const total = (meta && meta.bytes) || 0;
+  showProgress(label, 0, total);
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  let text;
+  if (r.body && r.body.getReader) {
+    const reader = r.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      showProgress(label, got, total);
+    }
+    text = await new Blob(chunks).text();
+  } else {
+    text = await r.text();
+  }
+  const data = JSON.parse(text);
+  const c = await openCache();
+  if (c) {
+    try {
+      await c.put(DATA_URL, new Response(text, { headers: { "Content-Type": "application/json" } }));
+      DATA_STORED = true;
+    } catch {}
+  }
+  // Demande au navigateur de ne pas effacer la liste quand le téléphone manque de place
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  return data;
+}
+
+function applyData(data, isUpdate) {
+  DATA_VERSION = data.generated;
+  buildIndex(data);
+  qEl.disabled = false;
+  if (isUpdate) { JUST_UPDATED = true; if (norm(qEl.value)) run(); }
+  idleStatus(); updateFooter(); renderTour();
+}
+
+async function checkForUpdate(hasLocal) {
+  if (busy || !navigator.onLine) return;
+  busy = true; lastCheck = Date.now();
+  try {
+    let meta = null;
+    try { meta = await fetchMeta(); } catch {}
+    if (hasLocal && (!meta || meta.version === LOCAL_VERSION)) return;   // déjà à jour (ou serveur injoignable)
+    const label = hasLocal ? "Mise à jour de la liste" : "Téléchargement de la liste des arrêts";
+    const data = await download(meta, label);
+    LOCAL_VERSION = data.version || "";
+    applyData(data, hasLocal);
+    setStatus(hasLocal ? "Liste mise à jour ✓" : `Liste téléchargée ✓ — ${fmtInt(GROUPS.length)} arrêts`);
+    setTimeout(idleStatus, 4000);
+  } catch (e) {
+    if (!hasLocal) {
+      setStatus("Échec du téléchargement de la liste. Vérifie ta connexion.");
+      toast("La liste n'a pas pu être téléchargée.", "Réessayer", () => { $("toast").hidden = true; checkForUpdate(false); });
+    }
+  } finally {
+    hideProgress(); busy = false;
+  }
+}
+
+let LOCAL_VERSION = "";
+async function start() {
+  const local = await readLocal();
+  if (local) {
+    DATA_STORED = true;
+    LOCAL_VERSION = local.version || "";
+    applyData(local, false);
+    log("ouverture");
+    checkForUpdate(true);
+  } else if (navigator.onLine) {
+    setStatus("Première ouverture : la liste est téléchargée une seule fois, puis gardée dans le téléphone.");
+    await checkForUpdate(false);
+    if (GROUPS.length) log("ouverture");
+  } else {
+    setStatus("Hors ligne : ouvre l'application une première fois avec du réseau pour télécharger la liste.");
+  }
+}
+
+window.addEventListener("online", () => { idleStatus(); if (!GROUPS.length) checkForUpdate(false); });
+window.addEventListener("offline", idleStatus);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && GROUPS.length && Date.now() - lastCheck > CHECK_EVERY_MS) checkForUpdate(true);
+});
+
+function updateFooter() {
+  if (!GROUPS.length) { $("liste").textContent = ""; return; }
+  $("liste").textContent =
+    `Liste du ${frDate(DATA_VERSION)} · ${fmtInt(GROUPS.length)} arrêts` +
+    (JUST_UPDATED ? " · mise à jour ✓" : "") +
+    (DATA_STORED && SW_READY ? " · disponible hors ligne" : "");
+}
+
+// ---------------------------------------------------------------- service worker (application hors ligne)
+if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.ready.then(() => { SW_READY = true; updateFooter(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController) toast("Nouvelle version de l'application.", "Recharger", () => location.reload());
+  });
+}
+
+// ---------------------------------------------------------------- installation (Android / Chrome)
+let deferredInstall;
+const supportsWebInstall = typeof Navigator !== "undefined" && typeof Navigator.prototype.install === "function";
+if (supportsWebInstall) $("install").hidden = false;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredInstall = e;
+  if (!supportsWebInstall) $("install").hidden = false;
+});
+$("install").addEventListener("click", async () => {
+  const btn = $("install");
+  if (btn.getAttribute("aria-disabled") === "true") return;
+  btn.setAttribute("aria-disabled", "true");
+  try {
+    if (supportsWebInstall) { await navigator.install(); btn.hidden = true; }
+    else if (deferredInstall) {
+      const ev = deferredInstall; deferredInstall = undefined;
+      await ev.prompt();
+      await ev.userChoice;
+      if (!deferredInstall) btn.hidden = true;
+    }
+  } catch (err) { if (err.name !== "AbortError") console.error(err); }
+  finally { btn.removeAttribute("aria-disabled"); }
+});
+window.addEventListener("appinstalled", () => { $("install").hidden = true; log("installation"); });
+
+// ---------------------------------------------------------------- onglets
+let currentTab = "search";
+function selectTab(name) {
+  currentTab = name;
+  for (const [id, panel] of [["tab-search", "panel-search"], ["tab-tour", "panel-tour"]]) {
+    const on = id === "tab-" + name;
+    $(id).setAttribute("aria-selected", on ? "true" : "false");
+    $(id).toggleAttribute("focusgroupstart", on);
+    $(panel).hidden = !on;
+  }
+  $("search-bar").hidden = name !== "search";
+  if (name === "tour") { renderTour(); setStatus(TOUR.length ? `${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""} dans la tournée` : "Tournée vide"); }
+  else run();
+  window.scrollTo(0, 0);
+}
+$("tab-search").addEventListener("click", () => selectTab("search"));
+$("tab-tour").addEventListener("click", () => selectTab("tour"));
+// Flèches gauche/droite entre les onglets quand focusgroup n'est pas pris en charge
+document.querySelector('[role="tablist"]').addEventListener("keydown", e => {
+  if ("focusGroup" in HTMLElement.prototype) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = currentTab === "search" ? "tour" : "search";
+  selectTab(next); $("tab-" + next).focus();
+});
+
+// ---------------------------------------------------------------- ma tournée (enregistrée dans le téléphone)
+const TOUR_KEY = "ra_tournee";
+const quaiKey = (name, lat, lon) => `${norm(name)}|${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
+function loadTour() { try { const t = JSON.parse(localStorage.getItem(TOUR_KEY) || "[]"); return Array.isArray(t) ? t : []; } catch { return []; } }
+let TOUR = loadTour();
+let TOUR_KEYS = new Set(TOUR.map(t => t.key));
+function saveTour() {
+  TOUR_KEYS = new Set(TOUR.map(t => t.key));
+  try { localStorage.setItem(TOUR_KEY, JSON.stringify(TOUR)); }
+  catch { toast("Impossible d'enregistrer la tournée sur ce téléphone."); }
+  $("tour-count").textContent = TOUR.length;
+}
+function toggleTour(item) {
+  const i = TOUR.findIndex(t => t.key === item.key);
+  if (i >= 0) { TOUR.splice(i, 1); toast(`Retiré : ${item.name}`); log("tournee", { action: "retrait", arret: item.name, commune: item.commune, code: item.codes }); }
+  else { TOUR.push({ ...item, ajoute: new Date().toISOString() }); toast(`Ajouté à la tournée : ${item.name}`); log("tournee", { action: "ajout", arret: item.name, commune: item.commune, code: item.codes }); }
+  saveTour();
+}
+
+function actionsHtml(it) {
+  const ll = `${it.lat},${it.lon}`;
+  const logData = esc(JSON.stringify({ arret: it.name, commune: it.commune, code: it.codes }));
+  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
+    <div class="actions">
+      <a class="gm" data-action="google_maps" data-log="${logData}" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
+      <a class="wz" data-action="waze" data-log="${logData}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+    </div>`;
+}
+
+function renderTour() {
+  $("tour-count").textContent = TOUR.length;
+  $("tour-title").textContent = TOUR.length ? `Ma tournée · ${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""}` : "Ma tournée";
+  $("tour-clear").hidden = !TOUR.length;
+  $("tour-empty").hidden = TOUR.length > 0;
+  $("tour-list").innerHTML = TOUR.map(it => `
+    <li class="card">
+      <div class="t-head">
+        <div class="t-main">
+          <div class="title">${esc(it.name)}</div>
+          <div class="commune">${esc(it.commune || "Commune inconnue")}${it.codes ? " · code " + esc(it.codes) : ""}</div>
+          ${it.lines ? `<div class="lines">Lignes ${esc(it.lines)}</div>` : ""}
+        </div>
+        <button type="button" class="t-remove" data-remove="${esc(it.key)}" aria-label="Retirer ${esc(it.name)} de la tournée">✕</button>
+      </div>
+      ${actionsHtml(it)}
+    </li>`).join("");
+}
+
+$("tour-list").addEventListener("click", e => {
+  const rm = e.target.closest("[data-remove]");
+  if (!rm) return;
+  const it = TOUR.find(t => t.key === rm.dataset.remove);
+  if (it) { toggleTour(it); renderTour(); setStatus(TOUR.length ? `${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""} dans la tournée` : "Tournée vide"); }
+});
+
+let clearTimer;
+$("tour-clear").addEventListener("click", () => {
+  const b = $("tour-clear");
+  if (b.dataset.confirm !== "1") {   // deux appuis pour éviter d'effacer par erreur
+    b.dataset.confirm = "1"; b.textContent = "Confirmer l'effacement";
+    clearTimer = setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Tout effacer"; }, 4000);
+    return;
+  }
+  clearTimeout(clearTimer); b.dataset.confirm = ""; b.textContent = "Tout effacer";
+  log("tournee", { action: "vider", nb_resultats: TOUR.length });
+  TOUR = []; saveTour(); renderTour(); setStatus("Tournée vide");
+});
+
+// ---------------------------------------------------------------- résultats de recherche
 function render(groups, fuzzy, codeQ) {
-  const el = document.getElementById("results");
+  const el = $("results");
   if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
   const shown = groups.slice(0, MAX_GROUPS);
   el.innerHTML = (fuzzy ? '<div class="empty" style="padding:4px">Résultats approchés (orthographe corrigée)</div>' : "") +
@@ -266,15 +651,14 @@ function render(groups, fuzzy, codeQ) {
         ${[...g.networks].map(n => `<span class="b${n === "OpenStreetMap" ? " osm" : n === "Ajout manuel" ? " man" : ""}">${esc(n)}</span>`).join("")}
       </div>
       ${g.quais.map((p, i) => {
-        const ll = `${p.lat},${p.lon}`;
+        const item = { key: quaiKey(g.name, p.lat, p.lon), name: g.name, commune: g.commune, insee: g.insee,
+                       lat: p.lat, lon: p.lon, codes: p.codes.join(" / "), lines: p.lines || "" };
+        const inT = TOUR_KEYS.has(item.key);
         const m = codeQ && p.codes.includes(codeQ);
         return `<div class="quai${m ? " match" : ""}">
           <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
-          <button class="coords" data-ll="${ll}" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
-          <div class="actions">
-            <a class="gm" data-action="google_maps" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
-            <a class="wz" data-action="waze" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
-          </div>
+          ${actionsHtml(item)}
+          <button type="button" class="tour-btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inT}">${inT ? "✓ Dans la tournée (retirer)" : "＋ Ajouter à la tournée"}</button>
         </div>`;
       }).join("")}
     </div>`).join("") +
@@ -282,99 +666,54 @@ function render(groups, fuzzy, codeQ) {
 }
 
 function run() {
-  const q = document.getElementById("q").value;
-  const st = document.getElementById("status");
-  if (!norm(q)) { document.getElementById("results").innerHTML = ""; updateStatus(); return; }
+  if (!GROUPS.length || currentTab !== "search") return;
+  const q = qEl.value;
+  if (!norm(q)) { $("results").innerHTML = ""; idleStatus(); return; }
   let r = search(q, false), fuzzy = false;
   if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
-  st.textContent = `${r.length} résultat${r.length > 1 ? "s" : ""}`;
-  if (!navigator.onLine) st.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
+  setStatus(`${r.length} résultat${r.length > 1 ? "s" : ""}`);
   const qN = norm(q);
   const isCode = /^\d{3,}$/.test(qN);
   render(r, fuzzy, isCode ? qN : "");
   queueSearchLog({ recherche: q.trim(), mode: isCode ? "code" : "nom", nb_resultats: r.length, approche: fuzzy ? "oui" : "non" });
 }
 
-document.getElementById("results").addEventListener("click", async e => {
+// Clics : Maps / Waze / copier / tournée (résultats et tournée)
+async function onCardClick(e) {
   const a = e.target.closest("a[data-action]");
   if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
+  const t = e.target.closest("[data-tour]");
+  if (t) {
+    const item = JSON.parse(t.dataset.tour);
+    toggleTour(item);
+    const inT = TOUR_KEYS.has(item.key);
+    t.setAttribute("aria-pressed", inT);
+    t.textContent = inT ? "✓ Dans la tournée (retirer)" : "＋ Ajouter à la tournée";
+    return;
+  }
   const b = e.target.closest(".coords");
   if (!b) return;
   flushSearchLog();
   log("action", { action: "copier_coordonnees", recherche: qEl.value.trim(), ...JSON.parse(b.dataset.log) });
   try { await navigator.clipboard.writeText(b.dataset.ll); b.lastElementChild.textContent = "(copié ✓)"; }
   catch { b.lastElementChild.textContent = "(copie impossible)"; }
-});
+}
+$("results").addEventListener("click", onCardClick);
+$("tour-list").addEventListener("click", onCardClick);
 
 let timer;
-const qEl = document.getElementById("q"), clearEl = document.getElementById("clear");
 qEl.addEventListener("input", () => {
-  clearEl.classList.toggle("on", qEl.value.length > 0);
+  clearEl.hidden = qEl.value.length === 0;
   clearTimeout(timer); timer = setTimeout(run, 120);
 });
-qEl.addEventListener("keydown", e => { if (e.key === "Enter") qEl.blur(); });  // ferme le clavier iPhone
+qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });  // ferme le clavier
 clearEl.addEventListener("click", () => {
   flushSearchLog();
-  qEl.value = ""; clearEl.classList.remove("on"); run(); qEl.focus();
+  qEl.value = ""; clearEl.hidden = true; run(); qEl.focus();
 });
 
-// ---------------------------------------------------------------- hors ligne (PWA)
-const DATA_CACHE = "arrets-v2-data";
-let OFFLINE_READY = false, JUST_UPDATED = false;
-const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
-
-function updateStatus() {
-  if (!GROUPS.length) return;
-  const st = document.getElementById("status");
-  if (!norm(qEl.value)) st.textContent = `${GROUPS.length} arrêts chargés`;
-  const old = st.querySelector(".off"); if (old) old.remove();
-  if (!navigator.onLine) st.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
-}
-
-function updateFooter() {
-  document.getElementById("liste").textContent =
-    `Liste du ${frDate(DATA_VERSION)}` +
-    (JUST_UPDATED ? " · mise à jour ✓" : "") +
-    (OFFLINE_READY ? " · disponible hors ligne" : "");
-  document.getElementById("foot").textContent =
-    "Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL)" +
-    (LOG_URL ? " · Version de test : recherches et type d'appareil enregistrés anonymement" : "");
-}
-
-function loadData(isUpdate) {
-  return fetch("stops.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
-    DATA_VERSION = data.generated;
-    buildIndex(data);
-    if (isUpdate) { JUST_UPDATED = true; if (norm(qEl.value)) run(); }
-    else {
-      log("ouverture");
-      qEl.disabled = false; qEl.focus();
-    }
-    updateStatus(); updateFooter();
-  });
-}
-
-loadData(false).catch(err => {
-  document.getElementById("status").textContent = navigator.onLine
-    ? "Erreur de chargement de la liste (" + err.message + ")"
-    : "Hors ligne : ouvre l'app une première fois avec du réseau pour télécharger la liste.";
-});
-
-window.addEventListener("online", updateStatus);
-window.addEventListener("offline", updateStatus);
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-  navigator.serviceWorker.addEventListener("message", e => {
-    if (e.data && e.data.type === "stops-updated") loadData(true).catch(() => {});
-  });
-  navigator.serviceWorker.ready.then(async () => {
-    try { OFFLINE_READY = !!(await (await caches.open(DATA_CACHE)).match("stops.json")); } catch {}
-    updateFooter();
-  });
-}
-// Demande au navigateur de ne pas effacer la liste quand le téléphone manque de place
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+$("tour-count").textContent = TOUR.length;
+start();
 </script>
 </body>
 </html>
