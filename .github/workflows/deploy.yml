@@ -33,12 +33,12 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp index.html site/
           cp logo-urbaneo.png site/ 2>/dev/null || true
-      - name: Générer la V2 (PWA hors ligne, OSM 13 + 83)
+      - name: Générer la V2 (PWA hors ligne, OSM 13 + 83 + Pertuis)
         run: |
           mkdir -p site/v2
           echo '## V2' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python build_stops.py --osm-mode depts --osm-depts 13,83 --osm-snapshot osm_13_83.json \
+          python build_stops.py --osm-mode depts --osm-depts 13,83 --osm-communes 84089 --osm-snapshot osm_13_83.json \
             --out site/v2/stops.json 2>&1 | tee site/v2/stats.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp -r v2/. site/v2/

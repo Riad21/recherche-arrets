@@ -81,6 +81,7 @@ OSM_QUERY_DEPTS = """
 out center tags;
 """
 OSM_AREA = 'area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="{}"];'
+OSM_AREA_COMMUNE = 'area["boundary"="administrative"]["admin_level"="8"]["ref:INSEE"="{}"];'
 OSM_SAME_SPOT_M = 40     # un arrêt officiel à moins de 40 m = même arrêt
 OSM_SAME_NAME_M = 150    # même nom à moins de 150 m = même arrêt
 
@@ -300,9 +301,10 @@ def load_extra(path: Path):
     return out
 
 
-def osm_query(mode: str, depts: str) -> str:
+def osm_query(mode: str, depts: str, communes: str = "") -> str:
     if mode == "depts":
         areas = "".join(OSM_AREA.format(d.strip()) for d in depts.split(",") if d.strip())
+        areas += "".join(OSM_AREA_COMMUNE.format(c.strip()) for c in communes.split(",") if c.strip())
         return OSM_QUERY_DEPTS.format(areas=areas)
     s_, w, n, e = OSM_BBOX
     return OSM_QUERY.format(s=s_, w=w, n=n, e=e)
@@ -399,6 +401,8 @@ def main():
     ap.add_argument("--osm-mode", choices=["bbox", "depts"], default="bbox",
                     help="bbox = rectangle autour du 13 (V1) ; depts = départements entiers (V2)")
     ap.add_argument("--osm-depts", default="13,83", help="codes INSEE des départements (mode depts)")
+    ap.add_argument("--osm-communes", default="",
+                    help="communes hors départements à ajouter (code INSEE), ex. 84089 = Pertuis")
     ap.add_argument("--osm-snapshot", default="osm_snapshot.json", help="nom du fichier de sauvegarde OSM")
     args = ap.parse_args()
 
@@ -434,10 +438,11 @@ def main():
         global OSM_SNAPSHOT_OUT, OSM_SNAPSHOT_PREV
         OSM_SNAPSHOT_OUT = Path(args.osm_snapshot)
         OSM_SNAPSHOT_PREV = Path("data") / args.osm_snapshot
-        zone = f"départements {args.osm_depts}" if args.osm_mode == "depts" else "rectangle autour du 13"
+        zone = (f"départements {args.osm_depts}" + (f" + communes {args.osm_communes}" if args.osm_communes else "")
+                if args.osm_mode == "depts" else "rectangle autour du 13")
         print(f"  zone : {zone}", file=sys.stderr)
         data = (json.loads(Path(args.osm_file).read_text()) if args.osm_file
-                else fetch_osm(osm_query(args.osm_mode, args.osm_depts)))
+                else fetch_osm(osm_query(args.osm_mode, args.osm_depts, args.osm_communes)))
         if data is not None:
             stops = osm_stops(data)
             save_osm_snapshot(stops)
