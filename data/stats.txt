@@ -31,10 +31,12 @@ Sources GTFS…
   ✓ GTFS AIXENBUS  : 894 quais
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
+  zone : rectangle autour du 13
   ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
-  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
-  ✓ Overpass https://overpass.kumi.systems/api/interpreter
-  ✓ OpenStreetMap : 21146 arrêts lus, 3834 absents des données officielles ajoutés
+  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
+  ✓ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter
+  ✓ OpenStreetMap : 21194 arrêts lus, 3865 absents des données officielles ajoutés
 Communes…
   ↓ communes_13.geojson
   ↓ communes_84.geojson
@@ -44,7 +46,7 @@ Communes…
   ↓ communes_05.geojson
   ↓ communes_06.geojson
 
-14129 arrêts écrits dans site/stops.json
+14160 arrêts écrits dans site/stops.json
   sans commune trouvée : 53
   repérés « sur appel » : 291
   non desservis (aucun horaire) : 73
