@@ -1,0 +1,122 @@
+[
+ {
+  "test": "android : barre de progression visible pendant le téléchargement",
+  "ok": true,
+  "detail": "Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)"
+ },
+ {
+  "test": "android : liste téléchargée et disponible hors ligne",
+  "ok": true,
+  "detail": "Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne"
+ },
+ {
+  "test": "android : recherche par nom",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : recherche par code",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : compteur tournée = 2",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "test": "android : 2 arrêts dans l'onglet Ma tournée",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "test": "android : hors ligne — recherche OK",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : hors ligne — badge affiché",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : hors ligne — tournée conservée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : en-tête en position fixe",
+  "ok": true,
+  "detail": "fixed"
+ },
+ {
+  "test": "android : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : barre de progression visible pendant le téléchargement",
+  "ok": true,
+  "detail": "Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)"
+ },
+ {
+  "test": "ios : liste téléchargée et disponible hors ligne",
+  "ok": true,
+  "detail": "Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne"
+ },
+ {
+  "test": "ios : recherche par nom",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : recherche par code",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : compteur tournée = 2",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "test": "ios : 2 arrêts dans l'onglet Ma tournée",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "test": "ios : hors ligne — recherche OK",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : hors ligne — badge affiché",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : hors ligne — tournée conservée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : en-tête en position fixe",
+  "ok": true,
+  "detail": "fixed"
+ },
+ {
+  "test": "ios : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : nouvelle liste détectée et appliquée",
+  "ok": true,
+  "detail": "Liste du 07/12/2026 · 9 611 arrêts · mise à jour ✓ · disponible hors ligne"
+ },
+ {
+  "test": "ios : nouvelle liste détectée et appliquée",
+  "ok": true,
+  "detail": "Liste du 07/12/2026 · 9 611 arrêts · disponible hors ligne"
+ }
+]

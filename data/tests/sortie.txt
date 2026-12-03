@@ -1,0 +1,28 @@
+== chromium (Pixel 7)
+  ✓ android : barre de progression visible pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)
+  ✓ android : liste téléchargée et disponible hors ligne — Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne
+  ✓ android : recherche par nom
+  ✓ android : recherche par code
+  ✓ android : compteur tournée = 2 — 2
+  ✓ android : 2 arrêts dans l'onglet Ma tournée — 2
+  ✓ android : hors ligne — recherche OK
+  ✓ android : hors ligne — badge affiché
+  ✓ android : hors ligne — tournée conservée
+  ✓ android : en-tête en position fixe — fixed
+  ✓ android : aucune erreur JavaScript
+== webkit (iPhone 15 Pro)
+  ✓ ios : barre de progression visible pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)
+  ✓ ios : liste téléchargée et disponible hors ligne — Liste du 03/12/2026 · 9 611 arrêts · disponible hors ligne
+  ✓ ios : recherche par nom
+  ✓ ios : recherche par code
+  ✓ ios : compteur tournée = 2 — 2
+  ✓ ios : 2 arrêts dans l'onglet Ma tournée — 2
+  ✓ ios : hors ligne — recherche OK
+  ✓ ios : hors ligne — badge affiché
+  ✓ ios : hors ligne — tournée conservée
+  ✓ ios : en-tête en position fixe — fixed
+  ✓ ios : aucune erreur JavaScript
+  ✓ android : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 611 arrêts · mise à jour ✓ · disponible hors ligne
+  ✓ ios : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 611 arrêts · disponible hors ligne
+
+24/24 vérifications OK
