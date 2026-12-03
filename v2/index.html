@@ -9,29 +9,44 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Arrêts">
+<meta name="format-detection" content="telephone=no, address=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <title>Arrêts de bus — recherche (V2)</title>
+<script>
+  // App installée sur l'écran d'accueil d'un iPhone : iOS floute le haut de l'écran sous la barre d'état.
+  // On le détecte avant l'affichage pour descendre le contenu sous cette zone (pas de saut de mise en page).
+  if (navigator.standalone === true) document.documentElement.classList.add("ios-app");
+</script>
 <style>
   :root {
     --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed;
-    --ok:#15803d; --header-h:190px; --target-size:24px;
+    --ok:#15803d; --ok-bg:#f0fdf4; --danger:#b91c1c; --header-h:200px; --target-size:24px; --top-extra:0px;
     color-scheme: light;
   }
   @media (pointer: coarse) { :root { --target-size:44px; } }
+  /* iPhone, app installée : zone floue d'iOS (≈ barre d'état + 50 px) laissée vide */
+  .ios-app { --top-extra:52px; }
   * { box-sizing:border-box; }
-  /* Couleur de fond du « canevas » = couleur de l'en-tête : sous la barre d'état et au rebond du haut */
+  [hidden] { display:none !important; }
   html { background:var(--accent); scroll-padding-top:var(--header-h); }
   body { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
          font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink);
          overflow-wrap:break-word; -webkit-text-size-adjust:100%; }
-  :where(button, input, [role="tab"]) { min-block-size:var(--target-size); }
-  button { font:inherit; cursor:pointer; }
+  :where(button, input, select, [role="tab"]) { min-block-size:var(--target-size); }
+  button, select, input { font:inherit; }
+  button { cursor:pointer; }
+  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
-  /* En-tête FIXE (et non « sticky ») : iOS 26+ reprend alors sa couleur sous la barre d'état au lieu d'un flou clair */
+  /* Icônes (SVG maison, <use>) */
+  .ic { inline-size:1.15em; block-size:1.15em; flex:none; vertical-align:-0.2em; fill:none; stroke:currentColor;
+        stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.45em; }
+
+  /* En-tête fixe : iOS 26+ reprend sa couleur sous la barre d'état */
   header { position:fixed; inset:0 0 auto 0; z-index:10; background:var(--accent); color:#fff;
-           padding:calc(env(safe-area-inset-top, 0px) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
+           padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .logo { block-size:32px; inline-size:auto; background:#fff; border-radius:6px; padding:3px 6px; }
   .logo-txt { font-weight:800; font-size:17px; letter-spacing:.04em; }
@@ -47,26 +62,27 @@
   .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:13px; }
 
   .search { position:relative; }
-  #q { inline-size:100%; font-size:18px; padding:12px 50px 12px 14px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
-  #q:focus-visible { outline:3px solid #8cc4ec; outline-offset:1px; }
-  #q::-webkit-search-cancel-button { display:none; }
-  #clear { position:absolute; right:4px; top:50%; translate:0 -50%; inline-size:44px; block-size:44px; border:0; border-radius:50%; background:transparent; color:#33475b; font-size:22px; line-height:1; padding:0; }
-  #clear[hidden] { display:none; }
+  #search-input { inline-size:100%; font-size:18px; padding:12px 50px 12px 42px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
+  #search-input:focus-visible { outline:3px solid #8cc4ec; outline-offset:1px; }
+  #search-input::-webkit-search-cancel-button { display:none; }
+  .search > .ic { position:absolute; left:13px; top:50%; translate:0 -50%; color:var(--mute); pointer-events:none; }
+  #clear { position:absolute; right:4px; top:50%; translate:0 -50%; inline-size:44px; block-size:44px; border:0; border-radius:50%; background:transparent; color:#33475b; padding:0; }
+  #clear[hidden], .search[hidden] { display:none; }
   #status { margin:6px 0 0; font-size:13px; color:#cfe0ee; min-block-size:1.3em; }
   .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
 
-  /* Barre de progression (élément <progress> natif, style complet) */
+  /* Barres de progression (<progress> natif, style complet) */
   #dl { margin-top:6px; font-size:13px; color:#cfe0ee; }
   #dl[hidden] { display:none; }
   progress {
     appearance:none; -webkit-appearance:none; border:0 solid; overflow:clip; display:block; inline-size:100%; block-size:8px; margin-top:4px;
-    --progress-bar-radius:1e5px; border-radius:var(--progress-bar-radius); background:rgb(255 255 255 / .25);
+    --progress-bar-radius:1e5px; border-radius:var(--progress-bar-radius); background:var(--progress-bar-track, rgb(255 255 255 / .25));
     container-type:inline-size; --progress-bar-indeterminate-size:30%; --progress-bar-indeterminate-animation-duration:1.5s;
   }
   @media (prefers-reduced-motion: reduce) { progress { --progress-bar-indeterminate-animation-duration:10s; } }
   progress::-webkit-progress-bar { background:transparent; }
-  progress::-webkit-progress-value { background:#fff; border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
-  progress::-moz-progress-bar { background:#fff; border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress::-webkit-progress-value { background:var(--progress-bar-fill, #fff); border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress::-moz-progress-bar { background:var(--progress-bar-fill, #fff); border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
   progress:indeterminate { --progress-bar-animation:progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear; }
   @keyframes progress-bar-indeterminate {
     from, to { inline-size:var(--progress-bar-indeterminate-size); margin-right:auto; }
@@ -84,41 +100,120 @@
   .b.osm { background:#e6f4ea; color:#1e6b34; }
   .b.man { background:#ede9fe; color:#5b21b6; }
   .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
-  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0; padding-bottom:8px; }
+  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:var(--ok-bg); border-radius:0; padding-bottom:8px; }
   .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
-  .coords { font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
+  .coords { display:flex; align-items:center; gap:8px; font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
+  .coords .tip { margin-left:auto; font:13px system-ui,-apple-system,sans-serif; color:var(--mute); display:inline-flex; align-items:center; gap:4px; }
+  .coords[data-copied] .tip { color:var(--ok); }
   .actions { display:flex; gap:8px; margin-top:8px; }
-  .actions a { flex:1; display:flex; align-items:center; justify-content:center; min-block-size:44px; text-decoration:none; font-weight:600; border-radius:10px; color:#fff; }
+  .actions a { flex:1; display:flex; align-items:center; justify-content:center; gap:.45em; min-block-size:44px; text-decoration:none; font-weight:600; border-radius:10px; color:#fff; }
   .gm { background:#1a73e8; } .wz { background:#05c8f7; color:#06323d !important; }
-  .tour-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border-radius:10px; border:2px solid var(--accent); background:#fff; color:var(--accent); font-weight:600; }
-  .tour-btn[aria-pressed="true"] { border-color:var(--ok); background:#f0fdf4; color:var(--ok); }
+  .tour-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border-radius:10px; border:2px solid var(--accent); background:#fff; color:var(--accent); font-weight:600; padding:6px 10px; }
+  .tour-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-inline-size:0; }
+  .tour-btn[aria-pressed="true"] { border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
   .empty { text-align:center; color:var(--mute); padding:30px 10px; text-wrap:pretty; }
 
-  /* Ma tournée */
-  .tour-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-  .tour-bar strong { font-size:17px; }
-  .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
-  .ghost.danger { color:#b91c1c; border-color:#fecaca; }
-  .ghost.danger[data-confirm="1"] { background:#b91c1c; color:#fff; border-color:#b91c1c; }
+  /* Tournées */
+  .list-bar { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .list-bar select { flex:1; min-inline-size:0; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; color:var(--ink); min-block-size:44px; }
+  .icon-btn { flex:none; inline-size:44px; block-size:44px; display:inline-grid; place-items:center; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); padding:0; }
+  .icon-btn.danger { color:var(--danger); }
+  .plan { display:grid; gap:8px; margin-bottom:10px; }
+  .primary, .secondary { min-block-size:48px; border-radius:12px; font-weight:700; padding:8px 14px; }
+  .primary { border:0; background:var(--accent); color:#fff; }
+  .primary.go { background:var(--ok); }
+  .secondary { border:2px solid var(--accent); background:#fff; color:var(--accent); }
+  .primary:disabled, .secondary:disabled { opacity:.45; cursor:not-allowed; }
+  .check { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--mute); min-block-size:var(--target-size); }
+  .check input { inline-size:20px; block-size:20px; accent-color:var(--accent); min-block-size:0; }
+  .route-info { font-size:14px; color:var(--ink); background:#e8eef4; border-radius:10px; padding:8px 10px; }
+  .route-info.warn { background:#fef3c7; color:#78350f; }
+  .route-info[hidden] { display:none; }
   #tour-list { list-style:none; margin:0; padding:0; counter-reset:stop; }
   #tour-list li { counter-increment:stop; }
-  .t-head { display:flex; gap:10px; align-items:flex-start; }
+  .t-head { display:flex; gap:8px; align-items:flex-start; }
   .t-head::before { content:counter(stop); flex:none; inline-size:28px; block-size:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; margin-top:2px; }
   .t-main { flex:1; min-inline-size:0; }
-  .t-remove { flex:none; inline-size:44px; block-size:44px; border:0; background:none; color:#b91c1c; font-size:22px; border-radius:50%; }
+  .t-tools { display:flex; gap:2px; flex:none; }
+  .t-tools button { inline-size:40px; block-size:40px; min-block-size:0; border:0; background:none; color:var(--mute); border-radius:8px; display:grid; place-items:center; padding:0; }
+  .t-tools .rm { color:var(--danger); }
+  .leg { font-size:13px; color:var(--mute); margin:2px 0 6px; display:flex; align-items:center; gap:6px; }
+  .leg:empty { display:none; }
+
+  /* Tournée en cours (écran type « course acceptée ») */
+  #run[hidden] { display:none; }
+  .run-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .run-top strong { flex:1; min-inline-size:0; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .run-prog { --progress-bar-track:#dbe3ea; --progress-bar-fill:var(--ok); block-size:10px; margin:0 0 12px; }
+  .run-count { font-size:14px; color:var(--mute); }
+  .now { border:2px solid var(--accent); }
+  .now .label { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+  .now h2 { margin:4px 0 2px; font-size:24px; line-height:1.2; text-wrap:balance; }
+  .now .commune { font-size:16px; }
+  .done-btn { inline-size:100%; margin-top:12px; min-block-size:56px; border:0; border-radius:14px; background:var(--ok); color:#fff; font-size:18px; font-weight:700; }
+  .skip-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font-weight:600; }
+  .run-section { margin:16px 0 6px; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
+  .mini { list-style:none; margin:0; padding:0; }
+  .mini li { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:6px; }
+  .mini .n { flex:none; inline-size:24px; block-size:24px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:700; }
+  .mini .txt { flex:1; min-inline-size:0; }
+  .mini .txt small { display:block; color:var(--mute); }
+  .mini li.is-done { opacity:.7; }
+  .mini li.is-done .n { background:var(--ok); color:#fff; }
+  .mini li.is-skipped .n { background:#fde68a; color:#78350f; }
+  .mini button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:4px 10px; min-block-size:40px; font-size:14px; }
+  .finish h2 { margin:0 0 6px; font-size:22px; }
 
   footer { text-align:center; color:var(--mute); font-size:12px; background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
   #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
+  .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
   #install { margin:8px auto 0; }
   #install[hidden] { display:none; }
 
-  #toast { position:fixed; left:50%; translate:-50% 0; bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:20; max-inline-size:min(92vw, 480px);
-           background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:14px; }
-  #toast[hidden] { display:none; }
-  #toast button { border:0; background:#fff; color:#15202b; border-radius:8px; padding:6px 10px; font-weight:600; }
+  /* Notifications */
+  #toasts { position:fixed; left:50%; translate:-50% 0; bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:20; inline-size:min(92vw, 480px); pointer-events:none; }
+  .toast { pointer-events:auto; background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:14px; }
+  .toast[hidden] { display:none; }
+  .toast span { flex:1; }
+  .toast button { border:0; background:#fff; color:#15202b; border-radius:8px; padding:6px 10px; font-weight:700; min-block-size:36px; }
+  .toast .close { background:none; color:#fff; padding:0; inline-size:36px; display:grid; place-items:center; }
+
+  /* Boîtes de dialogue (natives) */
+  dialog { border:0; border-radius:16px; padding:18px; inline-size:min(92vw, 420px); color:var(--ink); }
+  dialog:modal { overscroll-behavior:contain; }
+  dialog::backdrop { background:rgb(15 30 45 / .45); overflow:hidden; overscroll-behavior:contain; }
+  dialog h1 { font-size:18px; margin:0 0 12px; }
+  dialog p { margin:0 0 12px; color:var(--mute); }
+  dialog input[type="text"] { inline-size:100%; font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; }
+  .dlg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .dlg-actions button { min-block-size:44px; border-radius:10px; padding:8px 14px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .dlg-actions .ok { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .dlg-actions .del { background:var(--danger); color:#fff; border-color:var(--danger); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c-4-4.2-7-7.6-7-11a7 7 0 0 1 14 0c0 3.4-3 6.8-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.5 10.5L20 4l-6.5 16.5-2.2-7.3z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6l7 6-7 6z" fill="currentColor"/><path d="M17 6v12"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L3.5 9.5 8 14"/><path d="M3.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
 <header id="top">
   <div class="brand">
     <img class="logo" src="logo-urbaneo.png" alt="Urbanéo" onerror="this.outerHTML='<span class=&quot;logo-txt&quot;>URBANÉO</span>'">
@@ -127,14 +222,15 @@
       <div class="author">Riad DRAOUI</div>
     </div>
   </div>
-  <div class="tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Vues de l'application">
+  <div class="tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Vues de l'application" id="tabs">
     <button type="button" role="tab" id="tab-search" aria-selected="true" focusgroupstart>Recherche</button>
-    <button type="button" role="tab" id="tab-tour" aria-selected="false">Ma tournée <span id="tour-count" class="count">0</span></button>
+    <button type="button" role="tab" id="tab-tour" aria-selected="false">Tournées <span id="tour-count" class="count">0</span></button>
   </div>
-  <div class="search" id="search-bar">
-    <input id="q" type="search" placeholder="Nom ou code de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un arrêt par nom ou code" disabled>
-    <button id="clear" type="button" aria-label="Effacer la recherche" hidden>×</button>
-  </div>
+  <form class="search" id="search-bar" role="search" autocomplete="off" onsubmit="return false">
+    <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search-input" name="search" type="search" inputmode="search" placeholder="Rechercher un arrêt (ex. Cougnaou, 23939)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un arrêt" disabled>
+    <button id="clear" type="button" aria-label="Effacer la recherche" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </form>
   <p id="status" role="status">Chargement…</p>
   <div id="dl" hidden>
     <span id="dl-label">Téléchargement de la liste des arrêts…</span>
@@ -144,23 +240,91 @@
 
 <main>
   <section id="panel-search" role="tabpanel" aria-labelledby="tab-search"><div id="results"></div></section>
+
   <section id="panel-tour" role="tabpanel" aria-labelledby="tab-tour" hidden>
-    <div class="tour-bar">
-      <strong id="tour-title">Ma tournée</strong>
-      <button type="button" class="ghost danger" id="tour-clear" hidden>Tout effacer</button>
+    <div class="list-bar">
+      <label class="visually-hidden" for="list-select">Liste de tournée</label>
+      <select id="list-select"></select>
+      <button type="button" class="icon-btn" id="list-new" aria-label="Nouvelle liste"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button type="button" class="icon-btn" id="list-rename" aria-label="Renommer la liste"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+      <button type="button" class="icon-btn danger" id="list-delete" aria-label="Supprimer la liste"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="plan" id="plan">
+      <label class="check"><input type="checkbox" id="from-here" checked> Partir de ma position actuelle</label>
+      <button type="button" class="secondary btn" id="optimize"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Calculer l'ordre le plus court</button>
+      <p class="route-info" id="route-info" hidden></p>
+      <button type="button" class="primary go btn" id="start-run"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Démarrer la tournée</button>
     </div>
     <ol id="tour-list"></ol>
-    <p class="empty" id="tour-empty">Aucun arrêt pour l'instant. Cherche un arrêt puis appuie sur « Ajouter à la tournée ».</p>
+    <p class="empty" id="tour-empty">Aucun arrêt dans cette liste. Cherche un arrêt puis appuie sur « Ajouter ».</p>
+  </section>
+
+  <section id="run" hidden aria-labelledby="run-title">
+    <div class="run-top">
+      <strong id="run-title">Tournée</strong>
+      <button type="button" class="icon-btn" id="run-exit" aria-label="Quitter l'écran de tournée (la progression est gardée)"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
+    </div>
+    <div class="run-count" id="run-count"></div>
+    <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
+
+    <div id="run-current">
+      <div class="card now">
+        <div class="label" id="now-label">Prochain arrêt</div>
+        <h2 id="now-name"></h2>
+        <div class="commune" id="now-commune"></div>
+        <div class="lines" id="now-lines"></div>
+        <div class="leg" id="now-leg"></div>
+        <div id="now-actions"></div>
+        <button type="button" class="done-btn btn" id="now-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Arrêt fait</button>
+        <button type="button" class="skip-btn btn" id="now-skip"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg>Passer pour l'instant</button>
+      </div>
+    </div>
+    <div class="card finish" id="run-finish" hidden>
+      <h2>Tournée terminée</h2>
+      <p id="finish-summary"></p>
+      <button type="button" class="primary btn" id="run-close"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Clôturer la tournée</button>
+    </div>
+
+    <h3 class="run-section" id="next-title">Ensuite</h3>
+    <ul class="mini" id="run-next"></ul>
+    <h3 class="run-section" id="done-title">Déjà faits</h3>
+    <ul class="mini" id="run-done"></ul>
   </section>
 </main>
 
 <footer>
   <div id="liste"></div>
-  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL)</div>
+  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM</div>
   <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
 </footer>
 
-<div id="toast" role="status" hidden><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button></div>
+<div id="toasts" role="region" aria-label="Notifications">
+  <div class="toast" id="toast" hidden><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button><button type="button" class="close" id="toast-close" aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+</div>
+<p class="visually-hidden" aria-live="polite" id="announce"></p>
+
+<dialog id="dlg-name" aria-labelledby="dlg-name-title">
+  <form method="dialog">
+    <h1 id="dlg-name-title">Nouvelle liste</h1>
+    <label class="visually-hidden" for="dlg-name-input">Nom de la liste</label>
+    <input type="text" id="dlg-name-input" maxlength="60" autocomplete="off" placeholder="ex. Lundi — Bouc-Bel-Air" autofocus>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Valider</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
+  <form method="dialog">
+    <h1 id="dlg-delete-title">Supprimer la liste ?</h1>
+    <p id="dlg-delete-text"></p>
+    <div class="dlg-actions">
+      <button value="delete" class="del">Supprimer</button>
+      <button value="cancel" autofocus>Garder</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 "use strict";
@@ -343,10 +507,14 @@ function search(q, fuzzy) {
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
-const qEl = $("q"), clearEl = $("clear"), statusEl = $("status");
+const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const qEl = $("search-input"), clearEl = $("clear"), statusEl = $("status");
 const fmtInt = n => n.toLocaleString("fr-FR");
 const fmtMo = b => (b / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Mo";
+const fmtKm = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km`;
+const fmtMin = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
 const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
+const uid = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // ---------------------------------------------------------------- en-tête fixe : hauteur réelle
 const headerEl = $("top");
@@ -354,16 +522,21 @@ const setHeaderH = () => document.documentElement.style.setProperty("--header-h"
 if ("ResizeObserver" in window) new ResizeObserver(setHeaderH).observe(headerEl);
 setHeaderH();
 
-// ---------------------------------------------------------------- messages
+// ---------------------------------------------------------------- notifications
 let toastTimer;
-function toast(msg, btnLabel, onBtn) {
+function announce(text) { const a = $("announce"); a.textContent = ""; requestAnimationFrame(() => { a.textContent = text; }); }
+function toast(msg, btnLabel, onBtn, ms = 3500) {
   $("toast-msg").textContent = msg;
   const b = $("toast-btn");
-  b.hidden = !btnLabel; b.textContent = btnLabel || ""; b.onclick = onBtn || null;
+  b.hidden = !btnLabel; b.textContent = btnLabel || "";
+  b.onclick = onBtn ? () => { hideToast(); onBtn(); } : null;
   $("toast").hidden = false;
+  announce(msg + (btnLabel ? ". Action disponible." : ""));
   clearTimeout(toastTimer);
-  if (!btnLabel) toastTimer = setTimeout(() => { $("toast").hidden = true; }, 2500);
+  toastTimer = setTimeout(() => { if (!$("toast").contains(document.activeElement)) hideToast(); }, btnLabel ? 6000 : ms);
 }
+function hideToast() { $("toast").hidden = true; }
+$("toast-close").addEventListener("click", hideToast);
 
 function setStatus(text) {
   statusEl.textContent = text;
@@ -371,7 +544,9 @@ function setStatus(text) {
 }
 function idleStatus() {
   if (!GROUPS.length) return;
-  if (currentTab === "search" && norm(qEl.value)) return;   // le nombre de résultats reste affiché
+  if (currentView === "search" && norm(qEl.value)) return;
+  if (currentView === "tour") { const l = curList(); setStatus(`${l.name} · ${l.stops.length} arrêt${l.stops.length > 1 ? "s" : ""}`); return; }
+  if (currentView === "run") return;
   setStatus(`${fmtInt(GROUPS.length)} arrêts dans la liste`);
 }
 
@@ -379,24 +554,19 @@ function idleStatus() {
 const DATA_CACHE = "arrets-v2-data";
 const DATA_URL = "stops.json", META_URL = "stops-meta.json";
 const CHECK_EVERY_MS = 6 * 3600 * 1000;
-let DATA_STORED = false, SW_READY = false, JUST_UPDATED = false, lastCheck = 0, busy = false;
+let DATA_STORED = false, SW_READY = false, JUST_UPDATED = false, lastCheck = 0, busy = false, LOCAL_VERSION = "";
 
 async function openCache() { try { return await caches.open(DATA_CACHE); } catch { return null; } }
-
 async function readLocal() {
-  const c = await openCache();
-  if (!c) return null;
-  const r = await c.match(DATA_URL);
-  if (!r) return null;
+  const c = await openCache(); if (!c) return null;
+  const r = await c.match(DATA_URL); if (!r) return null;
   try { return await r.json(); } catch { return null; }
 }
-
 async function fetchMeta() {
   const r = await fetch(`${META_URL}?t=${Date.now()}`, { cache: "no-store" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
-
 function showProgress(label, got, total) {
   $("dl").hidden = false;
   const bar = $("dl-bar");
@@ -405,7 +575,7 @@ function showProgress(label, got, total) {
     bar.value = ratio;
     $("dl-label").textContent = `${label}… ${Math.round(ratio * 100)} % (${fmtMo(got)} / ${fmtMo(total)})`;
   } else {
-    bar.removeAttribute("value");   // état indéterminé
+    bar.removeAttribute("value");
     $("dl-label").textContent = `${label}… ${fmtMo(got)}`;
   }
 }
@@ -419,9 +589,7 @@ async function download(meta, label) {
   if (!r.ok) throw new Error("HTTP " + r.status);
   let text;
   if (r.body && r.body.getReader) {
-    const reader = r.body.getReader();
-    const chunks = [];
-    let got = 0;
+    const reader = r.body.getReader(); const chunks = []; let got = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -429,18 +597,10 @@ async function download(meta, label) {
       showProgress(label, got, total);
     }
     text = await new Blob(chunks).text();
-  } else {
-    text = await r.text();
-  }
+  } else text = await r.text();
   const data = JSON.parse(text);
   const c = await openCache();
-  if (c) {
-    try {
-      await c.put(DATA_URL, new Response(text, { headers: { "Content-Type": "application/json" } }));
-      DATA_STORED = true;
-    } catch {}
-  }
-  // Demande au navigateur de ne pas effacer la liste quand le téléphone manque de place
+  if (c) { try { await c.put(DATA_URL, new Response(text, { headers: { "Content-Type": "application/json" } })); DATA_STORED = true; } catch {} }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   return data;
 }
@@ -450,7 +610,7 @@ function applyData(data, isUpdate) {
   buildIndex(data);
   qEl.disabled = false;
   if (isUpdate) { JUST_UPDATED = true; if (norm(qEl.value)) run(); }
-  idleStatus(); updateFooter(); renderTour();
+  idleStatus(); updateFooter();
 }
 
 async function checkForUpdate(hasLocal) {
@@ -459,29 +619,25 @@ async function checkForUpdate(hasLocal) {
   try {
     let meta = null;
     try { meta = await fetchMeta(); } catch {}
-    if (hasLocal && (!meta || meta.version === LOCAL_VERSION)) return;   // déjà à jour (ou serveur injoignable)
+    if (hasLocal && (!meta || meta.version === LOCAL_VERSION)) return;
     const label = hasLocal ? "Mise à jour de la liste" : "Téléchargement de la liste des arrêts";
     const data = await download(meta, label);
     LOCAL_VERSION = data.version || "";
     applyData(data, hasLocal);
-    setStatus(hasLocal ? "Liste mise à jour ✓" : `Liste téléchargée ✓ — ${fmtInt(GROUPS.length)} arrêts`);
+    if (currentView !== "run") setStatus(hasLocal ? "Liste mise à jour" : `Liste téléchargée — ${fmtInt(GROUPS.length)} arrêts`);
     setTimeout(idleStatus, 4000);
   } catch (e) {
     if (!hasLocal) {
       setStatus("Échec du téléchargement de la liste. Vérifie ta connexion.");
-      toast("La liste n'a pas pu être téléchargée.", "Réessayer", () => { $("toast").hidden = true; checkForUpdate(false); });
+      toast("La liste n'a pas pu être téléchargée.", "Réessayer", () => checkForUpdate(false));
     }
-  } finally {
-    hideProgress(); busy = false;
-  }
+  } finally { hideProgress(); busy = false; }
 }
 
-let LOCAL_VERSION = "";
 async function start() {
   const local = await readLocal();
   if (local) {
-    DATA_STORED = true;
-    LOCAL_VERSION = local.version || "";
+    DATA_STORED = true; LOCAL_VERSION = local.version || "";
     applyData(local, false);
     log("ouverture");
     checkForUpdate(true);
@@ -502,19 +658,17 @@ document.addEventListener("visibilitychange", () => {
 
 function updateFooter() {
   if (!GROUPS.length) { $("liste").textContent = ""; return; }
-  $("liste").textContent =
-    `Liste du ${frDate(DATA_VERSION)} · ${fmtInt(GROUPS.length)} arrêts` +
-    (JUST_UPDATED ? " · mise à jour ✓" : "") +
-    (DATA_STORED && SW_READY ? " · disponible hors ligne" : "");
+  $("liste").textContent = `Liste du ${frDate(DATA_VERSION)} · ${fmtInt(GROUPS.length)} arrêts` +
+    (JUST_UPDATED ? " · mise à jour" : "") + (DATA_STORED && SW_READY ? " · disponible hors ligne" : "");
 }
 
-// ---------------------------------------------------------------- service worker (application hors ligne)
+// ---------------------------------------------------------------- service worker
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.ready.then(() => { SW_READY = true; updateFooter(); });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (hadController) toast("Nouvelle version de l'application.", "Recharger", () => location.reload());
+    if (hadController) toast("Nouvelle version de l'application disponible.", "Recharger", () => location.reload());
   });
 }
 
@@ -522,121 +676,517 @@ if ("serviceWorker" in navigator) {
 let deferredInstall;
 const supportsWebInstall = typeof Navigator !== "undefined" && typeof Navigator.prototype.install === "function";
 if (supportsWebInstall) $("install").hidden = false;
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredInstall = e;
-  if (!supportsWebInstall) $("install").hidden = false;
-});
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (!supportsWebInstall) $("install").hidden = false; });
 $("install").addEventListener("click", async () => {
   const btn = $("install");
   if (btn.getAttribute("aria-disabled") === "true") return;
   btn.setAttribute("aria-disabled", "true");
   try {
     if (supportsWebInstall) { await navigator.install(); btn.hidden = true; }
-    else if (deferredInstall) {
-      const ev = deferredInstall; deferredInstall = undefined;
-      await ev.prompt();
-      await ev.userChoice;
-      if (!deferredInstall) btn.hidden = true;
-    }
+    else if (deferredInstall) { const ev = deferredInstall; deferredInstall = undefined; await ev.prompt(); await ev.userChoice; if (!deferredInstall) btn.hidden = true; }
   } catch (err) { if (err.name !== "AbortError") console.error(err); }
   finally { btn.removeAttribute("aria-disabled"); }
 });
 window.addEventListener("appinstalled", () => { $("install").hidden = true; log("installation"); });
 
-// ---------------------------------------------------------------- onglets
-let currentTab = "search";
-function selectTab(name) {
-  currentTab = name;
-  for (const [id, panel] of [["tab-search", "panel-search"], ["tab-tour", "panel-tour"]]) {
-    const on = id === "tab-" + name;
-    $(id).setAttribute("aria-selected", on ? "true" : "false");
-    $(id).toggleAttribute("focusgroupstart", on);
-    $(panel).hidden = !on;
-  }
-  $("search-bar").hidden = name !== "search";
-  if (name === "tour") { renderTour(); setStatus(TOUR.length ? `${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""} dans la tournée` : "Tournée vide"); }
-  else run();
-  window.scrollTo(0, 0);
+// ---------------------------------------------------------------- listes de tournée (enregistrées dans le téléphone)
+const STORE_KEY = "ra_tournees_v2";
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (s && Array.isArray(s.lists) && s.lists.length) return s;
+  } catch {}
+  // première fois : reprendre l'ancienne liste unique s'il y en a une
+  let old = [];
+  try { old = JSON.parse(localStorage.getItem("ra_tournee") || "[]"); } catch {}
+  const first = { id: uid(), name: "Ma tournée", created: new Date().toISOString(), stops: Array.isArray(old) ? old : [], route: null, run: null };
+  return { current: first.id, lists: [first] };
 }
-$("tab-search").addEventListener("click", () => selectTab("search"));
-$("tab-tour").addEventListener("click", () => selectTab("tour"));
-// Flèches gauche/droite entre les onglets quand focusgroup n'est pas pris en charge
-document.querySelector('[role="tablist"]').addEventListener("keydown", e => {
-  if ("focusGroup" in HTMLElement.prototype) return;
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const next = currentTab === "search" ? "tour" : "search";
-  selectTab(next); $("tab-" + next).focus();
+let STORE = loadStore();
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STORE)); }
+  catch { toast("Impossible d'enregistrer sur ce téléphone (stockage plein ?)."); }
+  $("tour-count").textContent = curList().stops.length;
+}
+const curList = () => STORE.lists.find(l => l.id === STORE.current) || STORE.lists[0];
+const quaiKey = (name, lat, lon) => `${norm(name)}|${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
+const inCurrent = key => curList().stops.some(s => s.key === key);
+
+function stopsChanged(list) {      // l'ordre calculé n'est plus valable
+  if (list.route) { list.route = null; }
+}
+
+function toggleStop(item) {
+  const l = curList();
+  const i = l.stops.findIndex(t => t.key === item.key);
+  if (i >= 0) {
+    l.stops.splice(i, 1);
+    toast(`Retiré de « ${l.name} » : ${item.name}`);
+    log("tournee", { action: "retrait", arret: item.name, commune: item.commune, code: item.codes });
+  } else {
+    l.stops.push({ ...item, ajoute: new Date().toISOString() });
+    toast(`Ajouté à « ${l.name} » : ${item.name}`);
+    log("tournee", { action: "ajout", arret: item.name, commune: item.commune, code: item.codes });
+  }
+  stopsChanged(l); saveStore();
+}
+
+// Boîte de dialogue « nom de liste » (nouvelle / renommer)
+function askName(title, value) {
+  return new Promise(resolve => {
+    const d = $("dlg-name"), input = $("dlg-name-input");
+    $("dlg-name-title").textContent = title;
+    input.value = value || "";
+    d.returnValue = "";
+    d.addEventListener("close", () => {
+      const v = d.returnValue === "ok" ? input.value.trim() : "";
+      d.returnValue = "";
+      resolve(v || null);
+    }, { once: true });
+    input.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); d.close("ok"); } };
+    d.showModal();
+    input.select();
+  });
+}
+function askDelete(text) {
+  return new Promise(resolve => {
+    const d = $("dlg-delete");
+    $("dlg-delete-text").textContent = text;
+    d.returnValue = "";
+    d.addEventListener("close", () => { const ok = d.returnValue === "delete"; d.returnValue = ""; resolve(ok); }, { once: true });
+    d.showModal();
+  });
+}
+
+function renderListSelect() {
+  $("list-select").innerHTML = STORE.lists.map(l =>
+    `<option value="${esc(l.id)}"${l.id === STORE.current ? " selected" : ""}>${esc(l.name)} (${l.stops.length})${l.run && !l.run.finished ? " — en cours" : ""}</option>`).join("");
+  $("list-delete").disabled = false;
+}
+$("list-select").addEventListener("change", e => { STORE.current = e.target.value; saveStore(); renderTour(); idleStatus(); });
+$("list-new").addEventListener("click", async () => {
+  const name = await askName("Nouvelle liste", `Tournée ${STORE.lists.length + 1}`);
+  if (!name) return;
+  const l = { id: uid(), name, created: new Date().toISOString(), stops: [], route: null, run: null };
+  STORE.lists.push(l); STORE.current = l.id; saveStore(); renderTour(); idleStatus();
+  toast(`Liste « ${name} » créée. Les arrêts ajoutés iront dedans.`);
+});
+$("list-rename").addEventListener("click", async () => {
+  const l = curList();
+  const name = await askName("Renommer la liste", l.name);
+  if (!name) return;
+  l.name = name; saveStore(); renderTour(); idleStatus();
+});
+$("list-delete").addEventListener("click", async () => {
+  const l = curList();
+  const ok = await askDelete(`« ${l.name} » et ses ${l.stops.length} arrêt${l.stops.length > 1 ? "s" : ""} seront supprimés de ce téléphone.`);
+  if (!ok) return;
+  STORE.lists = STORE.lists.filter(x => x.id !== l.id);
+  if (!STORE.lists.length) STORE.lists.push({ id: uid(), name: "Ma tournée", created: new Date().toISOString(), stops: [], route: null, run: null });
+  STORE.current = STORE.lists[0].id;
+  saveStore(); renderTour(); idleStatus();
+  toast(`Liste « ${l.name} » supprimée.`);
 });
 
-// ---------------------------------------------------------------- ma tournée (enregistrée dans le téléphone)
-const TOUR_KEY = "ra_tournee";
-const quaiKey = (name, lat, lon) => `${norm(name)}|${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
-function loadTour() { try { const t = JSON.parse(localStorage.getItem(TOUR_KEY) || "[]"); return Array.isArray(t) ? t : []; } catch { return []; } }
-let TOUR = loadTour();
-let TOUR_KEYS = new Set(TOUR.map(t => t.key));
-function saveTour() {
-  TOUR_KEYS = new Set(TOUR.map(t => t.key));
-  try { localStorage.setItem(TOUR_KEY, JSON.stringify(TOUR)); }
-  catch { toast("Impossible d'enregistrer la tournée sur ce téléphone."); }
-  $("tour-count").textContent = TOUR.length;
-}
-function toggleTour(item) {
-  const i = TOUR.findIndex(t => t.key === item.key);
-  if (i >= 0) { TOUR.splice(i, 1); toast(`Retiré : ${item.name}`); log("tournee", { action: "retrait", arret: item.name, commune: item.commune, code: item.codes }); }
-  else { TOUR.push({ ...item, ajoute: new Date().toISOString() }); toast(`Ajouté à la tournée : ${item.name}`); log("tournee", { action: "ajout", arret: item.name, commune: item.commune, code: item.codes }); }
-  saveTour();
-}
-
-function actionsHtml(it) {
+// ---------------------------------------------------------------- affichage d'un arrêt : coordonnées + navigation
+function actionsHtml(it, mode = "view") {
   const ll = `${it.lat},${it.lon}`;
   const logData = esc(JSON.stringify({ arret: it.name, commune: it.commune, code: it.codes }));
-  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
+  const gm = mode === "nav"
+    ? `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`
+    : `https://www.google.com/maps/search/?api=1&query=${ll}`;
+  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">
+      ${ic("pin")}<span>${ll}</span><span class="tip">${ic("copy")}<span>Copier</span></span></button>
     <div class="actions">
-      <a class="gm" data-action="google_maps" data-log="${logData}" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
-      <a class="wz" data-action="waze" data-log="${logData}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+      <a class="gm" data-action="google_maps" data-log="${logData}" href="${gm}" target="_blank" rel="noopener">${ic("nav")}Google Maps</a>
+      <a class="wz" data-action="waze" data-log="${logData}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">${ic("nav")}Waze</a>
     </div>`;
 }
 
-function renderTour() {
-  $("tour-count").textContent = TOUR.length;
-  $("tour-title").textContent = TOUR.length ? `Ma tournée · ${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""}` : "Ma tournée";
-  $("tour-clear").hidden = !TOUR.length;
-  $("tour-empty").hidden = TOUR.length > 0;
-  $("tour-list").innerHTML = TOUR.map(it => `
-    <li class="card">
+const copyTimers = new WeakMap();
+async function copyCoords(b) {
+  const tip = b.querySelector(".tip");
+  clearTimeout(copyTimers.get(b));
+  let ok = true;
+  try { await navigator.clipboard.writeText(b.dataset.ll); } catch { ok = false; }
+  b.toggleAttribute("data-copied", ok);
+  tip.innerHTML = ok ? `${ic("check")}<span>Copié</span>` : "<span>Copie impossible</span>";
+  announce(ok ? "Coordonnées copiées" : "Copie impossible");
+  copyTimers.set(b, setTimeout(() => { b.removeAttribute("data-copied"); tip.innerHTML = `${ic("copy")}<span>Copier</span>`; }, 2000));
+}
+
+// ---------------------------------------------------------------- onglet Tournées
+function legHtml(leg) {
+  if (!leg) return "";
+  return `${ic("route")}<span>${leg.approx ? "≈ " : ""}${fmtKm(leg.d)} · ${fmtMin(leg.t)} depuis ${esc(leg.from)}</span>`;
+}
+
+function tourItemHtml(it, i, l) {
+  const leg = l.route && l.route.legs ? l.route.legs[i] : null;
+  return `<li class="card" data-key="${esc(it.key)}">
       <div class="t-head">
         <div class="t-main">
           <div class="title">${esc(it.name)}</div>
           <div class="commune">${esc(it.commune || "Commune inconnue")}${it.codes ? " · code " + esc(it.codes) : ""}</div>
           ${it.lines ? `<div class="lines">Lignes ${esc(it.lines)}</div>` : ""}
         </div>
-        <button type="button" class="t-remove" data-remove="${esc(it.key)}" aria-label="Retirer ${esc(it.name)} de la tournée">✕</button>
+        <div class="t-tools">
+          <button type="button" data-move="-1" aria-label="Monter ${esc(it.name)}">${ic("up")}</button>
+          <button type="button" data-move="1" aria-label="Descendre ${esc(it.name)}">${ic("down")}</button>
+          <button type="button" class="rm" data-remove aria-label="Retirer ${esc(it.name)} de la liste">${ic("x")}</button>
+        </div>
       </div>
+      <div class="leg">${legHtml(leg)}</div>
       ${actionsHtml(it)}
-    </li>`).join("");
+    </li>`;
+}
+
+function renderRouteInfo() {
+  const l = curList(), info = $("route-info");
+  info.classList.remove("warn");
+  if (l.route) {
+    info.hidden = false;
+    info.innerHTML = l.route.mode === "osrm"
+      ? `${ic("route")} Ordre calculé par la route : <strong>${fmtKm(l.route.total.d)} · ${fmtMin(l.route.total.t)}</strong>${l.route.origin ? " depuis ta position" : ""}.`
+      : `${ic("route")} Ordre approximatif (pas de réseau ou serveur indisponible, distances à vol d'oiseau) : ≈ ${fmtKm(l.route.total.d)}. Recalcule avec du réseau.`;
+    if (l.route.mode !== "osrm") info.classList.add("warn");
+  } else if (l.stops.length >= 2) {
+    info.hidden = false;
+    info.textContent = "Ordre non optimisé (ordre d'ajout ou modifié à la main).";
+  } else info.hidden = true;
+}
+
+function renderTour() {
+  const l = curList();
+  renderListSelect();
+  $("tour-count").textContent = l.stops.length;
+  $("tour-empty").hidden = l.stops.length > 0;
+  $("plan").hidden = l.stops.length === 0;
+  $("optimize").disabled = l.stops.length < 2;
+  const running = l.run && !l.run.finished;
+  $("start-run").innerHTML = running ? `${ic("play")}Reprendre la tournée en cours` : `${ic("play")}Démarrer la tournée`;
+  $("tour-list").innerHTML = l.stops.map((it, i) => tourItemHtml(it, i, l)).join("");
+  renderRouteInfo();
+}
+
+// Réordonner en déplaçant les nœuds existants (le focus reste sur le bouton)
+const moveNode = (parent, node, before) => (parent.moveBefore ? parent.moveBefore(node, before) : parent.insertBefore(node, before));
+function refreshLegs() {
+  const l = curList();
+  [...$("tour-list").children].forEach((li, i) => { li.querySelector(".leg").innerHTML = legHtml(l.route && l.route.legs ? l.route.legs[i] : null); });
+  renderRouteInfo();
 }
 
 $("tour-list").addEventListener("click", e => {
-  const rm = e.target.closest("[data-remove]");
-  if (!rm) return;
-  const it = TOUR.find(t => t.key === rm.dataset.remove);
-  if (it) { toggleTour(it); renderTour(); setStatus(TOUR.length ? `${TOUR.length} arrêt${TOUR.length > 1 ? "s" : ""} dans la tournée` : "Tournée vide"); }
-});
-
-let clearTimer;
-$("tour-clear").addEventListener("click", () => {
-  const b = $("tour-clear");
-  if (b.dataset.confirm !== "1") {   // deux appuis pour éviter d'effacer par erreur
-    b.dataset.confirm = "1"; b.textContent = "Confirmer l'effacement";
-    clearTimer = setTimeout(() => { b.dataset.confirm = ""; b.textContent = "Tout effacer"; }, 4000);
+  const li = e.target.closest("li[data-key]");
+  if (!li) return;
+  const l = curList();
+  const idx = l.stops.findIndex(s => s.key === li.dataset.key);
+  const mv = e.target.closest("[data-move]");
+  if (mv) {
+    const dir = Number(mv.dataset.move), j = idx + dir;
+    if (j < 0 || j >= l.stops.length) return;
+    [l.stops[idx], l.stops[j]] = [l.stops[j], l.stops[idx]];
+    const list = $("tour-list");
+    if (dir < 0) moveNode(list, li, li.previousElementSibling); else moveNode(list, li, li.nextElementSibling.nextElementSibling);
+    mv.focus();
+    stopsChanged(l); saveStore(); refreshLegs();
+    announce(`${l.stops[j].name} déplacé en position ${j + 1}`);
     return;
   }
-  clearTimeout(clearTimer); b.dataset.confirm = ""; b.textContent = "Tout effacer";
-  log("tournee", { action: "vider", nb_resultats: TOUR.length });
-  TOUR = []; saveTour(); renderTour(); setStatus("Tournée vide");
+  if (e.target.closest("[data-remove]")) {
+    const it = l.stops[idx];
+    l.stops.splice(idx, 1); stopsChanged(l); saveStore();
+    li.remove(); refreshLegs(); renderListSelect();
+    $("tour-count").textContent = l.stops.length;
+    $("tour-empty").hidden = l.stops.length > 0; $("plan").hidden = l.stops.length === 0; $("optimize").disabled = l.stops.length < 2;
+    toast(`Retiré : ${it.name}`, "Annuler", () => { l.stops.splice(idx, 0, it); stopsChanged(l); saveStore(); renderTour(); });
+    log("tournee", { action: "retrait", arret: it.name, commune: it.commune, code: it.codes });
+    idleStatus();
+  }
+});
+
+// ---------------------------------------------------------------- itinéraire : temps de trajet réels (OSRM) + ordre optimisé
+const OSRM_URL = "https://router.project-osrm.org";
+const MAX_ROUTE_STOPS = 90;
+
+function timeoutSignal(ms) {
+  if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal;
+}
+function haversine(a, b) {
+  const R = 6371000, toR = x => x * Math.PI / 180;
+  const dLat = toR(b.lat - a.lat), dLon = toR(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function approxMatrix(pts) {      // secours hors ligne : vol d'oiseau × 1,3 à 40 km/h
+  const dist = pts.map(a => pts.map(b => haversine(a, b) * 1.3));
+  return { dist, dur: dist.map(row => row.map(d => d / (40 / 3.6))) };
+}
+async function osrmMatrix(pts) {
+  const coords = pts.map(p => `${Number(p.lon).toFixed(6)},${Number(p.lat).toFixed(6)}`).join(";");
+  const r = await fetch(`${OSRM_URL}/table/v1/driving/${coords}?annotations=duration,distance`, { signal: timeoutSignal(20000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  if (j.code !== "Ok") throw new Error(j.message || j.code);
+  const fb = approxMatrix(pts);   // trous éventuels (point non routable) comblés par l'estimation
+  return {
+    dur: j.durations.map((row, i) => row.map((v, k) => v == null ? fb.dur[i][k] * 2 : v)),
+    dist: j.distances.map((row, i) => row.map((v, k) => v == null ? fb.dist[i][k] * 2 : v)),
+  };
+}
+
+// Chemin ouvert (départ fixé ou libre, arrivée libre) : plus proche voisin + amélioration 2-opt
+function pathCost(p, m) { let c = 0; for (let i = 1; i < p.length; i++) c += m[p[i - 1]][p[i]]; return c; }
+function nearestNeighbor(start, nodes, m) {
+  const path = [start], left = new Set(nodes.filter(n => n !== start));
+  while (left.size) {
+    const last = path[path.length - 1]; let best = null, bd = Infinity;
+    for (const n of left) if (m[last][n] < bd) { bd = m[last][n]; best = n; }
+    path.push(best); left.delete(best);
+  }
+  return path;
+}
+function twoOpt(path, m, fixedStart) {
+  const sym = (a, b) => (m[a][b] + m[b][a]) / 2;
+  let improved = true, guard = 0;
+  while (improved && guard++ < 50) {
+    improved = false;
+    for (let i = fixedStart ? 1 : 0; i < path.length - 1; i++) {
+      for (let k = i + 1; k < path.length; k++) {
+        const a = i > 0 ? path[i - 1] : null, b = path[i], c = path[k], d = k + 1 < path.length ? path[k + 1] : null;
+        const before = (a != null ? sym(a, b) : 0) + (d != null ? sym(c, d) : 0);
+        const after = (a != null ? sym(a, c) : 0) + (d != null ? sym(b, d) : 0);
+        if (after + 1e-6 < before) { path.splice(i, k - i + 1, ...path.slice(i, k + 1).reverse()); improved = true; }
+      }
+    }
+  }
+  return path;
+}
+function solveOrder(n, m, hasOrigin) {
+  const nodes = [...Array(n).keys()];
+  if (hasOrigin) return twoOpt(nearestNeighbor(0, nodes, m), m, true);
+  let best = null, bc = Infinity;
+  const starts = nodes.length <= 25 ? nodes : nodes.filter((_, i) => i % Math.ceil(nodes.length / 25) === 0);
+  for (const s of starts) {
+    const p = twoOpt(nearestNeighbor(s, nodes, m), m, false);
+    const c = pathCost(p, m);
+    if (c < bc) { bc = c; best = p; }
+  }
+  return best;
+}
+
+function getPosition() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+      () => resolve(null), { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 });
+  });
+}
+
+try { $("from-here").checked = localStorage.getItem("ra_from_here") !== "0"; } catch {}
+$("from-here").addEventListener("change", e => { try { localStorage.setItem("ra_from_here", e.target.checked ? "1" : "0"); } catch {} });
+
+async function optimize() {
+  const l = curList();
+  if (l.stops.length < 2) return;
+  if (l.stops.length > MAX_ROUTE_STOPS) { toast(`Maximum ${MAX_ROUTE_STOPS} arrêts par calcul. Coupe la liste en deux.`); return; }
+  const btn = $("optimize");
+  btn.disabled = true; btn.innerHTML = `${ic("clock")}Calcul en cours…`;
+  try {
+    const origin = $("from-here").checked ? await getPosition() : null;
+    const pts = origin ? [origin, ...l.stops] : [...l.stops];
+    let mat, mode = "osrm";
+    try {
+      if (!navigator.onLine) throw new Error("hors ligne");
+      mat = await osrmMatrix(pts);
+    } catch { mat = approxMatrix(pts); mode = "approx"; }
+    const order = solveOrder(pts.length, mat.dur, !!origin);
+    const seq = origin ? order.slice(1).map(i => i - 1) : order;          // indices dans l.stops
+    const nodeSeq = origin ? order : order;
+    const stops = seq.map(i => l.stops[i]);
+    const legs = []; let D = 0, T = 0;
+    for (let k = 0; k < stops.length; k++) {
+      const cur = origin ? nodeSeq[k + 1] : nodeSeq[k];
+      const prev = origin ? nodeSeq[k] : (k > 0 ? nodeSeq[k - 1] : null);
+      if (prev == null) { legs.push(null); continue; }
+      const leg = { d: mat.dist[prev][cur], t: mat.dur[prev][cur], approx: mode !== "osrm",
+                    from: (origin && k === 0) ? "ta position" : "l'arrêt précédent" };
+      D += leg.d; T += leg.t; legs.push(leg);
+    }
+    l.stops = stops;
+    l.route = { at: new Date().toISOString(), mode, origin: origin || null, legs, total: { d: D, t: T } };
+    saveStore();
+    // réordonner les cartes existantes
+    const list = $("tour-list"), byKey = new Map([...list.children].map(li => [li.dataset.key, li]));
+    for (const s of l.stops) { const li = byKey.get(s.key); if (li) moveNode(list, li, null); }
+    refreshLegs();
+    announce(mode === "osrm" ? `Ordre calculé : ${fmtKm(D)}, ${fmtMin(T)}` : "Ordre approximatif calculé");
+    log("itineraire", { action: mode, nb_resultats: stops.length, arret: `${Math.round(D)} m / ${Math.round(T)} s` });
+  } finally {
+    btn.disabled = l.stops.length < 2; btn.innerHTML = `${ic("route")}Calculer l'ordre le plus court`;
+  }
+}
+$("optimize").addEventListener("click", optimize);
+
+// ---------------------------------------------------------------- tournée en cours (écran type « course acceptée »)
+let runListId = null;
+const runList = () => STORE.lists.find(l => l.id === runListId);
+const stStatus = (l, s) => (l.run && l.run.status[s.key]) || "";
+
+function startRun() {
+  const l = curList();
+  if (!l.stops.length) return;
+  if (!l.run || l.run.finished) {
+    l.run = { started: new Date().toISOString(), status: {}, at: {}, finished: null };
+    log("tournee_demarree", { nb_resultats: l.stops.length, arret: l.name });
+  }
+  saveStore();
+  openRun(l.id);
+}
+$("start-run").addEventListener("click", startRun);
+
+function openRun(id) {
+  runListId = id;
+  selectView("run");
+}
+
+function currentStop(l) {
+  return l.stops.find(s => !stStatus(l, s)) || null;
+}
+
+function renderRun() {
+  const l = runList();
+  if (!l || !l.run) { selectView("tour"); return; }
+  const total = l.stops.length;
+  const done = l.stops.filter(s => stStatus(l, s) === "done").length;
+  const skipped = l.stops.filter(s => stStatus(l, s) === "skipped");
+  const cur = currentStop(l);
+  $("run-title").textContent = l.name;
+  $("run-count").textContent = `${done} / ${total} arrêts faits` + (skipped.length ? ` · ${skipped.length} passé${skipped.length > 1 ? "s" : ""}` : "");
+  $("run-prog").value = total ? done / total : 0;
+  setStatus(`Tournée en cours · ${done} / ${total}`);
+
+  $("run-current").hidden = !cur;
+  $("run-finish").hidden = !!cur;
+  if (cur) {
+    const i = l.stops.indexOf(cur);
+    $("now-label").textContent = `Arrêt ${i + 1} sur ${total}`;
+    $("now-name").textContent = cur.name;
+    $("now-commune").textContent = (cur.commune || "Commune inconnue") + (cur.codes ? ` · code ${cur.codes}` : "");
+    $("now-lines").textContent = cur.lines ? `Lignes ${cur.lines}` : "";
+    const leg = l.route && l.route.legs ? l.route.legs[i] : null;
+    const prevDone = i === 0 || stStatus(l, l.stops[i - 1]) === "done";
+    $("now-leg").innerHTML = leg && prevDone ? legHtml(leg) : "";
+    $("now-actions").innerHTML = actionsHtml(cur, "nav");
+  } else {
+    const nDone = done, nSkip = skipped.length;
+    $("finish-summary").textContent = `${nDone} arrêt${nDone > 1 ? "s" : ""} fait${nDone > 1 ? "s" : ""}` +
+      (nSkip ? `, ${nSkip} passé${nSkip > 1 ? "s" : ""} (à reprendre ci-dessous ou plus tard)` : "") +
+      `. Démarrée à ${new Date(l.run.started).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`;
+  }
+
+  const upcoming = l.stops.map((s, i) => ({ s, i })).filter(x => !stStatus(l, x.s) && x.s !== cur);
+  const skippedList = l.stops.map((s, i) => ({ s, i })).filter(x => stStatus(l, x.s) === "skipped");
+  const doneList = l.stops.map((s, i) => ({ s, i })).filter(x => stStatus(l, x.s) === "done").reverse();
+  const row = (x, cls, btn) => `<li class="${cls}" data-key="${esc(x.s.key)}"><span class="n">${cls === "is-done" ? ic("check") : x.i + 1}</span>
+      <span class="txt">${esc(x.s.name)}<small>${esc(x.s.commune || "")}${x.s.codes ? " · " + esc(x.s.codes) : ""}</small></span>${btn || ""}</li>`;
+  $("run-next").innerHTML = upcoming.map(x => row(x, "")).join("") +
+    skippedList.map(x => row(x, "is-skipped", `<button type="button" data-redo>Faire maintenant</button>`)).join("");
+  $("next-title").hidden = !upcoming.length && !skippedList.length;
+  $("run-done").innerHTML = doneList.map(x => row(x, "is-done", `<button type="button" data-undo aria-label="Rétablir ${esc(x.s.name)}">Rétablir</button>`)).join("");
+  $("done-title").hidden = !doneList.length;
+}
+
+function setStopStatus(key, status) {
+  const l = runList();
+  if (status) { l.run.status[key] = status; l.run.at[key] = new Date().toISOString(); }
+  else { delete l.run.status[key]; delete l.run.at[key]; }
+  saveStore(); renderRun();
+}
+
+$("now-done").addEventListener("click", () => {
+  const l = runList(), cur = currentStop(l);
+  if (!cur) return;
+  setStopStatus(cur.key, "done");
+  log("arret_fait", { arret: cur.name, commune: cur.commune, code: cur.codes });
+  const next = currentStop(l);
+  toast(`« ${cur.name} » fait.` + (next ? ` Suivant : ${next.name}` : " Dernier arrêt."), "Annuler", () => setStopStatus(cur.key, ""));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("now-skip").addEventListener("click", () => {
+  const l = runList(), cur = currentStop(l);
+  if (!cur) return;
+  setStopStatus(cur.key, "skipped");
+  log("arret_passe", { arret: cur.name, commune: cur.commune, code: cur.codes });
+  toast(`« ${cur.name} » passé : il reste dans la liste « Ensuite ».`, "Annuler", () => setStopStatus(cur.key, ""));
+});
+$("run").addEventListener("click", e => {
+  const li = e.target.closest("li[data-key]");
+  if (!li) return;
+  const l = runList();
+  if (e.target.closest("[data-undo]")) { setStopStatus(li.dataset.key, ""); announce("Arrêt rétabli"); }
+  if (e.target.closest("[data-redo]")) {
+    // le remettre en tête des arrêts à faire
+    const idx = l.stops.findIndex(s => s.key === li.dataset.key);
+    const [s] = l.stops.splice(idx, 1);
+    const firstPending = l.stops.findIndex(x => !stStatus(l, x));
+    l.stops.splice(firstPending < 0 ? l.stops.length : firstPending, 0, s);
+    stopsChanged(l);
+    setStopStatus(s.key, "");
+  }
+});
+$("now-actions").addEventListener("click", onCardClick);
+$("run-exit").addEventListener("click", () => { selectView("tour"); toast("Tournée en pause : reprends-la depuis l'onglet Tournées."); });
+$("run-close").addEventListener("click", () => {
+  const l = runList();
+  const done = l.stops.filter(s => stStatus(l, s) === "done").length;
+  l.run.finished = new Date().toISOString();
+  log("tournee_terminee", { nb_resultats: done, arret: l.name });
+  saveStore(); selectView("tour");
+  toast(`Tournée « ${l.name} » clôturée : ${done} / ${l.stops.length} arrêts faits.`);
+});
+
+// ---------------------------------------------------------------- vues : Recherche / Tournées / Tournée en cours
+let currentView = "search";
+function selectView(name) {
+  currentView = name;
+  const tabView = name === "run" ? "tour" : name;
+  for (const [id, panel] of [["tab-search", "panel-search"], ["tab-tour", "panel-tour"]]) {
+    const on = id === "tab-" + tabView;
+    $(id).setAttribute("aria-selected", on ? "true" : "false");
+    $(id).toggleAttribute("focusgroupstart", on);
+    $(panel).hidden = !on || name === "run";
+  }
+  $("run").hidden = name !== "run";
+  $("tabs").hidden = name === "run";
+  $("search-bar").hidden = name !== "search";
+  if (name === "tour") renderTour();
+  if (name === "run") renderRun();
+  if (name === "search") run();
+  idleStatus();
+  window.scrollTo(0, 0);
+}
+$("tab-search").addEventListener("click", () => selectView("search"));
+$("tab-tour").addEventListener("click", () => selectView("tour"));
+$("tabs").addEventListener("keydown", e => {
+  if ("focusGroup" in HTMLElement.prototype) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = currentView === "search" ? "tour" : "search";
+  selectView(next); $("tab-" + next).focus();
 });
 
 // ---------------------------------------------------------------- résultats de recherche
+function tourBtnInner(item) {
+  const name = esc(curList().name);
+  return inCurrent(item.key) ? `${ic("check")}<span>Dans « ${name} » (retirer)</span>` : `${ic("plus")}<span>Ajouter à « ${name} »</span>`;
+}
+function tourBtnHtml(item) {
+  return `<button type="button" class="tour-btn btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inCurrent(item.key)}">${tourBtnInner(item)}</button>`;
+}
+
 function render(groups, fuzzy, codeQ) {
   const el = $("results");
   if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
@@ -653,12 +1203,11 @@ function render(groups, fuzzy, codeQ) {
       ${g.quais.map((p, i) => {
         const item = { key: quaiKey(g.name, p.lat, p.lon), name: g.name, commune: g.commune, insee: g.insee,
                        lat: p.lat, lon: p.lon, codes: p.codes.join(" / "), lines: p.lines || "" };
-        const inT = TOUR_KEYS.has(item.key);
         const m = codeQ && p.codes.includes(codeQ);
         return `<div class="quai${m ? " match" : ""}">
           <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
           ${actionsHtml(item)}
-          <button type="button" class="tour-btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inT}">${inT ? "✓ Dans la tournée (retirer)" : "＋ Ajouter à la tournée"}</button>
+          ${tourBtnHtml(item)}
         </div>`;
       }).join("")}
     </div>`).join("") +
@@ -666,54 +1215,50 @@ function render(groups, fuzzy, codeQ) {
 }
 
 function run() {
-  if (!GROUPS.length || currentTab !== "search") return;
+  if (!GROUPS.length || currentView !== "search") return;
   const q = qEl.value;
   if (!norm(q)) { $("results").innerHTML = ""; idleStatus(); return; }
   let r = search(q, false), fuzzy = false;
   if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
   setStatus(`${r.length} résultat${r.length > 1 ? "s" : ""}`);
-  const qN = norm(q);
-  const isCode = /^\d{3,}$/.test(qN);
+  const qN = norm(q), isCode = /^\d{3,}$/.test(qN);
   render(r, fuzzy, isCode ? qN : "");
   queueSearchLog({ recherche: q.trim(), mode: isCode ? "code" : "nom", nb_resultats: r.length, approche: fuzzy ? "oui" : "non" });
 }
 
-// Clics : Maps / Waze / copier / tournée (résultats et tournée)
-async function onCardClick(e) {
+function onCardClick(e) {
   const a = e.target.closest("a[data-action]");
   if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
   const t = e.target.closest("[data-tour]");
   if (t) {
     const item = JSON.parse(t.dataset.tour);
-    toggleTour(item);
-    const inT = TOUR_KEYS.has(item.key);
-    t.setAttribute("aria-pressed", inT);
-    t.textContent = inT ? "✓ Dans la tournée (retirer)" : "＋ Ajouter à la tournée";
+    toggleStop(item);
+    t.setAttribute("aria-pressed", inCurrent(item.key));
+    t.innerHTML = tourBtnInner(item);
     return;
   }
   const b = e.target.closest(".coords");
   if (!b) return;
   flushSearchLog();
   log("action", { action: "copier_coordonnees", recherche: qEl.value.trim(), ...JSON.parse(b.dataset.log) });
-  try { await navigator.clipboard.writeText(b.dataset.ll); b.lastElementChild.textContent = "(copié ✓)"; }
-  catch { b.lastElementChild.textContent = "(copie impossible)"; }
+  copyCoords(b);
 }
 $("results").addEventListener("click", onCardClick);
-$("tour-list").addEventListener("click", onCardClick);
+$("tour-list").addEventListener("click", e => { if (!e.target.closest("[data-move],[data-remove]")) onCardClick(e); });
 
 let timer;
-qEl.addEventListener("input", () => {
-  clearEl.hidden = qEl.value.length === 0;
-  clearTimeout(timer); timer = setTimeout(run, 120);
-});
-qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });  // ferme le clavier
-clearEl.addEventListener("click", () => {
-  flushSearchLog();
-  qEl.value = ""; clearEl.hidden = true; run(); qEl.focus();
-});
+qEl.addEventListener("input", () => { clearEl.hidden = qEl.value.length === 0; clearTimeout(timer); timer = setTimeout(run, 120); });
+qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });
+clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clearEl.hidden = true; run(); qEl.focus(); });
 
-$("tour-count").textContent = TOUR.length;
-start();
+// ---------------------------------------------------------------- démarrage
+$("tour-count").textContent = curList().stops.length;
+saveStore();
+start().then(() => {
+  // Une tournée était en cours : on la reprend directement (comme une course déjà acceptée)
+  const active = STORE.lists.find(l => l.run && !l.run.finished);
+  if (active) { STORE.current = active.id; saveStore(); openRun(active.id); }
+});
 </script>
 </body>
 </html>

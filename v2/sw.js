@@ -4,7 +4,7 @@
  * (téléchargement avec barre de progression, rangée dans le cache « arrets-v2-data »).
  * Changer VERSION à chaque modification de la page pour forcer la mise à jour.
  */
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const SHELL_CACHE = `arrets-v2-shell-${VERSION}`;
 const SHELL_FILES = [
   "./",

@@ -22,6 +22,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - `v2/index.html` : recherche (nom/code), onglet « Ma tournée » (enregistrée dans le téléphone), barre de progression,
   liste téléchargée une fois puis mise à jour seulement si `stops-meta.json` annonce une nouvelle version
 - `v2/sw.js` : service worker (garde l'application dans le téléphone pour l'ouvrir sans réseau)
+- Tournées : plusieurs listes (localStorage `ra_tournees_v2`), ordre optimisé avec les temps de trajet réels
+  (service `table` d'OSRM, puis plus proche voisin + 2-opt dans le navigateur), écran « tournée en cours »
+  (arrêt fait / passer / rétablir, reprise automatique après fermeture)
+- OSRM : serveur public de démonstration (router.project-osrm.org, 1 requête/s, sans garantie) — suffisant
+  pour un test ; pour un usage régulier, héberger son propre OSRM. Sans réseau : ordre approximatif à vol d'oiseau, signalé
 - `v2/manifest.webmanifest` + `v2/icons/` : installation sur l'écran d'accueil
 - Données : GTFS RTCM + Mistral + Zou! (limités au 13, 83 et Pertuis) + OSM 13/83/Pertuis, archivées dans `data/v2/`
 - Tests : `tests/test_v2.py` (Playwright, WebKit = iOS et Chromium = Android) lancés à chaque publication, résultats dans `data/tests/`
