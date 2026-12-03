@@ -12,7 +12,8 @@ const HEADERS = [
   "recu_le", "horodatage_client", "evenement", "appareil_id", "session_id",
   "appareil", "systeme", "navigateur", "ecran", "langue", "ecran_accueil",
   "recherche", "mode", "nb_resultats", "approche",
-  "arret", "commune", "code", "action", "version_donnees", "user_agent"
+  "arret", "commune", "code", "action", "version_donnees", "user_agent",
+  "version_app", "hors_ligne"
 ];
 
 function doPost(e) {

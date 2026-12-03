@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arrêts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Arrêts de bus — recherche (V2)</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; margin:0; font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:2; background:var(--accent); padding:12px 12px 10px; padding-top:max(12px, env(safe-area-inset-top)); }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .logo { height:34px; width:auto; background:#fff; border-radius:6px; padding:3px 6px; }
+  .logo-txt { font-weight:800; font-size:18px; color:#fff; letter-spacing:.04em; }
+  .brand-txt { line-height:1.2; }
+  h1 { margin:0; font-size:15px; font-weight:600; color:#fff; }
+  .author { font-size:12px; color:#cfe0ee; }
+  .search { position:relative; }
+  #q { width:100%; font-size:18px; padding:12px 46px 12px 14px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; }
+  #q::-webkit-search-cancel-button { display:none; }
+  #clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:36px; height:36px; border:0; border-radius:50%; background:#dfe5eb; color:#33475b; font-size:20px; line-height:36px; padding:0; display:none; }
+  #clear.on { display:block; }
+  #status { color:#cfe0ee; font-size:13px; margin-top:6px; min-height:1em; }
+  main { flex:1; width:100%; padding:10px; max-width:720px; margin:0 auto; }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
+  .title { font-weight:650; font-size:17px; }
+  .commune { color:var(--mute); font-size:14px; }
+  .badges { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
+  .b { font-size:12px; padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
+  .b.tad { background:#fdecd3; color:var(--tad); font-weight:600; }
+  .b.osm { background:#e6f4ea; color:#1e6b34; }
+  .b.man { background:#ede9fe; color:#5b21b6; }
+  .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:#f0fdf4; border-radius:0 8px 8px 0; padding-bottom:8px; }
+  .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .coords { font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; width:100%; text-align:left; color:var(--ink); }
+  .actions { display:flex; gap:8px; margin-top:8px; }
+  .actions a { flex:1; text-align:center; text-decoration:none; font-weight:600; padding:11px 0; border-radius:10px; color:#fff; }
+  .gm { background:#1a73e8; } .wz { background:#05c8f7; color:#06323d !important; }
+  .empty { text-align:center; color:var(--mute); padding:30px 10px; }
+  .v { font-size:11px; font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
+  .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
+  #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
+  footer { text-align:center; color:var(--mute); font-size:12px; padding:10px 10px max(20px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img class="logo" src="logo-urbaneo.png" alt="Urbanéo" onerror="this.outerHTML='<span class=&quot;logo-txt&quot;>URBANÉO</span>'">
+    <div class="brand-txt">
+      <h1>Recherche d'arrêts de bus<span class="v">V2</span></h1>
+      <div class="author">Riad DRAOUI</div>
+    </div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Nom ou code de l'arrêt (+ commune)…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled>
+    <button id="clear" type="button" aria-label="Effacer la recherche">×</button>
+  </div>
+  <div id="status">Chargement des arrêts…</div>
+</header>
+<main id="results"></main>
+<footer><div id="liste"></div><div id="foot"></div></footer>
+
+<script>
+"use strict";
+const MAX_GROUPS = 40;
+
+// ---------------------------------------------------------------- journal (Google Sheets)
+const LOG_URL = "";   // URL de l'application Web Apps Script ; vide = journal désactivé
+const SESSION_ID = Math.random().toString(36).slice(2, 10);
+const DEVICE_ID = (() => {
+  try {
+    let id = localStorage.getItem("ra_device");
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)).slice(0, 8); localStorage.setItem("ra_device", id); }
+    return id;
+  } catch { return "inconnu"; }
+})();
+
+function deviceInfo() {
+  const ua = navigator.userAgent;
+  let appareil = "Ordinateur", systeme = "", navig = "Autre";
+  let m;
+  if ((m = ua.match(/iPhone OS (\d+)_(\d+)/))) { appareil = "iPhone"; systeme = `iOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/iPad.*OS (\d+)_(\d+)/))) { appareil = "iPad"; systeme = `iPadOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/Android ([\d.]+)/))) {
+    systeme = `Android ${m[1]}`;
+    const mod = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);
+    appareil = mod && mod[1] !== "K" ? mod[1] : "Android";
+  }
+  else if (/Windows/.test(ua)) systeme = "Windows";
+  else if (/Mac OS X/.test(ua)) systeme = "macOS";
+  if (/CriOS|Chrome\//.test(ua) && !/Edg/.test(ua)) navig = "Chrome";
+  else if (/FxiOS|Firefox\//.test(ua)) navig = "Firefox";
+  else if (/Edg/.test(ua)) navig = "Edge";
+  else if (/Safari\//.test(ua)) navig = "Safari";
+  return {
+    appareil, systeme, navigateur: navig,
+    ecran: `${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`,
+    langue: navigator.language || "",
+    ecran_accueil: (navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? "oui" : "non",
+    user_agent: ua,
+  };
+}
+const DEVICE = deviceInfo();
+let DATA_VERSION = "";
+
+// Android/Chrome : modèle exact du téléphone quand le navigateur l'expose
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(v => {
+    if (v.model) DEVICE.appareil = v.model;
+    if (v.platform === "Android" && v.platformVersion) DEVICE.systeme = "Android " + v.platformVersion.split(".")[0];
+  }).catch(() => {});
+}
+
+function log(evenement, data = {}) {
+  if (!LOG_URL) return;
+  const body = JSON.stringify({
+    evenement, horodatage_client: new Date().toISOString(),
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v2",
+    hors_ligne: navigator.onLine ? "non" : "oui",
+    ...DEVICE, ...data,
+  });
+  try {
+    fetch(LOG_URL, { method: "POST", mode: "no-cors", keepalive: true,
+                     headers: { "Content-Type": "text/plain;charset=utf-8" }, body }).catch(() => {});
+  } catch {}
+}
+
+// Une recherche est journalisée quand on arrête de taper (1,5 s), pas à chaque lettre.
+let pendingSearch = null, searchTimer = null, lastLogged = "";
+function queueSearchLog(entry) {
+  pendingSearch = entry;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(flushSearchLog, 1500);
+}
+function flushSearchLog() {
+  clearTimeout(searchTimer);
+  if (pendingSearch && pendingSearch.recherche !== lastLogged) {
+    log("recherche", pendingSearch);
+    lastLogged = pendingSearch.recherche;
+  }
+  pendingSearch = null;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSearchLog(); });
+const ABBR = {
+  st:"saint", ste:"sainte", sts:"saints", av:"avenue", ave:"avenue", bd:"boulevard", bld:"boulevard",
+  bvd:"boulevard", che:"chemin", chem:"chemin", rte:"route", pl:"place", gal:"general", gl:"general",
+  dr:"docteur", pdt:"president", mal:"marechal", cdt:"commandant", res:"residence", lot:"lotissement",
+  za:"zone activite", zi:"zone industrielle", zac:"zone activite", nd:"notre dame", ctre:"centre",
+  cial:"commercial", ccial:"centre commercial", hdv:"hotel de ville", fg:"faubourg", imp:"impasse"
+};
+
+function norm(s) {
+  return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim()
+    .split(" ").filter(Boolean).map(t => ABBR[t] || t).join(" ");
+}
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  // Damerau-Levenshtein restreint : une inversion de 2 lettres compte pour 1 faute
+  let prev2 = null, prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) cur[j] = Math.min(cur[j], prev2[j-2] + 1);
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+
+let GROUPS = [];   // [{name, commune, insee, nameN, nameT, comT, quais:[...]}]
+
+function buildIndex(data) {
+  const F = Object.fromEntries(data.fields.map((f, i) => [f, i]));
+  const map = new Map();
+  for (const r of data.stops) {
+    const key = norm(r[F.name]) + "|" + r[F.insee];
+    let g = map.get(key);
+    if (!g) {
+      const nameN = norm(r[F.name]);
+      g = { name: r[F.name], commune: r[F.commune], insee: r[F.insee], nameN,
+            nameT: nameN.split(" "), comT: norm(r[F.commune]).split(" ").filter(Boolean),
+            quais: [], tad: new Set(), networks: new Set() };
+      map.set(key, g);
+    }
+    const code = String(r[F.code] || ""), id = String(r[F.id] || "");
+    const codes = [...new Set([...code.split(" "), ...id.split(" ").filter(i => !i.startsWith("OSM-")).join(" ").replace(/\D+/g, " ").split(" ").filter(t => t.length >= 4)].filter(Boolean))];
+    g.quais.push({ lat: r[F.lat], lon: r[F.lon], lines: r[F.lines], codes });
+    for (const l of String(r[F.tad] || "").split(", ")) if (l) g.tad.add(l);
+    for (const n of (r[F.networks] || "").split(", ")) if (n) g.networks.add(n);
+  }
+  GROUPS = [...map.values()];
+}
+
+// Score d'un token de requête contre une liste de tokens ; 0 = pas de correspondance.
+function tokScore(qt, toks, fuzzy) {
+  let best = 0;
+  for (const t of toks) {
+    if (t === qt) return 3;
+    if (t.startsWith(qt)) best = Math.max(best, 2);
+    else if (fuzzy && qt.length >= 4) {
+      const max = qt.length >= 7 ? 2 : 1;
+      const cmp = t.length > qt.length ? t.slice(0, qt.length) : t;  // tolère aussi les préfixes
+      if (lev(qt, cmp, max) <= max) best = Math.max(best, 1);
+    }
+  }
+  return best;
+}
+
+function search(q, fuzzy) {
+  const qN = norm(q);
+  if (!qN) return [];
+  // Recherche par code (ex. code mobilier de la feuille de tournée) : correspondance exacte
+  if (/^\d{3,}$/.test(qN)) {
+    const hit = p => p.codes.includes(qN);
+    const byCode = GROUPS.filter(g => g.quais.some(hit));
+    if (byCode.length) return byCode;
+  }
+  const qT = qN.split(" ");
+  const res = [];
+  for (const g of GROUPS) {
+    let score = 0, ok = true;
+    for (const qt of qT) {
+      const sn = tokScore(qt, g.nameT, fuzzy);
+      const sc = tokScore(qt, g.comT, fuzzy);
+      if (!sn && !sc) { ok = false; break; }
+      score += sn ? sn + 1 : sc;          // le nom de l'arrêt pèse plus que la commune
+    }
+    if (!ok) continue;
+    if (g.nameN === qN) score += 10;
+    else if (g.nameN.startsWith(qN)) score += 5;
+    res.push([score, g]);
+  }
+  res.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name, "fr"));
+  return res.map(x => x[1]);
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(groups, fuzzy, codeQ) {
+  const el = document.getElementById("results");
+  if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
+  const shown = groups.slice(0, MAX_GROUPS);
+  el.innerHTML = (fuzzy ? '<div class="empty" style="padding:4px">Résultats approchés (orthographe corrigée)</div>' : "") +
+    shown.map(g => `
+    <div class="card">
+      <div class="title">${esc(g.name)}</div>
+      <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " · " + esc(g.insee.slice(0,2)) : ""}</div>
+      <div class="badges">
+        ${g.tad.size ? `<span class="b tad">Sur appel : ${esc([...g.tad].join(", "))}</span>` : ""}
+        ${[...g.networks].map(n => `<span class="b${n === "OpenStreetMap" ? " osm" : n === "Ajout manuel" ? " man" : ""}">${esc(n)}</span>`).join("")}
+      </div>
+      ${g.quais.map((p, i) => {
+        const ll = `${p.lat},${p.lon}`;
+        const m = codeQ && p.codes.includes(codeQ);
+        return `<div class="quai${m ? " match" : ""}">
+          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
+          <button class="coords" data-ll="${ll}" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}">📍 ${ll} <span style="color:var(--mute)">(copier)</span></button>
+          <div class="actions">
+            <a class="gm" data-action="google_maps" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
+            <a class="wz" data-action="waze" data-log="${esc(JSON.stringify({ arret: g.name, commune: g.commune, code: p.codes.join(" / ") }))}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`).join("") +
+    (groups.length > MAX_GROUPS ? `<div class="empty">${groups.length - MAX_GROUPS} autres résultats — précise ta recherche (ex. ajoute la commune).</div>` : "");
+}
+
+function run() {
+  const q = document.getElementById("q").value;
+  const st = document.getElementById("status");
+  if (!norm(q)) { document.getElementById("results").innerHTML = ""; updateStatus(); return; }
+  let r = search(q, false), fuzzy = false;
+  if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
+  st.textContent = `${r.length} résultat${r.length > 1 ? "s" : ""}`;
+  if (!navigator.onLine) st.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
+  const qN = norm(q);
+  const isCode = /^\d{3,}$/.test(qN);
+  render(r, fuzzy, isCode ? qN : "");
+  queueSearchLog({ recherche: q.trim(), mode: isCode ? "code" : "nom", nb_resultats: r.length, approche: fuzzy ? "oui" : "non" });
+}
+
+document.getElementById("results").addEventListener("click", async e => {
+  const a = e.target.closest("a[data-action]");
+  if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
+  const b = e.target.closest(".coords");
+  if (!b) return;
+  flushSearchLog();
+  log("action", { action: "copier_coordonnees", recherche: qEl.value.trim(), ...JSON.parse(b.dataset.log) });
+  try { await navigator.clipboard.writeText(b.dataset.ll); b.lastElementChild.textContent = "(copié ✓)"; }
+  catch { b.lastElementChild.textContent = "(copie impossible)"; }
+});
+
+let timer;
+const qEl = document.getElementById("q"), clearEl = document.getElementById("clear");
+qEl.addEventListener("input", () => {
+  clearEl.classList.toggle("on", qEl.value.length > 0);
+  clearTimeout(timer); timer = setTimeout(run, 120);
+});
+qEl.addEventListener("keydown", e => { if (e.key === "Enter") qEl.blur(); });  // ferme le clavier iPhone
+clearEl.addEventListener("click", () => {
+  flushSearchLog();
+  qEl.value = ""; clearEl.classList.remove("on"); run(); qEl.focus();
+});
+
+// ---------------------------------------------------------------- hors ligne (PWA)
+const DATA_CACHE = "arrets-v2-data";
+let OFFLINE_READY = false, JUST_UPDATED = false;
+const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
+
+function updateStatus() {
+  if (!GROUPS.length) return;
+  const st = document.getElementById("status");
+  if (!norm(qEl.value)) st.textContent = `${GROUPS.length} arrêts chargés`;
+  const old = st.querySelector(".off"); if (old) old.remove();
+  if (!navigator.onLine) st.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
+}
+
+function updateFooter() {
+  document.getElementById("liste").textContent =
+    `Liste du ${frDate(DATA_VERSION)}` +
+    (JUST_UPDATED ? " · mise à jour ✓" : "") +
+    (OFFLINE_READY ? " · disponible hors ligne" : "");
+  document.getElementById("foot").textContent =
+    "Riad DRAOUI · Données RTCM (data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL)" +
+    (LOG_URL ? " · Version de test : recherches et type d'appareil enregistrés anonymement" : "");
+}
+
+function loadData(isUpdate) {
+  return fetch("stops.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+    DATA_VERSION = data.generated;
+    buildIndex(data);
+    if (isUpdate) { JUST_UPDATED = true; if (norm(qEl.value)) run(); }
+    else {
+      log("ouverture");
+      qEl.disabled = false; qEl.focus();
+    }
+    updateStatus(); updateFooter();
+  });
+}
+
+loadData(false).catch(err => {
+  document.getElementById("status").textContent = navigator.onLine
+    ? "Erreur de chargement de la liste (" + err.message + ")"
+    : "Hors ligne : ouvre l'app une première fois avec du réseau pour télécharger la liste.";
+});
+
+window.addEventListener("online", updateStatus);
+window.addEventListener("offline", updateStatus);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => {
+    if (e.data && e.data.type === "stops-updated") loadData(true).catch(() => {});
+  });
+  navigator.serviceWorker.ready.then(async () => {
+    try { OFFLINE_READY = !!(await (await caches.open(DATA_CACHE)).match("stops.json")); } catch {}
+    updateFooter();
+  });
+}
+// Demande au navigateur de ne pas effacer la liste quand le téléphone manque de place
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>

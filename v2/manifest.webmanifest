@@ -1,0 +1,16 @@
+{
+  "name": "Recherche d'arrêts de bus",
+  "short_name": "Arrêts",
+  "description": "Nom ou code d'arrêt → coordonnées GPS, Google Maps, Waze. Fonctionne hors ligne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f3d5e",
+  "theme_color": "#0f3d5e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

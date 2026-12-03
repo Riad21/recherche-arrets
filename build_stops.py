@@ -58,8 +58,10 @@ OVERPASS_URLS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
-OSM_SNAPSHOT_OUT = Path("osm_snapshot.json")          # écrit après un succès
-OSM_SNAPSHOT_PREV = Path("data") / "osm_snapshot.json"  # dernière version réussie (dépôt)
+# Sauvegarde OSM : écrite à la racine après un succès, relue depuis data/ en cas de panne.
+# Le nom change selon la version (--osm-snapshot) : osm_snapshot.json (V1), osm_13_83.json (V2).
+OSM_SNAPSHOT_OUT = Path("osm_snapshot.json")
+OSM_SNAPSHOT_PREV = Path("data") / "osm_snapshot.json"
 OSM_QUERY = """
 [out:json][timeout:180];
 (
@@ -68,6 +70,17 @@ OSM_QUERY = """
 );
 out center tags;
 """
+# V2 : départements entiers (limites administratives OSM, code INSEE)
+OSM_QUERY_DEPTS = """
+[out:json][timeout:300];
+({areas})->.a;
+(
+  nwr["highway"="bus_stop"]["name"](area.a);
+  nwr["public_transport"="platform"]["bus"="yes"]["name"](area.a);
+);
+out center tags;
+"""
+OSM_AREA = 'area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="{}"];'
 OSM_SAME_SPOT_M = 40     # un arrêt officiel à moins de 40 m = même arrêt
 OSM_SAME_NAME_M = 150    # même nom à moins de 150 m = même arrêt
 
@@ -287,10 +300,17 @@ def load_extra(path: Path):
     return out
 
 
-def fetch_osm():
-    """Retourne les éléments OSM (dict JSON Overpass) ou None si indisponible."""
+def osm_query(mode: str, depts: str) -> str:
+    if mode == "depts":
+        areas = "".join(OSM_AREA.format(d.strip()) for d in depts.split(",") if d.strip())
+        return OSM_QUERY_DEPTS.format(areas=areas)
     s_, w, n, e = OSM_BBOX
-    body = urllib.parse.urlencode({"data": OSM_QUERY.format(s=s_, w=w, n=n, e=e)}).encode()
+    return OSM_QUERY.format(s=s_, w=w, n=n, e=e)
+
+
+def fetch_osm(query: str):
+    """Retourne les éléments OSM (dict JSON Overpass) ou None si indisponible."""
+    body = urllib.parse.urlencode({"data": query}).encode()
     for attempt in range(1, 4):
         for url in OVERPASS_URLS:
             try:
@@ -376,6 +396,10 @@ def main():
     ap.add_argument("--extra", default="extra_stops.csv", help="arrêts ajoutés à la main")
     ap.add_argument("--no-osm", action="store_true", help="ne pas interroger OpenStreetMap")
     ap.add_argument("--osm-file", help="réponse Overpass locale (tests)")
+    ap.add_argument("--osm-mode", choices=["bbox", "depts"], default="bbox",
+                    help="bbox = rectangle autour du 13 (V1) ; depts = départements entiers (V2)")
+    ap.add_argument("--osm-depts", default="13,83", help="codes INSEE des départements (mode depts)")
+    ap.add_argument("--osm-snapshot", default="osm_snapshot.json", help="nom du fichier de sauvegarde OSM")
     args = ap.parse_args()
 
     print("Sources GTFS…", file=sys.stderr)
@@ -407,7 +431,13 @@ def main():
 
     if not args.no_osm:
         print("OpenStreetMap…", file=sys.stderr)
-        data = json.loads(Path(args.osm_file).read_text()) if args.osm_file else fetch_osm()
+        global OSM_SNAPSHOT_OUT, OSM_SNAPSHOT_PREV
+        OSM_SNAPSHOT_OUT = Path(args.osm_snapshot)
+        OSM_SNAPSHOT_PREV = Path("data") / args.osm_snapshot
+        zone = f"départements {args.osm_depts}" if args.osm_mode == "depts" else "rectangle autour du 13"
+        print(f"  zone : {zone}", file=sys.stderr)
+        data = (json.loads(Path(args.osm_file).read_text()) if args.osm_file
+                else fetch_osm(osm_query(args.osm_mode, args.osm_depts)))
         if data is not None:
             stops = osm_stops(data)
             save_osm_snapshot(stops)
