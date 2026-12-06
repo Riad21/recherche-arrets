@@ -7,12 +7,12 @@
  {
   "test": "android : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
  },
  {
-  "test": "android : tournée créée, progression 0/11",
+  "test": "android : après l'import, écran « Aujourd'hui » prêt",
   "ok": true,
-  "detail": "0/11"
+  "detail": ""
  },
  {
   "test": "android : ligne TOTAL ignorée",
@@ -75,6 +75,11 @@
   "detail": "10 arrêts"
  },
  {
+  "test": "android : onglet Bon, progression 0/11",
+  "ok": true,
+  "detail": "0/11"
+ },
+ {
   "test": "android : liste « À vérifier » affichée",
   "ok": true,
   "detail": ""
@@ -83,6 +88,11 @@
   "test": "android : haut d'écran iOS (barre d'état remplie par l'en-tête)",
   "ok": true,
   "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
+ },
+ {
+  "test": "android : réglages repliés par défaut",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : dépôt Urbanéo par défaut",
@@ -100,14 +110,14 @@
   "detail": ""
  },
  {
-  "test": "android : tournée découpée en plusieurs journées",
+  "test": "android : calendrier sur plusieurs journées",
   "ok": true,
-  "detail": "≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris."
+  "detail": "≈ 2 journées pour 9 arrêts restants."
  },
  {
-  "test": "android : temps de trajet par la route (OSRM)",
+  "test": "android : temps de trajet par la route calculés automatiquement",
   "ok": true,
-  "detail": "1 requête(s)"
+  "detail": "2 requête(s)"
  },
  {
   "test": "android : matrice 130 × 130 calculée par blocs",
@@ -115,39 +125,39 @@
   "detail": "9 requêtes, 100 points max par requête"
  },
  {
-  "test": "android : journée proposée datée, avec ses horaires",
+  "test": "android : journée proposée (part du bon)",
   "ok": true,
-  "detail": "Journée proposée : lundi 7 décembre"
+  "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
  },
  {
-  "test": "android : heure de retour du jour modifiable (proposition recalculée)",
+  "test": "android : heure de retour du jour modifiable",
   "ok": true,
-  "detail": "4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).\nDépart 0 h → retour au dépôt vers 7 h 53 : m"
+  "detail": "4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h."
  },
  {
-  "test": "android : journée proposée (part de la tournée)",
-  "ok": true,
-  "detail": "6 cochés sur 9"
- },
- {
-  "test": "android : estimation mise à jour quand on coche",
+  "test": "android : arrêts du jour ajoutés / retirés à la main",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "android : journée démarrée",
+  "test": "android : premier arrêt choisi par le technicien",
   "ok": true,
-  "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+  "detail": ""
+ },
+ {
+  "test": "android : journée commencée par l'arrêt choisi",
+  "ok": true,
+  "detail": "Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes"
  },
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 4 h 40 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : autre quai proposé (31902)",
   "ok": true,
-  "detail": "AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche"
+  "detail": "Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche"
  },
  {
   "test": "android : tâche ajoutée sur l'autre quai (2 cases à cocher)",
@@ -155,24 +165,29 @@
   "detail": ""
  },
  {
-  "test": "android : toutes les cases cochées → statut « Fait » automatique",
+  "test": "android : pas de choix de statut à faire sur l'écran d'arrêt",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "android : arrêt pas encore validable (ligne sans statut)",
+  "test": "android : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "android : bouton « Arrêt terminé » actif quand chaque ligne a un statut",
+  "test": "android : motif obligatoire",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "android : arrêt validé, passage au suivant",
+  "test": "android : statuts déduits (fait / non fait + motif + commentaire)",
   "ok": true,
-  "detail": "1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes"
+  "detail": "1 fait, 1 non fait"
+ },
+ {
+  "test": "android : tout coché → arrêt validé sans question",
+  "ok": true,
+  "detail": "Briand Avenir"
  },
  {
   "test": "android : journée reprise après rechargement",
@@ -180,9 +195,9 @@
   "detail": ""
  },
  {
-  "test": "android : statut, motif et commentaire enregistrés",
+  "test": "android : « Maintenant » fait passer l'arrêt choisi en premier",
   "ok": true,
-  "detail": ""
+  "detail": "Stade Essai"
  },
  {
   "test": "android : arrêt passé remis en fin de journée",
@@ -190,22 +205,27 @@
   "detail": ""
  },
  {
-  "test": "android : écran de fin avec retour au dépôt",
+  "test": "android : écran de fin : rentrer au dépôt",
   "ok": true,
   "detail": ""
  },
  {
   "test": "android : compte rendu CSV (12 lignes, statuts, motif, total)",
   "ok": true,
-  "detail": "12 lignes, 1 fait(s), 1 non fait(s)"
+  "detail": "12 lignes"
  },
  {
-  "test": "android : progression de la tournée mise à jour",
+  "test": "android : journée suivante proposée sans les arrêts faits",
   "ok": true,
-  "detail": "2/12"
+  "detail": "5 arrêts proposés"
  },
  {
-  "test": "android : ligne « non faite » dans « À reprendre »",
+  "test": "android : progression du bon mise à jour",
+  "ok": true,
+  "detail": "3/12"
+ },
+ {
+  "test": "android : ligne « non faite » dans « À refaire »",
   "ok": true,
   "detail": "1"
  },
@@ -215,24 +235,19 @@
   "detail": ""
  },
  {
-  "test": "android : journée suivante sans les arrêts déjà faits",
-  "ok": true,
-  "detail": "1 faits"
- },
- {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_mx_mxc8b1u8lkg0, ra3_horaires, ra3_tours, ra3_device, ra3_depot"
+  "detail": "ra3_osrm, ra3_horaires, ra3_tours, ra3_device, ra3_mx_mxca4nvel3j6, ra3_depot"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.1.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.2.0"
  },
  {
-  "test": "android : hors ligne, tournée et liste disponibles",
+  "test": "android : hors ligne, journée et liste disponibles",
   "ok": true,
-  "detail": "2/12"
+  "detail": "bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours"
  },
  {
   "test": "android : aucun emoji dans l'interface",
@@ -252,12 +267,12 @@
  {
   "test": "ios : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
  },
  {
-  "test": "ios : tournée créée, progression 0/11",
+  "test": "ios : après l'import, écran « Aujourd'hui » prêt",
   "ok": true,
-  "detail": "0/11"
+  "detail": ""
  },
  {
   "test": "ios : ligne TOTAL ignorée",
@@ -320,6 +335,11 @@
   "detail": "10 arrêts"
  },
  {
+  "test": "ios : onglet Bon, progression 0/11",
+  "ok": true,
+  "detail": "0/11"
+ },
+ {
   "test": "ios : liste « À vérifier » affichée",
   "ok": true,
   "detail": ""
@@ -328,6 +348,11 @@
   "test": "ios : haut d'écran iOS (barre d'état remplie par l'en-tête)",
   "ok": true,
   "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
+ },
+ {
+  "test": "ios : réglages repliés par défaut",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : dépôt Urbanéo par défaut",
@@ -345,14 +370,14 @@
   "detail": ""
  },
  {
-  "test": "ios : tournée découpée en plusieurs journées",
+  "test": "ios : calendrier sur plusieurs journées",
   "ok": true,
-  "detail": "≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris."
+  "detail": "≈ 2 journées pour 9 arrêts restants."
  },
  {
-  "test": "ios : temps de trajet par la route (OSRM)",
+  "test": "ios : temps de trajet par la route calculés automatiquement",
   "ok": true,
-  "detail": "1 requête(s)"
+  "detail": "11 requête(s)"
  },
  {
   "test": "ios : matrice 130 × 130 calculée par blocs",
@@ -360,39 +385,39 @@
   "detail": "9 requêtes, 100 points max par requête"
  },
  {
-  "test": "ios : journée proposée datée, avec ses horaires",
+  "test": "ios : journée proposée (part du bon)",
   "ok": true,
-  "detail": "Journée proposée : lundi 7 décembre"
+  "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
  },
  {
-  "test": "ios : heure de retour du jour modifiable (proposition recalculée)",
+  "test": "ios : heure de retour du jour modifiable",
   "ok": true,
-  "detail": "4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).\nDépart 0 h → retour au dépôt vers 7 h 53 : m"
+  "detail": "4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h."
  },
  {
-  "test": "ios : journée proposée (part de la tournée)",
-  "ok": true,
-  "detail": "6 cochés sur 9"
- },
- {
-  "test": "ios : estimation mise à jour quand on coche",
+  "test": "ios : arrêts du jour ajoutés / retirés à la main",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "ios : journée démarrée",
+  "test": "ios : premier arrêt choisi par le technicien",
   "ok": true,
-  "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+  "detail": ""
+ },
+ {
+  "test": "ios : journée commencée par l'arrêt choisi",
+  "ok": true,
+  "detail": "Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes"
  },
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 4 h 40 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : autre quai proposé (31902)",
   "ok": true,
-  "detail": "AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche"
+  "detail": "Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche"
  },
  {
   "test": "ios : tâche ajoutée sur l'autre quai (2 cases à cocher)",
@@ -400,24 +425,29 @@
   "detail": ""
  },
  {
-  "test": "ios : toutes les cases cochées → statut « Fait » automatique",
+  "test": "ios : pas de choix de statut à faire sur l'écran d'arrêt",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "ios : arrêt pas encore validable (ligne sans statut)",
+  "test": "ios : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "ios : bouton « Arrêt terminé » actif quand chaque ligne a un statut",
+  "test": "ios : motif obligatoire",
   "ok": true,
   "detail": ""
  },
  {
-  "test": "ios : arrêt validé, passage au suivant",
+  "test": "ios : statuts déduits (fait / non fait + motif + commentaire)",
   "ok": true,
-  "detail": "1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes"
+  "detail": "1 fait, 1 non fait"
+ },
+ {
+  "test": "ios : tout coché → arrêt validé sans question",
+  "ok": true,
+  "detail": "Briand Avenir"
  },
  {
   "test": "ios : journée reprise après rechargement",
@@ -425,9 +455,9 @@
   "detail": ""
  },
  {
-  "test": "ios : statut, motif et commentaire enregistrés",
+  "test": "ios : « Maintenant » fait passer l'arrêt choisi en premier",
   "ok": true,
-  "detail": ""
+  "detail": "Stade Essai"
  },
  {
   "test": "ios : arrêt passé remis en fin de journée",
@@ -435,22 +465,27 @@
   "detail": ""
  },
  {
-  "test": "ios : écran de fin avec retour au dépôt",
+  "test": "ios : écran de fin : rentrer au dépôt",
   "ok": true,
   "detail": ""
  },
  {
   "test": "ios : compte rendu CSV (12 lignes, statuts, motif, total)",
   "ok": true,
-  "detail": "12 lignes, 1 fait(s), 1 non fait(s)"
+  "detail": "12 lignes"
  },
  {
-  "test": "ios : progression de la tournée mise à jour",
+  "test": "ios : journée suivante proposée sans les arrêts faits",
   "ok": true,
-  "detail": "2/12"
+  "detail": "5 arrêts proposés"
  },
  {
-  "test": "ios : ligne « non faite » dans « À reprendre »",
+  "test": "ios : progression du bon mise à jour",
+  "ok": true,
+  "detail": "3/12"
+ },
+ {
+  "test": "ios : ligne « non faite » dans « À refaire »",
   "ok": true,
   "detail": "1"
  },
@@ -460,24 +495,19 @@
   "detail": ""
  },
  {
-  "test": "ios : journée suivante sans les arrêts déjà faits",
-  "ok": true,
-  "detail": "1 faits"
- },
- {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_depot, ra3_tours, ra3_mx_mxc8b6w9l5im, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_depot, ra3_tours, ra3_mx_mxca4tl1lj9n, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.1.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.2.0"
  },
  {
-  "test": "ios : hors ligne, tournée et liste disponibles",
+  "test": "ios : hors ligne, journée et liste disponibles",
   "ok": true,
-  "detail": "2/12"
+  "detail": "bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours"
  },
  {
   "test": "ios : aucun emoji dans l'interface",
