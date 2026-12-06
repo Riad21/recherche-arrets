@@ -95,16 +95,15 @@ def run(p, engine):
     check(f"{tag} : liste des arrêts téléchargée (progression affichée)", any("%" in s for s in seen) and page.is_enabled("#search-input"))
     page.wait_for_function("document.getElementById('liste').textContent.includes('hors ligne')", timeout=20000)
 
-    # 2. Import du bon de commande
-    page.click("#tab-tour")
+    # 2. Import du bon de commande : l'app ouvre directement la journée proposée
     page.set_input_files("#import-file", str(csv_path))
     page.wait_for_selector("#dlg-import[open]")
     summary = page.inner_text("#import-summary")
     check(f"{tag} : résumé d'import", "11 lignes" in summary and "arrêt" in summary, summary.replace("\n", " | "))
     page.screenshot(path=str(OUT / f"{engine}_1_import.png"))
     page.click("#dlg-import button.ok")
-    page.wait_for_selector("#tour-body:not([hidden])")
-    check(f"{tag} : tournée créée, progression 0/11", page.inner_text("#st-lines") == "0/11", page.inner_text("#st-lines"))
+    page.wait_for_selector("#today-card:not([hidden])")
+    check(f"{tag} : après l'import, écran « Aujourd'hui » prêt", page.locator("#today-list li").count() >= 1 and page.is_visible("#today-start"))
     s = store(page)
     t = s["tours"][0]
     L = {l["ref"]: l for l in t["lines"]}
@@ -121,11 +120,13 @@ def run(p, engine):
     check(f"{tag} : doublon possible signalé", "doublon" in flags("p1 l.8") and "doublon" in flags("p1 l.9"))
     check(f"{tag} : ligne sans prestation signalée", "vide" in flags("p1 l.10"))
     check(f"{tag} : code absent du réseau signalé", "code_absent" in flags("p1 l.11"))
-    sites = {x["id"]: x for x in t["sites"]}
-    check(f"{tag} : lignes d'un même endroit regroupées en un arrêt", L["p1 l.8"]["site"] == L["p1 l.9"]["site"], f'{len(sites)} arrêts')
+    check(f"{tag} : lignes d'un même endroit regroupées en un arrêt", L["p1 l.8"]["site"] == L["p1 l.9"]["site"], f'{len(t["sites"])} arrêts')
+    page.click("#tab-tour")
+    page.wait_for_selector("#tour-body:not([hidden])")
+    check(f"{tag} : onglet Bon, progression 0/11", page.inner_text("#st-lines") == "0/11", page.inner_text("#st-lines"))
     page.click("#warn-sum")
     check(f"{tag} : liste « À vérifier » affichée", page.locator("#warn-list .warn-item").count() >= 8)
-    page.screenshot(path=str(OUT / f"{engine}_2_tournee.png"), full_page=True)
+    page.screenshot(path=str(OUT / f"{engine}_2_bon.png"), full_page=True)
 
     # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
     hdr = page.evaluate("""() => {
@@ -138,7 +139,9 @@ def run(p, engine):
     }""")
     check(f"{tag} : haut d'écran iOS (barre d'état remplie par l'en-tête)", not hdr["meta"] and hdr["id"] == "top" and hdr["wide"] >= 0.9 and hdr["alpha"] >= 0.75, json.dumps(hdr))
 
-    # 4. Dépôt (celui d'Urbanéo par défaut), horaires, temps par arrêt
+    # 4. Réglages rangés : dépôt Urbanéo par défaut, horaires, temps par arrêt
+    check(f"{tag} : réglages repliés par défaut", not page.is_visible("#depot-edit"))
+    page.click("#settings-sum")
     check(f"{tag} : dépôt Urbanéo par défaut", "La Seyne" in page.inner_text("#depot-label"), page.inner_text("#depot-label"))
     page.click("#depot-edit")
     page.fill("#depot-name", "Dépôt test")
@@ -154,17 +157,14 @@ def run(p, engine):
     page.fill("#stop-min", "20")
     page.press("#stop-min", "Tab")
 
-    # 5. Itinéraire de toute la tournée
-    osrm_stats(page, reset=True)
-    page.click("#plan-btn")
-    page.wait_for_function("""() => Object.keys(localStorage).some(k => k.startsWith('ra3_mx_'))
-        && document.getElementById('plan-progress').hidden
-        && !document.getElementById('plan-result').textContent.includes("vol d'oiseau")""", timeout=30000)
+    # 5. Temps de trajet calculés tout seuls (pas de bouton à toucher)
+    page.wait_for_function("() => !MX_BUSY && !matrixMissing(curTour()) && !getMX(curTour()).approx", timeout=30000)
+    page.wait_for_timeout(300)
     res = page.inner_text("#plan-result")
     m = re.search(r"≈ (\d+) journée", res)
-    check(f"{tag} : tournée découpée en plusieurs journées", m and int(m.group(1)) >= 2, res.split("\n")[0])
     st = osrm_stats(page)
-    check(f"{tag} : temps de trajet par la route (OSRM)", st["count"] >= 1 and "vol d'oiseau" not in res, f"{st['count']} requête(s)")
+    check(f"{tag} : calendrier sur plusieurs journées", m and int(m.group(1)) >= 2, res.split("\n")[0])
+    check(f"{tag} : temps de trajet par la route calculés automatiquement", st["count"] >= 1 and "estimés" not in res, f"{st['count']} requête(s)")
 
     # 6. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
     osrm_stats(page, reset=True)
@@ -179,46 +179,52 @@ def run(p, engine):
     check(f"{tag} : matrice 130 × 130 calculée par blocs", dims[:2] == [130, 130] and not dims[2] and dims[3] and st["count"] == 9 and st["max"] <= 100,
           f"{st['count']} requêtes, {st['max']} points max par requête")
 
-    # 7. Préparer la journée : proposition puis choix
-    page.click("#prep-btn")
-    page.wait_for_selector("#prep-card:not([hidden])")
-    check(f"{tag} : journée proposée datée, avec ses horaires", "Journée proposée :" in page.inner_text("#prep-title") and page.input_value("#prep-end") == "09:00",
-          page.inner_text("#prep-title"))
-    before_end = page.inner_text("#prep-estimate")
+    # 7. Aujourd'hui : proposition, modification, premier arrêt choisi
+    page.click("#tab-today")
+    page.wait_for_selector("#today-card:not([hidden])")
+    n_rest = page.evaluate("plannable(curTour()).length")
+    n_today = page.locator("#today-list li").count()
+    check(f"{tag} : journée proposée (part du bon)", 1 <= n_today < n_rest and "retour au dépôt vers" in page.inner_text("#today-times"),
+          f"{n_today} arrêts sur {n_rest} · {page.inner_text('#today-times')}")
+    foin = next(x for x in t["sites"] if "Foin" in x["name"])
+    page.click("#today-edit")
+    page.wait_for_selector("#today-editor:not([hidden])")
+    before_est = page.inner_text("#edit-estimate")
     page.fill("#prep-end", "08:00")
     page.press("#prep-end", "Tab")
-    page.wait_for_function(f"document.getElementById('prep-estimate').textContent !== {json.dumps(before_end)}", timeout=5000)
-    check(f"{tag} : heure de retour du jour modifiable (proposition recalculée)", "8 h" in page.inner_text("#prep-estimate"), page.inner_text("#prep-estimate")[:120])
+    page.wait_for_function(f"document.getElementById('edit-estimate').textContent !== {json.dumps(before_est)}", timeout=5000)
+    check(f"{tag} : heure de retour du jour modifiable", "8 h" in page.inner_text("#edit-estimate"), page.inner_text("#edit-estimate"))
     page.fill("#prep-end", "09:00")
     page.press("#prep-end", "Tab")
     page.wait_for_timeout(200)
-    n_on = page.locator("#prep-list input:checked").count()
-    n_all = page.locator("#prep-list input").count()
-    check(f"{tag} : journée proposée (part de la tournée)", 1 <= n_on < n_all, f"{n_on} cochés sur {n_all}")
-    before = page.inner_text("#prep-estimate")
-    pid = page.locator("#prep-list input:not(:checked)").first.get_attribute("data-prep")
-    page.locator(f'#prep-list input[data-prep="{pid}"]').check()      # la liste se réordonne : viser l'arrêt par son identifiant
-    after = page.inner_text("#prep-estimate")
-    check(f"{tag} : estimation mise à jour quand on coche", before != after and page.locator("#prep-list input:checked").count() == n_on + 1)
-    # s'assurer que Foin de Crau (autres quais) fait partie de la journée
-    foin = next(x for x in t["sites"] if "Foin" in x["name"])
-    box = page.locator(f'#prep-list input[data-prep="{foin["id"]}"]')
-    if not box.is_checked():
-        box.check()
-    page.screenshot(path=str(OUT / f"{engine}_3_preparation.png"), full_page=True)
-    n_day = page.locator("#prep-list input:checked").count()
-    page.click("#start-day")
+    if not page.locator(f'#edit-list li[data-site="{foin["id"]}"]').count():
+        if page.is_visible("#edit-more"):
+            page.click("#edit-more")
+        page.locator(f'#edit-add li[data-site="{foin["id"]}"] [data-add]').click()
+    k = page.locator("#edit-list li").count()
+    other = page.eval_on_selector_all("#edit-list li", "els => els.map(e => e.dataset.site)")
+    other = [x for x in other if x != foin["id"]]
+    if k >= 3:
+        page.locator(f'#edit-list li[data-site="{other[-1]}"] [data-rm]').click()
+        page.wait_for_function(f"document.querySelectorAll('#edit-list li').length === {k - 1}", timeout=5000)
+    check(f"{tag} : arrêts du jour ajoutés / retirés à la main", page.locator(f'#edit-list li[data-site="{foin["id"]}"]').count() == 1 and page.is_visible("#edit-reset"))
+    page.screenshot(path=str(OUT / f"{engine}_3_modifier.png"), full_page=True)
+    page.click("#edit-done")
+    page.wait_for_selector("#today-card:not([hidden])")
+    page.select_option("#today-first", foin["id"])
+    page.wait_for_function(f"document.querySelector('#today-list li')?.dataset.site === {json.dumps(foin['id'])}", timeout=5000)
+    check(f"{tag} : premier arrêt choisi par le technicien", page.locator("#today-list li.first").count() == 1)
+    n_day = page.locator("#today-list li").count()
+    page.screenshot(path=str(OUT / f"{engine}_4_aujourdhui.png"), full_page=True)
+    page.click("#today-start")
     page.wait_for_selector("#run:not([hidden])")
-    check(f"{tag} : journée démarrée", page.inner_text("#now-name") != "" and f"0 / {n_day} arrêts" in page.inner_text("#run-count"),
-          page.inner_text("#run-count"))
+    check(f"{tag} : journée commencée par l'arrêt choisi", "Foin" in page.inner_text("#now-name") and f"0 / {n_day} arrêts" in page.inner_text("#run-count"),
+          page.inner_text("#now-name") + " · " + page.inner_text("#run-count"))
     check(f"{tag} : heure de retour au dépôt estimée", "Retour au dépôt estimé vers" in page.inner_text("#run-eta") and "fin prévue 9 h" in page.inner_text("#run-eta"),
           page.inner_text("#run-eta"))
 
-    # 8. Autres quais (Foin de Crau 31901 → 31902) + tâche ajoutée sur place
-    if "Foin" not in page.inner_text("#now-name"):
-        page.locator(f'#run-next li[data-site="{foin["id"]}"] button[data-now]').click()
-    page.wait_for_function("document.getElementById('now-name').textContent.includes('Foin')")
-    page.wait_for_function("document.getElementById('now-sisters').textContent.includes('quai')", timeout=20000)
+    # 8. Autre quai (Foin de Crau 31901 → 31902) + tâche ajoutée sur place
+    page.wait_for_function("document.getElementById('now-sisters').textContent.includes('Autre quai')", timeout=20000)
     sis = page.inner_text("#now-sisters")
     check(f"{tag} : autre quai proposé (31902)", "31902" in sis, sis.replace("\n", " | ")[:120])
     n_cards = page.locator("#now-lines .line-card").count()
@@ -229,48 +235,67 @@ def run(p, engine):
     page.click("#dlg-task button.ok")
     page.wait_for_function(f"document.querySelectorAll('#now-lines .line-card').length === {n_cards + 1}")
     added = page.locator("#now-lines .line-card").last
-    check(f"{tag} : tâche ajoutée sur l'autre quai (2 cases à cocher)", "ajoutée sur place" in added.inner_text() and added.locator("input[data-u]").count() == 2)
-    page.screenshot(path=str(OUT / f"{engine}_4_autres_quais.png"), full_page=True)
+    check(f"{tag} : tâche ajoutée sur l'autre quai (2 cases à cocher)", "ajouté sur place" in added.inner_text() and added.locator("input[data-u]").count() == 2)
 
-    # 9. Tâches cochées et statuts : arrêt validé quand chaque ligne a un statut
-    cards = page.locator("#now-lines .line-card")
-    first = cards.first
-    boxes = first.locator("input[data-u]")
+    # 9. Validation par exception : on coche, « Terminé », et on ne demande que ce qui bloque
+    first = page.locator("#now-lines .line-card").first
+    boxes = first.locator("input[data-u], input[data-chk]")
     for i in range(boxes.count()):
         boxes.nth(i).check()
-    check(f"{tag} : toutes les cases cochées → statut « Fait » automatique", first.locator('input[data-st][value="fait"]').is_checked())
-    check(f"{tag} : arrêt pas encore validable (ligne sans statut)", not page.is_enabled("#now-done"))
-    for i in range(1, cards.count()):
-        c = cards.nth(i)
-        c.locator('label:has(input[data-st][value="non_fait"])').click()
-        c.locator('label:has(input[data-motif][value="piece"])').click()
-        c.locator("textarea").fill("pièce à commander")
-    check(f"{tag} : bouton « Arrêt terminé » actif quand chaque ligne a un statut", page.is_enabled("#now-done"))
+    check(f"{tag} : pas de choix de statut à faire sur l'écran d'arrêt", page.locator("#now-lines input[type=radio]").count() == 0)
     page.screenshot(path=str(OUT / f"{engine}_5_arret.png"), full_page=True)
     page.click("#now-done")
-    page.wait_for_function("!document.getElementById('now-name').textContent.includes('Foin') || document.getElementById('run-current').hidden")
-    check(f"{tag} : arrêt validé, passage au suivant", f"1 / {n_day} arrêts" in page.inner_text("#run-count"), page.inner_text("#run-count"))
-
-    # 10. Reprise après fermeture : la journée en cours rouvre directement, statuts gardés
-    page.reload()
-    page.wait_for_selector("#run:not([hidden])")
+    page.wait_for_selector("#dlg-block[open]")
+    check(f"{tag} : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet", page.locator("#block-list .block-item").count() == 1)
+    page.click("#dlg-block button.ok")
+    page.wait_for_timeout(200)
+    check(f"{tag} : motif obligatoire", page.is_visible("#block-err") and page.locator("#dlg-block[open]").count() == 1)
+    page.screenshot(path=str(OUT / f"{engine}_6_bloque.png"))
+    item = page.locator("#block-list .block-item").first
+    item.locator('label:has(input[value="piece"])').click()
+    item.locator("textarea").fill("pièce à commander")
+    page.click("#dlg-block button.ok")
+    page.wait_for_function(f"document.getElementById('run-count').textContent.includes('1 / {n_day}')", timeout=5000)
     s = store(page)
     lines = s["tours"][0]["lines"]
     nf = [l for l in lines if l["status"] == "non_fait"]
-    check(f"{tag} : journée reprise après rechargement", f"1 / {n_day} arrêts" in page.inner_text("#run-count"))
-    check(f"{tag} : statut, motif et commentaire enregistrés", nf and nf[0]["motif"] == "piece" and nf[0]["comment"] == "pièce à commander")
+    faits = [l for l in lines if l["status"] == "fait"]
+    check(f"{tag} : statuts déduits (fait / non fait + motif + commentaire)", len(faits) == 1 and nf and nf[0]["motif"] == "piece" and nf[0]["comment"] == "pièce à commander",
+          f"{len(faits)} fait, {len(nf)} non fait")
+    extra_done = 0
+    if n_day >= 3:
+        cur_name = page.inner_text("#now-name")
+        bx = page.locator("#now-lines input[data-u], #now-lines input[data-chk]")
+        for i in range(bx.count()):
+            bx.nth(i).check()
+        page.click("#now-done")
+        page.wait_for_function(f"document.getElementById('run-count').textContent.includes('2 / {n_day}')", timeout=5000)
+        check(f"{tag} : tout coché → arrêt validé sans question", page.locator("#dlg-block[open]").count() == 0, cur_name)
+        extra_done = 1
 
-    # 11. Passer un arrêt, puis fin de journée : le reste est reporté
-    name2 = page.inner_text("#now-name")
-    page.click("#now-skip")
-    page.wait_for_timeout(200)
-    check(f"{tag} : arrêt passé remis en fin de journée", page.inner_text("#now-name") != name2 or n_day == 2)
+    # 10. Reprise après fermeture
+    page.reload()
+    page.wait_for_selector("#run:not([hidden])")
+    check(f"{tag} : journée reprise après rechargement", f"{1 + extra_done} / {n_day} arrêts" in page.inner_text("#run-count"))
+
+    # 11. « Maintenant » sur un arrêt plus loin dans la liste, passer, fin de journée
+    nxt = page.eval_on_selector_all("#run-next li[data-site]", "els => els.map(e => e.dataset.site)")
+    if len(nxt) >= 2:
+        page.locator(f'#run-next li[data-site="{nxt[-1]}"] button[data-now]').click()
+        page.wait_for_timeout(200)
+        target = next(x for x in s["tours"][0]["sites"] if x["id"] == nxt[-1])
+        check(f"{tag} : « Maintenant » fait passer l'arrêt choisi en premier", page.inner_text("#now-name") == target["name"], target["name"])
+        name2 = page.inner_text("#now-name")
+        page.click("#now-skip")
+        page.wait_for_timeout(200)
+        check(f"{tag} : arrêt passé remis en fin de journée", page.inner_text("#now-name") != name2)
     page.click("#end-day")
     page.wait_for_selector("#dlg-endday[open]")
     page.click('#dlg-endday button[value="end"]')
     page.wait_for_function("document.getElementById('finish-title').textContent.includes('terminée')")
-    check(f"{tag} : écran de fin avec retour au dépôt", page.locator("#depot-actions a.gm").count() == 1)
-    page.screenshot(path=str(OUT / f"{engine}_6_fin.png"), full_page=True)
+    check(f"{tag} : écran de fin : rentrer au dépôt", page.locator("#depot-actions a.wz").count() == 1)
+    page.screenshot(path=str(OUT / f"{engine}_7_fin.png"), full_page=True)
+
     # 12. Compte rendu CSV (sur iPhone : feuille de partage ; ici : téléchargement)
     page.evaluate("Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true })")
     with page.expect_download() as dl:
@@ -281,23 +306,22 @@ def run(p, engine):
     head_r = rows[0]
     ist, imo = head_r.index("Statut"), head_r.index("Motif")
     data_r = rows[1:-1]
-    faits = [r for r in data_r if r[ist] == "Fait"]
-    nf = [r for r in data_r if r[ist] == "Non fait"]
-    check(f"{tag} : compte rendu CSV (12 lignes, statuts, motif, total)", len(data_r) == 12 and rows[-1][4] == "TOTAL fait" and len(faits) == 1
-          and nf and nf[0][imo] == "Pièce manquante" and any(r[head_r.index("Ligne ajoutée")] == "oui (sur place)" for r in data_r),
-          f"{len(data_r)} lignes, {len(faits)} fait(s), {len(nf)} non fait(s)")
+    nf_r = [r for r in data_r if r[ist] == "Non fait"]
+    check(f"{tag} : compte rendu CSV (12 lignes, statuts, motif, total)", len(data_r) == 12 and rows[-1][4] == "TOTAL fait"
+          and any(r[ist] == "Fait" for r in data_r) and nf_r and nf_r[0][imo] == "Pièce manquante"
+          and any(r[head_r.index("Ligne ajoutée")] == "oui (sur place)" for r in data_r), f"{len(data_r)} lignes")
     page.click("#depot-actions [data-back]")
-    page.wait_for_selector("#panel-tour:not([hidden])")
-    check(f"{tag} : progression de la tournée mise à jour", page.inner_text("#st-lines") == "2/12", page.inner_text("#st-lines"))
-    check(f"{tag} : ligne « non faite » dans « À reprendre »", page.inner_text("#st-redo") == "1", page.inner_text("#st-redo"))
-    check(f"{tag} : journée 1 enregistrée", "J1" in page.text_content("#days-list"))
-    page.click("#prep-btn")
-    page.wait_for_selector("#prep-card:not([hidden])")
+    page.wait_for_selector("#panel-today:not([hidden])")
     s = store(page)
-    t = s["tours"][0]
-    done_ids = {x["id"] for x in t["sites"] if x["done"]}
-    prop = page.eval_on_selector_all("#prep-list input", "els => els.map(e => e.dataset.prep)")
-    check(f"{tag} : journée suivante sans les arrêts déjà faits", done_ids and not (done_ids & set(prop)), f"{len(done_ids)} faits")
+    tt = s["tours"][0]
+    done_ids = {x["id"] for x in tt["sites"] if x["done"]}
+    treated = sum(1 for l in tt["lines"] if l["status"] and l.get("doneAt"))
+    prop = page.eval_on_selector_all("#today-list li", "els => els.map(e => e.dataset.site)")
+    check(f"{tag} : journée suivante proposée sans les arrêts faits", prop and done_ids and not (done_ids & set(prop)), f"{len(prop)} arrêts proposés")
+    page.click("#tab-tour")
+    check(f"{tag} : progression du bon mise à jour", page.inner_text("#st-lines") == f"{treated}/12", page.inner_text("#st-lines"))
+    check(f"{tag} : ligne « non faite » dans « À refaire »", page.inner_text("#st-redo") == "1", page.inner_text("#st-redo"))
+    check(f"{tag} : journée 1 enregistrée", "J1" in page.text_content("#days-list"))
 
     # 13. Isolement : rien d'écrit pour la V1 / V2
     keys = page.evaluate("Object.keys(localStorage)")
@@ -308,10 +332,10 @@ def run(p, engine):
     # 14. Hors ligne : l'application et la tournée s'ouvrent
     ctx.set_offline(True)
     page.reload()
-    page.wait_for_selector("#panel-tour:not([hidden])", timeout=20000)
+    page.wait_for_selector("#panel-today:not([hidden])", timeout=20000)
     page.wait_for_function("document.getElementById('search-input').disabled === false", timeout=20000)
-    check(f"{tag} : hors ligne, tournée et liste disponibles", page.inner_text("#tour-title") != "" and page.inner_text("#st-lines").endswith("/12"),
-          page.inner_text("#st-lines"))
+    check(f"{tag} : hors ligne, journée et liste disponibles", page.is_visible("#today-card") and "/ 12 lignes" in page.inner_text("#today-progress"),
+          page.inner_text("#today-progress"))
     ctx.set_offline(False)
 
     body = page.inner_text("body")

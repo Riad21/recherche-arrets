@@ -41,8 +41,14 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   la ligne TOTAL est ignorée
 - Rapprochement avec la liste des arrêts (même fichier que la V2) : position par le code quand la feuille n'en a pas,
   alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
-- Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases), statut par ligne
-  (fait / partiel / non fait), motif, commentaire ; « autres quais » de l'arrêt (réseau, < 150 m) avec ajout de tâche
+- Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : liste ordonnée, heure de retour,
+  premier arrêt au choix du technicien, « Modifier la journée » pour retirer / ajouter les arrêts les plus proches),
+  « Bon » (calendrier prévu, à vérifier, à refaire, journées, réglages repliés) et « Recherche »
+- Les temps de trajet se calculent tout seuls (import, changement de dépôt, retour du réseau) ; plus de bouton à toucher
+- Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases) puis « Terminé ».
+  Statut déduit : tout coché = fait ; sinon « Qu'est-ce qui bloque ? » demande un motif (et un commentaire) seulement
+  pour les mobiliers incomplets. « Maintenant » sur un arrêt suivant recalcule la suite à partir de lui.
+  « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche
 - Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   (algorithme « split ») selon la durée de journée et le temps moyen par arrêt ; ce temps est mesuré à chaque fin de journée
