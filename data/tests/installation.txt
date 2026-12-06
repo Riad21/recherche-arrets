@@ -1,30 +1,30 @@
 Installing dependencies...
 Switching to root user to install dependencies...
-Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
-Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute InRelease
-Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
-Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
-Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
-Get:15 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [195 kB]
-Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [939 kB]
-Get:24 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [180 kB]
-Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [209 kB]
-Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [435 kB]
-Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [140 kB]
-Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [662 kB]
-Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [136 kB]
-Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
-Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
-Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [779 kB]
-Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [169 kB]
-Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [247 kB]
-Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [82.8 kB]
-Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [647 kB]
-Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
-Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
-Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
-Fetched 5437 kB in 1s (9607 kB/s)
+Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [199 kB]
+Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [184 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [961 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [213 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [439 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [142 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [690 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [142 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [29.7 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [4468 B]
+Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [780 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [170 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [250 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [83.9 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [647 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [134 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+Fetched 5518 kB in 0s (12.6 MB/s)
 Reading package lists...
 Reading package lists...
 Building dependency tree...
@@ -122,27 +122,27 @@ The following additional packages will be installed:
   libgav1-2 libgl1-mesa-dri libglx-mesa0 libgme0 libgraphene-1.0-0 libgsm1
   libgssdp-1.6-0 libgstreamer-plugins-extra1.0-0 libgtk-4-common
   libgupnp-1.6-0 libgupnp-igd-1.6-0 libharfbuzz-subset0 libhidapi-hidraw0
-  libiec61883-0 libinstpatch-1.0-2 libjack-jackd2-0 libjson-glib-1.0-0
-  libjson-glib-1.0-common liblc3-1 libldacbt-enc2 liblilv-0-0 liblrdf0
-  libltc11 libmbedcrypto16 libmjpegutils-2.2-0 libmodplug1 libmp3lame0
-  libmpcdec6 libmpeg2encpp-2.2-0 libmpg123-0t64 libmplex2-2.2-0 libmysofa1
-  libneon27t64 libnice10 libonnx1t64 libonnxruntime-providers
-  libonnxruntime1.23 libopenal-data libopenal1 libopenexr-3-1-30 libopenh264-8
-  libopenmpt0t64 libopenni2-0 liborc-0.4-0t64 libpipewire-0.3-0t64
-  libplacebo360 libprotobuf32t64 libproxy1v5 libpthreadpool0 libpulse0
-  libqrencode4 libraptor2-0 librav1e0.8 libraw1394-11 libre2-11 librist4
-  librubberband3 libsamplerate0 libsbc1 libsdl3-0 libsecret-common libserd-0-0
-  libshine3 libshout3 libsndfile1 libsord-0-0 libsoundtouch1 libsoup-3.0-0
-  libsoup-3.0-common libsoxr0 libspa-0.2-modules libspandsp2t64 libspeex1
-  libsratom-0-0 libsrt1.5-gnutls libsrtp2-1 libssh-4 libsvtav1enc2
-  libswresample6 libswscale9 libtag2 libtensorflow-lite2.14.1 libtheora1
-  libtheoradec2 libtheoraenc2 libtwolame0 libudfread3 libunibreak6 libv4l-0t64
-  libv4lconvert0t64 libva-drm2 libva-x11-2 libva2 libvdpau1 libvidstab1.1
-  libvisual-0.4-0 libvo-aacenc0 libvo-amrwbenc0 libvorbisenc2 libvpl2
-  libwavpack1 libwebrtc-audio-processing-1-3 libwildmidi2 libx265-215
-  libxcb-xkb1 libxkbcommon-x11-0 libxnnpack0.20241108 libxvidcore4 libyuv0
-  libzbar0t64 libzimg2 libzix-0-0 libzvbi-common libzvbi0t64 libzxing3
-  mesa-libgallium ocl-icd-libopencl1 timgm6mb-soundfont user-session-migration
+  libiec61883-0 libinstpatch-1.0-2 libjack-jackd2-0 liblc3-1 libldacbt-enc2
+  liblilv-0-0 liblrdf0 libltc11 libmbedcrypto16 libmjpegutils-2.2-0
+  libmodplug1 libmp3lame0 libmpcdec6 libmpeg2encpp-2.2-0 libmpg123-0t64
+  libmplex2-2.2-0 libmysofa1 libneon27t64 libnice10 libonnx1t64
+  libonnxruntime-providers libonnxruntime1.23 libopenal-data libopenal1
+  libopenexr-3-1-30 libopenh264-8 libopenmpt0t64 libopenni2-0 liborc-0.4-0t64
+  libpipewire-0.3-0t64 libplacebo360 libprotobuf32t64 libproxy1v5
+  libpthreadpool0 libpulse0 libqrencode4 libraptor2-0 librav1e0.8
+  libraw1394-11 libre2-11 librist4 librubberband3 libsamplerate0 libsbc1
+  libsdl3-0 libsecret-common libserd-0-0 libshine3 libshout3 libsndfile1
+  libsord-0-0 libsoundtouch1 libsoup-3.0-0 libsoup-3.0-common libsoxr0
+  libspa-0.2-modules libspandsp2t64 libspeex1 libsratom-0-0 libsrt1.5-gnutls
+  libsrtp2-1 libssh-4 libsvtav1enc2 libswresample6 libswscale9 libtag2
+  libtensorflow-lite2.14.1 libtheora1 libtheoradec2 libtheoraenc2 libtwolame0
+  libudfread3 libunibreak6 libv4l-0t64 libv4lconvert0t64 libva-drm2
+  libva-x11-2 libva2 libvdpau1 libvidstab1.1 libvisual-0.4-0 libvo-aacenc0
+  libvo-amrwbenc0 libvorbisenc2 libvpl2 libwavpack1
+  libwebrtc-audio-processing-1-3 libwildmidi2 libx265-215 libxcb-xkb1
+  libxkbcommon-x11-0 libxnnpack0.20241108 libxvidcore4 libyuv0 libzbar0t64
+  libzimg2 libzix-0-0 libzvbi-common libzvbi0t64 libzxing3 mesa-libgallium
+  ocl-icd-libopencl1 timgm6mb-soundfont user-session-migration
   xfonts-encodings xfonts-utils
 Suggested packages:
   frei0r-plugins gvfs libcuda1 libnvcuvid1 libnvidia-encode1 libbluray-bdj
@@ -174,22 +174,21 @@ The following NEW packages will be installed:
   libgstreamer-plugins-bad1.0-0 libgstreamer-plugins-base1.0-0
   libgstreamer-plugins-extra1.0-0 libgtk-4-1 libgtk-4-common libgupnp-1.6-0
   libgupnp-igd-1.6-0 libharfbuzz-icu0 libharfbuzz-subset0 libhidapi-hidraw0
-  libhyphen0 libiec61883-0 libinstpatch-1.0-2 libjack-jackd2-0
-  libjson-glib-1.0-0 libjson-glib-1.0-common liblc3-1 libldacbt-enc2
-  liblilv-0-0 liblrdf0 libltc11 libmanette-0.2-0 libmbedcrypto16
-  libmjpegutils-2.2-0 libmodplug1 libmp3lame0 libmpcdec6 libmpeg2encpp-2.2-0
-  libmpg123-0t64 libmplex2-2.2-0 libmysofa1 libneon27t64 libnice10 libonnx1t64
-  libonnxruntime-providers libonnxruntime1.23 libopenal-data libopenal1
-  libopenexr-3-1-30 libopenh264-8 libopenmpt0t64 libopenni2-0 libopus0
-  liborc-0.4-0t64 libpipewire-0.3-0t64 libplacebo360 libprotobuf32t64
-  libproxy1v5 libpthreadpool0 libpulse0 libqrencode4 libraptor2-0 librav1e0.8
-  libraw1394-11 libre2-11 librist4 librubberband3 libsamplerate0 libsbc1
-  libsdl3-0 libsecret-1-0 libsecret-common libserd-0-0 libshine3 libshout3
-  libsndfile1 libsord-0-0 libsoundtouch1 libsoup-3.0-0 libsoup-3.0-common
-  libsoxr0 libspa-0.2-modules libspandsp2t64 libspeex1 libsratom-0-0
-  libsrt1.5-gnutls libsrtp2-1 libssh-4 libsvtav1enc2 libswresample6
-  libswscale9 libtag2 libtensorflow-lite2.14.1 libtheora1 libtheoradec2
-  libtheoraenc2 libtwolame0 libudfread3 libunibreak6 libv4l-0t64
+  libhyphen0 libiec61883-0 libinstpatch-1.0-2 libjack-jackd2-0 liblc3-1
+  libldacbt-enc2 liblilv-0-0 liblrdf0 libltc11 libmanette-0.2-0
+  libmbedcrypto16 libmjpegutils-2.2-0 libmodplug1 libmp3lame0 libmpcdec6
+  libmpeg2encpp-2.2-0 libmpg123-0t64 libmplex2-2.2-0 libmysofa1 libneon27t64
+  libnice10 libonnx1t64 libonnxruntime-providers libonnxruntime1.23
+  libopenal-data libopenal1 libopenexr-3-1-30 libopenh264-8 libopenmpt0t64
+  libopenni2-0 libopus0 liborc-0.4-0t64 libpipewire-0.3-0t64 libplacebo360
+  libprotobuf32t64 libproxy1v5 libpthreadpool0 libpulse0 libqrencode4
+  libraptor2-0 librav1e0.8 libraw1394-11 libre2-11 librist4 librubberband3
+  libsamplerate0 libsbc1 libsdl3-0 libsecret-1-0 libsecret-common libserd-0-0
+  libshine3 libshout3 libsndfile1 libsord-0-0 libsoundtouch1 libsoup-3.0-0
+  libsoup-3.0-common libsoxr0 libspa-0.2-modules libspandsp2t64 libspeex1
+  libsratom-0-0 libsrt1.5-gnutls libsrtp2-1 libssh-4 libsvtav1enc2
+  libswresample6 libswscale9 libtag2 libtensorflow-lite2.14.1 libtheora1
+  libtheoradec2 libtheoraenc2 libtwolame0 libudfread3 libunibreak6 libv4l-0t64
   libv4lconvert0t64 libva-drm2 libva-x11-2 libva2 libvdpau1 libvidstab1.1
   libvisual-0.4-0 libvo-aacenc0 libvo-amrwbenc0 libvorbisenc2 libvpl2 libvpx12
   libwavpack1 libwayland-server0 libwebrtc-audio-processing-1-3 libwildmidi2
@@ -202,211 +201,209 @@ The following packages will be upgraded:
   libasound2-data libasound2t64 libdrm-amdgpu1 libdrm-common libdrm-intel1
   libdrm2 libevent-core-2.1-7t64 libgbm1 libgl1-mesa-dri libglx-mesa0
   mesa-libgallium
-11 upgraded, 187 newly installed, 0 to remove and 40 not upgraded.
+11 upgraded, 185 newly installed, 0 to remove and 52 not upgraded.
 Need to get 152 MB of archives.
 After this operation, 440 MB of additional disk space will be used.
-Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
-Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
-Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
-Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
-Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
-Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
-Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
-Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
-Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libproxy1v5 amd64 0.5.12-1 [28.3 kB]
-Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking-common all 2.80.1-1build2 [6834 B]
-Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking-services amd64 2.80.1-1build2 [13.1 kB]
-Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 user-session-migration amd64 0.5.1 [10.7 kB]
-Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 gsettings-desktop-schemas all 50.0-1ubuntu2 [37.8 kB]
-Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking amd64 2.80.1-1build2 [65.1 kB]
-Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva2 amd64 2.23.0-1ubuntu1 [77.0 kB]
-Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva-drm2 amd64 2.23.0-1ubuntu1 [7126 B]
-Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libva-x11-2 amd64 2.23.0-1ubuntu1 [12.2 kB]
-Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvdpau1 amd64 1.5-4 [27.7 kB]
-Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvpl2 amd64 1:2.16.0-1 [135 kB]
-Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 ocl-icd-libopencl1 amd64 2.3.4-1 [41.0 kB]
-Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavutil60 amd64 7:8.0.1-3ubuntu2 [485 kB]
-Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcodec2-1.2 amd64 1.2.0-4 [9016 kB]
-Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdav1d7 amd64 1.5.3-1 [561 kB]
-Get:24 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgsm1 amd64 1.0.23-2 [30.2 kB]
-Get:25 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libmpg123-0t64 amd64 1.33.3-2 [180 kB]
-Get:26 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libmp3lame0 amd64 3.101~svn6525+dfsg-2ubuntu0.1 [123 kB]
-Get:27 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libopus0 amd64 1.6.1-1 [3557 kB]
-Get:28 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librav1e0.8 amd64 0.8.1-7 [1062 kB]
-Get:29 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libshine3 amd64 3.1.1-3build1 [24.9 kB]
-Get:30 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspeex1 amd64 1.2.1-3ubuntu0.26.04.1 [64.1 kB]
-Get:31 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsvtav1enc2 amd64 2.3.0+dfsg-1build1 [2782 kB]
-Get:32 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsoxr0 amd64 0.1.3-4.1 [82.0 kB]
-Get:33 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswresample6 amd64 7:8.0.1-3ubuntu2 [80.9 kB]
-Get:34 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoradec2 amd64 1.2.0+dfsg-6 [56.5 kB]
-Get:35 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoraenc2 amd64 1.2.0+dfsg-6 [108 kB]
-Get:36 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtwolame0 amd64 0.4.0-2build4 [53.3 kB]
-Get:37 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvorbisenc2 amd64 1.3.7-3build2 [79.9 kB]
-Get:38 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvpx12 amd64 1.16.0-3 [1257 kB]
-Get:39 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx264-165 amd64 2:0.165.3222+gitb35605ac-3build1 [610 kB]
-Get:40 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx265-215 amd64 4.1-4 [1321 kB]
-Get:41 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxvidcore4 amd64 2:1.3.7-3 [221 kB]
-Get:42 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi-common all 0.2.44-1ubuntu2 [43.0 kB]
-Get:43 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi0t64 amd64 0.2.44-1ubuntu2 [266 kB]
-Get:44 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavcodec62 amd64 7:8.0.1-3ubuntu2 [10.2 MB]
-Get:45 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libunibreak6 amd64 6.1-3build1 [25.0 kB]
-Get:46 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libass9 amd64 1:0.17.4-2 [117 kB]
-Get:47 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libudfread3 amd64 1.2.0-2 [17.2 kB]
-Get:48 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbluray3 amd64 1:1.4.1-1 [133 kB]
-Get:49 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libchromaprint1 amd64 1.6.0-2build1 [34.0 kB]
-Get:50 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdread8t64 amd64 7.0.1-1 [63.8 kB]
-Get:51 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdnav4 amd64 7.0.0-2 [40.0 kB]
-Get:52 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgme0 amd64 0.6.4-1 [145 kB]
-Get:53 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenmpt0t64 amd64 0.8.4-1 [749 kB]
-Get:54 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcjson1 amd64 1.7.19-2 [22.9 kB]
-Get:55 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmbedcrypto16 amd64 3.6.5-0.1ubuntu2 [262 kB]
-Get:56 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librist4 amd64 0.2.11+dfsg-1build1 [76.9 kB]
-Get:57 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsrt1.5-gnutls amd64 1.5.4-3 [342 kB]
-Get:58 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libssh-4 amd64 0.11.3-1ubuntu2.1 [209 kB]
-Get:59 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavformat62 amd64 7:8.0.1-3ubuntu2 [1330 kB]
-Get:60 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbs2b0 amd64 3.1.0+dfsg-8build1 [11.5 kB]
-Get:61 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libasound2t64 amd64 1.2.15.3-1ubuntu1.3 [418 kB]
-Get:62 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libasound2-data all 1.2.15.3-1ubuntu1.3 [19.9 kB]
-Get:63 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libflite1 amd64 2.2-7build1 [13.5 MB]
-Get:64 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libserd-0-0 amd64 0.32.6-1 [44.5 kB]
-Get:65 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzix-0-0 amd64 0.8.0-1 [25.2 kB]
-Get:66 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsord-0-0 amd64 0.16.20-1 [16.2 kB]
-Get:67 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsratom-0-0 amd64 0.6.20-1 [17.9 kB]
-Get:68 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 liblilv-0-0 amd64 0.26.2-1 [44.4 kB]
-Get:69 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmysofa1 amd64 1.3.3+dfsg-1ubuntu2 [1159 kB]
-Get:70 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libplacebo360 amd64 7.360.0-3 [2985 kB]
-Get:71 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsamplerate0 amd64 0.2.2-4build2 [1342 kB]
-Get:72 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librubberband3 amd64 4.0.0+dfsg-2ubuntu1 [154 kB]
-Get:73 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswscale9 amd64 7:8.0.1-3ubuntu2 [544 kB]
-Get:74 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvidstab1.1 amd64 1.1.0-2.1 [40.2 kB]
-Get:75 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzimg2 amd64 3.0.6+ds1-1 [196 kB]
-Get:76 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavfilter11 amd64 7:8.0.1-3ubuntu2 [5073 kB]
-Get:77 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 liborc-0.4-0t64 amd64 1:0.4.42-2 [285 kB]
-Get:78 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-plugins-base1.0-0 amd64 1.28.2-1ubuntu0.3 [926 kB]
-Get:79 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 gstreamer1.0-libav amd64 1.28.2-1 [106 kB]
-Get:80 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcdparanoia0 amd64 3.10.2+debian-14ubuntu2 [48.7 kB]
-Get:81 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvisual-0.4-0 amd64 0.4.2-4 [118 kB]
-Get:82 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-base amd64 1.28.2-1ubuntu0.3 [753 kB]
-Get:83 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libaa1 amd64 1.4p5-51.1build1 [50.7 kB]
-Get:84 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libraw1394-11 amd64 2.1.2-2build4 [26.3 kB]
-Get:85 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libavc1394-0 amd64 0.5.4-5build4 [15.9 kB]
-Get:86 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libcaca0 amd64 0.99.beta20-6ubuntu2.1 [205 kB]
-Get:87 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdv4t64 amd64 1.0.0-17.1build2 [64.5 kB]
-Get:88 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libflac14 amd64 1.5.0+ds-5 [172 kB]
-Get:89 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libiec61883-0 amd64 1.2.0-8 [26.0 kB]
-Get:90 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libasyncns0 amd64 0.8-7 [12.5 kB]
-Get:91 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsndfile1 amd64 1.2.2-4ubuntu0.26.04.1 [227 kB]
-Get:92 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libpulse0 amd64 1:17.0+dfsg1-2ubuntu4 [295 kB]
-Get:93 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheora1 amd64 1.2.0+dfsg-6 [142 kB]
-Get:94 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libshout3 amd64 2.4.6-1build3 [51.2 kB]
-Get:95 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtag2 amd64 2.2.1-3 [427 kB]
-Get:96 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libv4lconvert0t64 amd64 1.32.0-2ubuntu1 [90.8 kB]
-Get:97 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libv4l-0t64 amd64 1.32.0-2ubuntu1 [159 kB]
-Get:98 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwavpack1 amd64 5.9.0-1 [94.2 kB]
-Get:99 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-common all 3.6.6-1ubuntu0.3 [9690 B]
-Get:100 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-0 amd64 3.6.6-1ubuntu0.3 [295 kB]
-Get:101 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-good amd64 1.28.2-2ubuntu0.6 [2322 kB]
-Get:102 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-plugins-extra1.0-0 amd64 1.28.2-1ubuntu1.2 [513 kB]
-Get:103 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-extra amd64 1.28.2-1ubuntu1.2 [270 kB]
-Get:104 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libabsl20260107 amd64 20260107.0-4 [591 kB]
-Get:105 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgav1-2 amd64 0.20.0-2build1 [408 kB]
-Get:106 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libyuv0 amd64 0.0.1922.20260106-1 [185 kB]
-Get:107 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavif16 amd64 1.3.0-1ubuntu4 [119 kB]
-Get:108 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavtp0 amd64 0.2.0-2build1 [6596 B]
-Get:109 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcairo-script-interpreter2 amd64 1.18.4-3 [61.4 kB]
-Get:110 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcpuinfo0 amd64 0.0~git20250905.877328f-1 [23.8 kB]
-Get:111 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdc1394-25 amd64 2.2.6-6 [101 kB]
-Get:112 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libde265-0 amd64 1.0.16-1build1 [177 kB]
-Get:113 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdecor-0-0 amd64 0.2.5-1 [16.5 kB]
-Get:114 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdnnl3.6 amd64 3.9.1+ds-2 [8760 kB]
-Get:115 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
-Get:116 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
-Get:117 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
-Get:118 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
-Get:119 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
-Get:120 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
-Get:121 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
-Get:122 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libevent-2.1-7t64 amd64 2.1.12-stable-10ubuntu0.3 [146 kB]
-Get:123 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libevent-core-2.1-7t64 amd64 2.1.12-stable-10ubuntu0.3 [92.9 kB]
-Get:124 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfaad2 amd64 2.11.2-1build1 [215 kB]
-Get:125 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfarmhash0 amd64 0~git20190513.0d859a8-4 [13.2 kB]
-Get:126 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libfftw3-single3 amd64 3.3.10-2fakesync1build3 [865 kB]
-Get:127 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libinstpatch-1.0-2 amd64 1.1.7-1.1 [253 kB]
-Get:128 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libjack-jackd2-0 amd64 1.9.22~dfsg-5build1 [294 kB]
-Get:129 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwebrtc-audio-processing-1-3 amd64 1.3-3build2 [416 kB]
-Get:130 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspa-0.2-modules amd64 1.6.2-1ubuntu1.3 [1163 kB]
-Get:131 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpipewire-0.3-0t64 amd64 1.6.2-1ubuntu1.3 [302 kB]
-Get:132 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsdl3-0 amd64 3.4.2+ds-1ubuntu1 [1155 kB]
-Get:133 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 timgm6mb-soundfont all 1.3-5build1 [5577 kB]
-Get:134 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfluidsynth3 amd64 2.4.8+dfsg-1 [273 kB]
-Get:135 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libfreeaptx0 amd64 0.2.2-1build1 [13.8 kB]
-Get:136 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgraphene-1.0-0 amd64 1.10.8-5build1 [45.7 kB]
-Get:137 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgssdp-1.6-0 amd64 1.6.4-5 [41.5 kB]
-Get:138 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
-Get:139 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-gl1.0-0 amd64 1.28.2-1ubuntu0.3 [231 kB]
-Get:140 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libharfbuzz-subset0 amd64 12.3.2-2 [497 kB]
-Get:141 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgles2 amd64 1.7.0-3 [17.5 kB]
-Get:142 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgtk-4-common all 4.22.4+ds-0ubuntu0.2 [1547 kB]
-Get:143 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgtk-4-1 amd64 4.22.4+ds-0ubuntu0.2 [3555 kB]
-Get:144 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgupnp-1.6-0 amd64 1.6.9-4 [94.1 kB]
-Get:145 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgupnp-igd-1.6-0 amd64 1.6.0-5 [16.8 kB]
-Get:146 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libharfbuzz-icu0 amd64 12.3.2-2 [11.8 kB]
-Get:147 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libhyphen0 amd64 2.8.8-7build4 [26.7 kB]
-Get:148 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libjson-glib-1.0-common all 1.10.8+ds-2 [6142 B]
-Get:149 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libjson-glib-1.0-0 amd64 1.10.8+ds-2 [70.0 kB]
-Get:150 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 liblc3-1 amd64 1.1.3+dfsg-1build1 [96.9 kB]
-Get:151 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libldacbt-enc2 amd64 2.0.2.3+git20200429+ed310a0-5build1 [28.7 kB]
-Get:152 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libraptor2-0 amd64 2.0.16-6build1 [168 kB]
-Get:153 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 liblrdf0 amd64 0.6.1-5 [18.1 kB]
-Get:154 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libltc11 amd64 1.3.2-1build2 [13.8 kB]
-Get:155 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libhidapi-hidraw0 amd64 0.15.0-2 [14.0 kB]
-Get:156 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmanette-0.2-0 amd64 0.2.13-1 [46.7 kB]
-Get:157 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmjpegutils-2.2-0 amd64 1:2.2.1-3 [31.3 kB]
-Get:158 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmodplug1 amd64 1:0.8.9.0-3build2 [169 kB]
-Get:159 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmpcdec6 amd64 2:0.1~r495-3build1 [34.7 kB]
-Get:160 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmpeg2encpp-2.2-0 amd64 1:2.2.1-3 [81.4 kB]
-Get:161 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmplex2-2.2-0 amd64 1:2.2.1-3 [46.7 kB]
-Get:162 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libneon27t64 amd64 0.36.0-1 [107 kB]
-Get:163 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libnice10 amd64 0.1.23-2 [161 kB]
-Get:164 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libprotobuf32t64 amd64 3.21.12-15ubuntu1.1 [961 kB]
-Get:165 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnx1t64 amd64 1.20.0-1 [1069 kB]
-Get:166 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnxruntime-providers amd64 1.23.2+dfsg-6ubuntu1 [333 kB]
-Get:167 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libpthreadpool0 amd64 0.0~git20251020.0e6ca13-1 [51.0 kB]
-Get:168 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libre2-11 amd64 20250805-1build3 [178 kB]
-Get:169 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxnnpack0.20241108 amd64 0.0~git20241108.4ea82e5-2build1 [659 kB]
-Get:170 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnxruntime1.23 amd64 1.23.2+dfsg-6ubuntu1 [6071 kB]
-Get:171 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal-data all 1:1.25.1-2 [163 kB]
-Get:172 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenexr-3-1-30 amd64 3.1.13-2build1 [1018 kB]
-Get:173 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenh264-8 amd64 2.6.0+dfsg-2build1 [422 kB]
-Get:174 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenni2-0 amd64 2.2.0.33+dfsg-19 [380 kB]
-Get:175 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libqrencode4 amd64 4.1.1-2build1 [26.2 kB]
-Get:176 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsecret-common all 0.21.7-2build1 [5608 B]
-Get:177 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsecret-1-0 amd64 0.21.7-2build1 [119 kB]
-Get:178 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsoundtouch1 amd64 2.4.0+ds-1build1 [60.9 kB]
-Get:179 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libspandsp2t64 amd64 0.0.6+dfsg-2.2build2 [315 kB]
-Get:180 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsrtp2-1 amd64 2.7.0-3build1 [45.2 kB]
-Get:181 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libtensorflow-lite2.14.1 amd64 2.14.1+dfsg-3build1 [1630 kB]
-Get:182 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwayland-server0 amd64 1.24.0-2 [36.0 kB]
-Get:183 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libwildmidi2 amd64 0.4.6-1 [79.5 kB]
-Get:184 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libwoff1 amd64 1.0.2-3 [46.3 kB]
-Get:185 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
-Get:186 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
-Get:187 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzbar0t64 amd64 0.23.93-9ubuntu1 [128 kB]
-Get:188 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzxing3 amd64 2.3.0-5 [609 kB]
-Get:189 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
-Get:190 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
-Get:191 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
-Get:192 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
-Get:193 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 libgstreamer-plugins-bad1.0-0 amd64 1.28.2-1ubuntu1.2 [547 kB]
-Get:194 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdca0 amd64 0.0.7-2build2 [93.3 kB]
-Get:195 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal1 amd64 1:1.25.1-2 [775 kB]
-Get:196 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsbc1 amd64 2.1-1build1 [37.2 kB]
-Get:197 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-aacenc0 amd64 0.1.3-3build1 [73.4 kB]
-Get:198 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-amrwbenc0 amd64 0.1.3-2build2 [80.3 kB]
-Get:199 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 gstreamer1.0-plugins-bad amd64 1.28.2-1ubuntu1.2 [3092 kB]
-Fetched 152 MB in 30s (4984 kB/s)
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-common all 2.4.134-3~ubuntu0.26.04.1 [8438 B]
+Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm2 amd64 2.4.134-3~ubuntu0.26.04.1 [41.1 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libproxy1v5 amd64 0.5.12-1 [28.3 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking-common all 2.80.1-1build2 [6834 B]
+Get:11 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking-services amd64 2.80.1-1build2 [13.1 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 user-session-migration amd64 0.5.1 [10.7 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 gsettings-desktop-schemas all 50.0-1ubuntu2 [37.8 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 glib-networking amd64 2.80.1-1build2 [65.1 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva2 amd64 2.23.0-1ubuntu1 [77.0 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libva-drm2 amd64 2.23.0-1ubuntu1 [7126 B]
+Get:17 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libva-x11-2 amd64 2.23.0-1ubuntu1 [12.2 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvdpau1 amd64 1.5-4 [27.7 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvpl2 amd64 1:2.16.0-1 [135 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 ocl-icd-libopencl1 amd64 2.3.4-1 [41.0 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavutil60 amd64 7:8.0.1-3ubuntu2 [485 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcodec2-1.2 amd64 1.2.0-4 [9016 kB]
+Get:23 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdav1d7 amd64 1.5.3-1 [561 kB]
+Get:24 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgsm1 amd64 1.0.23-2 [30.2 kB]
+Get:25 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libmpg123-0t64 amd64 1.33.3-2 [180 kB]
+Get:26 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libmp3lame0 amd64 3.101~svn6525+dfsg-2ubuntu0.1 [123 kB]
+Get:27 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libopus0 amd64 1.6.1-1 [3557 kB]
+Get:28 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librav1e0.8 amd64 0.8.1-7 [1062 kB]
+Get:29 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libshine3 amd64 3.1.1-3build1 [24.9 kB]
+Get:30 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspeex1 amd64 1.2.1-3ubuntu0.26.04.1 [64.1 kB]
+Get:31 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsvtav1enc2 amd64 2.3.0+dfsg-1build1 [2782 kB]
+Get:32 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsoxr0 amd64 0.1.3-4.1 [82.0 kB]
+Get:33 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswresample6 amd64 7:8.0.1-3ubuntu2 [80.9 kB]
+Get:34 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoradec2 amd64 1.2.0+dfsg-6 [56.5 kB]
+Get:35 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheoraenc2 amd64 1.2.0+dfsg-6 [108 kB]
+Get:36 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtwolame0 amd64 0.4.0-2build4 [53.3 kB]
+Get:37 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvorbisenc2 amd64 1.3.7-3build2 [79.9 kB]
+Get:38 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvpx12 amd64 1.16.0-3 [1257 kB]
+Get:39 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx264-165 amd64 2:0.165.3222+gitb35605ac-3build1 [610 kB]
+Get:40 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libx265-215 amd64 4.1-4 [1321 kB]
+Get:41 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxvidcore4 amd64 2:1.3.7-3 [221 kB]
+Get:42 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi-common all 0.2.44-1ubuntu2 [43.0 kB]
+Get:43 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzvbi0t64 amd64 0.2.44-1ubuntu2 [266 kB]
+Get:44 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavcodec62 amd64 7:8.0.1-3ubuntu2 [10.2 MB]
+Get:45 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libunibreak6 amd64 6.1-3build1 [25.0 kB]
+Get:46 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libass9 amd64 1:0.17.4-2 [117 kB]
+Get:47 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libudfread3 amd64 1.2.0-2 [17.2 kB]
+Get:48 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbluray3 amd64 1:1.4.1-1 [133 kB]
+Get:49 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libchromaprint1 amd64 1.6.0-2build1 [34.0 kB]
+Get:50 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdread8t64 amd64 7.0.1-1 [63.8 kB]
+Get:51 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdvdnav4 amd64 7.0.0-2 [40.0 kB]
+Get:52 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgme0 amd64 0.6.4-1 [145 kB]
+Get:53 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenmpt0t64 amd64 0.8.4-1 [749 kB]
+Get:54 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcjson1 amd64 1.7.19-2 [22.9 kB]
+Get:55 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmbedcrypto16 amd64 3.6.5-0.1ubuntu2 [262 kB]
+Get:56 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librist4 amd64 0.2.11+dfsg-1build1 [76.9 kB]
+Get:57 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsrt1.5-gnutls amd64 1.5.4-3 [342 kB]
+Get:58 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libssh-4 amd64 0.11.3-1ubuntu2.1 [209 kB]
+Get:59 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavformat62 amd64 7:8.0.1-3ubuntu2 [1330 kB]
+Get:60 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libbs2b0 amd64 3.1.0+dfsg-8build1 [11.5 kB]
+Get:61 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libasound2t64 amd64 1.2.15.3-1ubuntu1.3 [418 kB]
+Get:62 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libasound2-data all 1.2.15.3-1ubuntu1.3 [19.9 kB]
+Get:63 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libflite1 amd64 2.2-7build1 [13.5 MB]
+Get:64 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libserd-0-0 amd64 0.32.6-1 [44.5 kB]
+Get:65 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzix-0-0 amd64 0.8.0-1 [25.2 kB]
+Get:66 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsord-0-0 amd64 0.16.20-1 [16.2 kB]
+Get:67 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsratom-0-0 amd64 0.6.20-1 [17.9 kB]
+Get:68 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 liblilv-0-0 amd64 0.26.2-1 [44.4 kB]
+Get:69 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmysofa1 amd64 1.3.3+dfsg-1ubuntu2 [1159 kB]
+Get:70 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libplacebo360 amd64 7.360.0-3 [2985 kB]
+Get:71 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsamplerate0 amd64 0.2.2-4build2 [1342 kB]
+Get:72 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 librubberband3 amd64 4.0.0+dfsg-2ubuntu1 [154 kB]
+Get:73 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libswscale9 amd64 7:8.0.1-3ubuntu2 [544 kB]
+Get:74 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvidstab1.1 amd64 1.1.0-2.1 [40.2 kB]
+Get:75 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzimg2 amd64 3.0.6+ds1-1 [196 kB]
+Get:76 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavfilter11 amd64 7:8.0.1-3ubuntu2 [5073 kB]
+Get:77 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 liborc-0.4-0t64 amd64 1:0.4.42-2 [285 kB]
+Get:78 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-plugins-base1.0-0 amd64 1.28.2-1ubuntu0.3 [926 kB]
+Get:79 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 gstreamer1.0-libav amd64 1.28.2-1 [106 kB]
+Get:80 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcdparanoia0 amd64 3.10.2+debian-14ubuntu2 [48.7 kB]
+Get:81 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libvisual-0.4-0 amd64 0.4.2-4 [118 kB]
+Get:82 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-base amd64 1.28.2-1ubuntu0.3 [753 kB]
+Get:83 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libaa1 amd64 1.4p5-51.1build1 [50.7 kB]
+Get:84 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libraw1394-11 amd64 2.1.2-2build4 [26.3 kB]
+Get:85 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libavc1394-0 amd64 0.5.4-5build4 [15.9 kB]
+Get:86 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libcaca0 amd64 0.99.beta20-6ubuntu2.1 [205 kB]
+Get:87 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdv4t64 amd64 1.0.0-17.1build2 [64.5 kB]
+Get:88 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libflac14 amd64 1.5.0+ds-5 [172 kB]
+Get:89 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libiec61883-0 amd64 1.2.0-8 [26.0 kB]
+Get:90 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libasyncns0 amd64 0.8-7 [12.5 kB]
+Get:91 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsndfile1 amd64 1.2.2-4ubuntu0.26.04.1 [227 kB]
+Get:92 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libpulse0 amd64 1:17.0+dfsg1-2ubuntu4 [295 kB]
+Get:93 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtheora1 amd64 1.2.0+dfsg-6 [142 kB]
+Get:94 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libshout3 amd64 2.4.6-1build3 [51.2 kB]
+Get:95 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libtag2 amd64 2.2.1-3 [427 kB]
+Get:96 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libv4lconvert0t64 amd64 1.32.0-2ubuntu1 [90.8 kB]
+Get:97 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libv4l-0t64 amd64 1.32.0-2ubuntu1 [159 kB]
+Get:98 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwavpack1 amd64 5.9.0-1 [94.2 kB]
+Get:99 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-common all 3.6.6-1ubuntu0.3 [9690 B]
+Get:100 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-0 amd64 3.6.6-1ubuntu0.3 [295 kB]
+Get:101 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-good amd64 1.28.2-2ubuntu0.6 [2322 kB]
+Get:102 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-plugins-extra1.0-0 amd64 1.28.2-1ubuntu1.2 [513 kB]
+Get:103 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-extra amd64 1.28.2-1ubuntu1.2 [270 kB]
+Get:104 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libabsl20260107 amd64 20260107.0-4 [591 kB]
+Get:105 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgav1-2 amd64 0.20.0-2build1 [408 kB]
+Get:106 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libyuv0 amd64 0.0.1922.20260106-1 [185 kB]
+Get:107 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavif16 amd64 1.3.0-1ubuntu4 [119 kB]
+Get:108 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavtp0 amd64 0.2.0-2build1 [6596 B]
+Get:109 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcairo-script-interpreter2 amd64 1.18.4-3 [61.4 kB]
+Get:110 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcpuinfo0 amd64 0.0~git20250905.877328f-1 [23.8 kB]
+Get:111 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdc1394-25 amd64 2.2.6-6 [101 kB]
+Get:112 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libde265-0 amd64 1.0.16-1build1 [177 kB]
+Get:113 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdecor-0-0 amd64 0.2.5-1 [16.5 kB]
+Get:114 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdnnl3.6 amd64 3.9.1+ds-2 [8760 kB]
+Get:115 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-amdgpu1 amd64 2.4.134-3~ubuntu0.26.04.1 [23.6 kB]
+Get:116 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libdrm-intel1 amd64 2.4.134-3~ubuntu0.26.04.1 [67.5 kB]
+Get:117 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgl1-mesa-dri amd64 26.2.4-1ubuntu1~26.04.1 [31.5 kB]
+Get:118 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libglx-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [127 kB]
+Get:119 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgbm1 amd64 26.2.4-1ubuntu1~26.04.1 [50.4 kB]
+Get:120 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 mesa-libgallium amd64 26.2.4-1ubuntu1~26.04.1 [12.4 MB]
+Get:121 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libegl-mesa0 amd64 26.2.4-1ubuntu1~26.04.1 [135 kB]
+Get:122 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libevent-2.1-7t64 amd64 2.1.12-stable-10ubuntu0.3 [146 kB]
+Get:123 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libevent-core-2.1-7t64 amd64 2.1.12-stable-10ubuntu0.3 [92.9 kB]
+Get:124 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfaad2 amd64 2.11.2-1build1 [215 kB]
+Get:125 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfarmhash0 amd64 0~git20190513.0d859a8-4 [13.2 kB]
+Get:126 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libfftw3-single3 amd64 3.3.10-2fakesync1build3 [865 kB]
+Get:127 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libinstpatch-1.0-2 amd64 1.1.7-1.1 [253 kB]
+Get:128 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libjack-jackd2-0 amd64 1.9.22~dfsg-5build1 [294 kB]
+Get:129 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwebrtc-audio-processing-1-3 amd64 1.3-3build2 [416 kB]
+Get:130 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libspa-0.2-modules amd64 1.6.2-1ubuntu1.3 [1163 kB]
+Get:131 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpipewire-0.3-0t64 amd64 1.6.2-1ubuntu1.3 [302 kB]
+Get:132 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsdl3-0 amd64 3.4.2+ds-1ubuntu1 [1155 kB]
+Get:133 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 timgm6mb-soundfont all 1.3-5build1 [5577 kB]
+Get:134 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libfluidsynth3 amd64 2.4.8+dfsg-1 [273 kB]
+Get:135 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libfreeaptx0 amd64 0.2.2-1build1 [13.8 kB]
+Get:136 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgraphene-1.0-0 amd64 1.10.8-5build1 [45.7 kB]
+Get:137 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgssdp-1.6-0 amd64 1.6.4-5 [41.5 kB]
+Get:138 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libegl1 amd64 1.7.0-3 [29.8 kB]
+Get:139 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-gl1.0-0 amd64 1.28.2-1ubuntu0.3 [231 kB]
+Get:140 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libharfbuzz-subset0 amd64 12.3.2-2 [497 kB]
+Get:141 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgles2 amd64 1.7.0-3 [17.5 kB]
+Get:142 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgtk-4-common all 4.22.4+ds-0ubuntu0.2 [1547 kB]
+Get:143 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgtk-4-1 amd64 4.22.4+ds-0ubuntu0.2 [3555 kB]
+Get:144 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libgupnp-1.6-0 amd64 1.6.9-4 [94.1 kB]
+Get:145 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libgupnp-igd-1.6-0 amd64 1.6.0-5 [16.8 kB]
+Get:146 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libharfbuzz-icu0 amd64 12.3.2-2 [11.8 kB]
+Get:147 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libhyphen0 amd64 2.8.8-7build4 [26.7 kB]
+Get:148 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 liblc3-1 amd64 1.1.3+dfsg-1build1 [96.9 kB]
+Get:149 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libldacbt-enc2 amd64 2.0.2.3+git20200429+ed310a0-5build1 [28.7 kB]
+Get:150 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libraptor2-0 amd64 2.0.16-6build1 [168 kB]
+Get:151 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 liblrdf0 amd64 0.6.1-5 [18.1 kB]
+Get:152 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libltc11 amd64 1.3.2-1build2 [13.8 kB]
+Get:153 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libhidapi-hidraw0 amd64 0.15.0-2 [14.0 kB]
+Get:154 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmanette-0.2-0 amd64 0.2.13-1 [46.7 kB]
+Get:155 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmjpegutils-2.2-0 amd64 1:2.2.1-3 [31.3 kB]
+Get:156 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmodplug1 amd64 1:0.8.9.0-3build2 [169 kB]
+Get:157 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmpcdec6 amd64 2:0.1~r495-3build1 [34.7 kB]
+Get:158 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmpeg2encpp-2.2-0 amd64 1:2.2.1-3 [81.4 kB]
+Get:159 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libmplex2-2.2-0 amd64 1:2.2.1-3 [46.7 kB]
+Get:160 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libneon27t64 amd64 0.36.0-1 [107 kB]
+Get:161 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libnice10 amd64 0.1.23-2 [161 kB]
+Get:162 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libprotobuf32t64 amd64 3.21.12-15ubuntu1.1 [961 kB]
+Get:163 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnx1t64 amd64 1.20.0-1 [1069 kB]
+Get:164 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnxruntime-providers amd64 1.23.2+dfsg-6ubuntu1 [333 kB]
+Get:165 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libpthreadpool0 amd64 0.0~git20251020.0e6ca13-1 [51.0 kB]
+Get:166 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libre2-11 amd64 20250805-1build3 [178 kB]
+Get:167 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libxnnpack0.20241108 amd64 0.0~git20241108.4ea82e5-2build1 [659 kB]
+Get:168 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libonnxruntime1.23 amd64 1.23.2+dfsg-6ubuntu1 [6071 kB]
+Get:169 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal-data all 1:1.25.1-2 [163 kB]
+Get:170 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenexr-3-1-30 amd64 3.1.13-2build1 [1018 kB]
+Get:171 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenh264-8 amd64 2.6.0+dfsg-2build1 [422 kB]
+Get:172 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenni2-0 amd64 2.2.0.33+dfsg-19 [380 kB]
+Get:173 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libqrencode4 amd64 4.1.1-2build1 [26.2 kB]
+Get:174 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsecret-common all 0.21.7-2build1 [5608 B]
+Get:175 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsecret-1-0 amd64 0.21.7-2build1 [119 kB]
+Get:176 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsoundtouch1 amd64 2.4.0+ds-1build1 [60.9 kB]
+Get:177 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libspandsp2t64 amd64 0.0.6+dfsg-2.2build2 [315 kB]
+Get:178 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libsrtp2-1 amd64 2.7.0-3build1 [45.2 kB]
+Get:179 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libtensorflow-lite2.14.1 amd64 2.14.1+dfsg-3build1 [1630 kB]
+Get:180 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwayland-server0 amd64 1.24.0-2 [36.0 kB]
+Get:181 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libwildmidi2 amd64 0.4.6-1 [79.5 kB]
+Get:182 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libwoff1 amd64 1.0.2-3 [46.3 kB]
+Get:183 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxcb-xkb1 amd64 1.17.0-2ubuntu1 [32.7 kB]
+Get:184 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libxkbcommon-x11-0 amd64 1.13.1-1 [15.1 kB]
+Get:185 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzbar0t64 amd64 0.23.93-9ubuntu1 [128 kB]
+Get:186 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libzxing3 amd64 2.3.0-5 [609 kB]
+Get:187 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+Get:188 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+Get:189 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+Get:190 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+Get:191 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 libgstreamer-plugins-bad1.0-0 amd64 1.28.2-1ubuntu1.2 [547 kB]
+Get:192 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdca0 amd64 0.0.7-2build2 [93.3 kB]
+Get:193 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libopenal1 amd64 1:1.25.1-2 [775 kB]
+Get:194 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsbc1 amd64 2.1-1build1 [37.2 kB]
+Get:195 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-aacenc0 amd64 0.1.3-3build1 [73.4 kB]
+Get:196 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-amrwbenc0 amd64 0.1.3-2build2 [80.3 kB]
+Get:197 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 gstreamer1.0-plugins-bad amd64 1.28.2-1ubuntu1.2 [3092 kB]
+Fetched 152 MB in 4s (42.7 MB/s)
 Selecting previously unselected package fonts-ipafont-gothic.
-(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214064 files and directories currently installed.)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
 Preparing to unpack .../000-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
 Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
 Preparing to unpack .../001-libdrm-common_2.4.134-3~ubuntu0.26.04.1_all.deb ...
@@ -833,161 +830,155 @@ Unpacking libharfbuzz-icu0:amd64 (12.3.2-2) ...
 Selecting previously unselected package libhyphen0:amd64.
 Preparing to unpack .../145-libhyphen0_2.8.8-7build4_amd64v3.deb ...
 Unpacking libhyphen0:amd64 (2.8.8-7build4) ...
-Selecting previously unselected package libjson-glib-1.0-common.
-Preparing to unpack .../146-libjson-glib-1.0-common_1.10.8+ds-2_all.deb ...
-Unpacking libjson-glib-1.0-common (1.10.8+ds-2) ...
-Selecting previously unselected package libjson-glib-1.0-0:amd64.
-Preparing to unpack .../147-libjson-glib-1.0-0_1.10.8+ds-2_amd64v3.deb ...
-Unpacking libjson-glib-1.0-0:amd64 (1.10.8+ds-2) ...
 Selecting previously unselected package liblc3-1:amd64.
-Preparing to unpack .../148-liblc3-1_1.1.3+dfsg-1build1_amd64v3.deb ...
+Preparing to unpack .../146-liblc3-1_1.1.3+dfsg-1build1_amd64v3.deb ...
 Unpacking liblc3-1:amd64 (1.1.3+dfsg-1build1) ...
 Selecting previously unselected package libldacbt-enc2:amd64.
-Preparing to unpack .../149-libldacbt-enc2_2.0.2.3+git20200429+ed310a0-5build1_amd64v3.deb ...
+Preparing to unpack .../147-libldacbt-enc2_2.0.2.3+git20200429+ed310a0-5build1_amd64v3.deb ...
 Unpacking libldacbt-enc2:amd64 (2.0.2.3+git20200429+ed310a0-5build1) ...
 Selecting previously unselected package libraptor2-0:amd64.
-Preparing to unpack .../150-libraptor2-0_2.0.16-6build1_amd64v3.deb ...
+Preparing to unpack .../148-libraptor2-0_2.0.16-6build1_amd64v3.deb ...
 Unpacking libraptor2-0:amd64 (2.0.16-6build1) ...
 Selecting previously unselected package liblrdf0:amd64.
-Preparing to unpack .../151-liblrdf0_0.6.1-5_amd64v3.deb ...
+Preparing to unpack .../149-liblrdf0_0.6.1-5_amd64v3.deb ...
 Unpacking liblrdf0:amd64 (0.6.1-5) ...
 Selecting previously unselected package libltc11:amd64.
-Preparing to unpack .../152-libltc11_1.3.2-1build2_amd64v3.deb ...
+Preparing to unpack .../150-libltc11_1.3.2-1build2_amd64v3.deb ...
 Unpacking libltc11:amd64 (1.3.2-1build2) ...
 Selecting previously unselected package libhidapi-hidraw0:amd64.
-Preparing to unpack .../153-libhidapi-hidraw0_0.15.0-2_amd64v3.deb ...
+Preparing to unpack .../151-libhidapi-hidraw0_0.15.0-2_amd64v3.deb ...
 Unpacking libhidapi-hidraw0:amd64 (0.15.0-2) ...
 Selecting previously unselected package libmanette-0.2-0:amd64.
-Preparing to unpack .../154-libmanette-0.2-0_0.2.13-1_amd64v3.deb ...
+Preparing to unpack .../152-libmanette-0.2-0_0.2.13-1_amd64v3.deb ...
 Unpacking libmanette-0.2-0:amd64 (0.2.13-1) ...
 Selecting previously unselected package libmjpegutils-2.2-0:amd64.
-Preparing to unpack .../155-libmjpegutils-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
+Preparing to unpack .../153-libmjpegutils-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
 Unpacking libmjpegutils-2.2-0:amd64 (1:2.2.1-3) ...
 Selecting previously unselected package libmodplug1:amd64.
-Preparing to unpack .../156-libmodplug1_1%3a0.8.9.0-3build2_amd64v3.deb ...
+Preparing to unpack .../154-libmodplug1_1%3a0.8.9.0-3build2_amd64v3.deb ...
 Unpacking libmodplug1:amd64 (1:0.8.9.0-3build2) ...
 Selecting previously unselected package libmpcdec6:amd64.
-Preparing to unpack .../157-libmpcdec6_2%3a0.1~r495-3build1_amd64v3.deb ...
+Preparing to unpack .../155-libmpcdec6_2%3a0.1~r495-3build1_amd64v3.deb ...
 Unpacking libmpcdec6:amd64 (2:0.1~r495-3build1) ...
 Selecting previously unselected package libmpeg2encpp-2.2-0:amd64.
-Preparing to unpack .../158-libmpeg2encpp-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
+Preparing to unpack .../156-libmpeg2encpp-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
 Unpacking libmpeg2encpp-2.2-0:amd64 (1:2.2.1-3) ...
 Selecting previously unselected package libmplex2-2.2-0:amd64.
-Preparing to unpack .../159-libmplex2-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
+Preparing to unpack .../157-libmplex2-2.2-0_1%3a2.2.1-3_amd64v3.deb ...
 Unpacking libmplex2-2.2-0:amd64 (1:2.2.1-3) ...
 Selecting previously unselected package libneon27t64:amd64.
-Preparing to unpack .../160-libneon27t64_0.36.0-1_amd64v3.deb ...
+Preparing to unpack .../158-libneon27t64_0.36.0-1_amd64v3.deb ...
 Unpacking libneon27t64:amd64 (0.36.0-1) ...
 Selecting previously unselected package libnice10:amd64.
-Preparing to unpack .../161-libnice10_0.1.23-2_amd64v3.deb ...
+Preparing to unpack .../159-libnice10_0.1.23-2_amd64v3.deb ...
 Unpacking libnice10:amd64 (0.1.23-2) ...
 Selecting previously unselected package libprotobuf32t64:amd64.
-Preparing to unpack .../162-libprotobuf32t64_3.21.12-15ubuntu1.1_amd64v3.deb ...
+Preparing to unpack .../160-libprotobuf32t64_3.21.12-15ubuntu1.1_amd64v3.deb ...
 Unpacking libprotobuf32t64:amd64 (3.21.12-15ubuntu1.1) ...
 Selecting previously unselected package libonnx1t64:amd64.
-Preparing to unpack .../163-libonnx1t64_1.20.0-1_amd64v3.deb ...
+Preparing to unpack .../161-libonnx1t64_1.20.0-1_amd64v3.deb ...
 Unpacking libonnx1t64:amd64 (1.20.0-1) ...
 Selecting previously unselected package libonnxruntime-providers:amd64.
-Preparing to unpack .../164-libonnxruntime-providers_1.23.2+dfsg-6ubuntu1_amd64v3.deb ...
+Preparing to unpack .../162-libonnxruntime-providers_1.23.2+dfsg-6ubuntu1_amd64v3.deb ...
 Unpacking libonnxruntime-providers:amd64 (1.23.2+dfsg-6ubuntu1) ...
 Selecting previously unselected package libpthreadpool0:amd64.
-Preparing to unpack .../165-libpthreadpool0_0.0~git20251020.0e6ca13-1_amd64v3.deb ...
+Preparing to unpack .../163-libpthreadpool0_0.0~git20251020.0e6ca13-1_amd64v3.deb ...
 Unpacking libpthreadpool0:amd64 (0.0~git20251020.0e6ca13-1) ...
 Selecting previously unselected package libre2-11:amd64.
-Preparing to unpack .../166-libre2-11_20250805-1build3_amd64v3.deb ...
+Preparing to unpack .../164-libre2-11_20250805-1build3_amd64v3.deb ...
 Unpacking libre2-11:amd64 (20250805-1build3) ...
 Selecting previously unselected package libxnnpack0.20241108:amd64.
-Preparing to unpack .../167-libxnnpack0.20241108_0.0~git20241108.4ea82e5-2build1_amd64v3.deb ...
+Preparing to unpack .../165-libxnnpack0.20241108_0.0~git20241108.4ea82e5-2build1_amd64v3.deb ...
 Unpacking libxnnpack0.20241108:amd64 (0.0~git20241108.4ea82e5-2build1) ...
 Selecting previously unselected package libonnxruntime1.23:amd64.
-Preparing to unpack .../168-libonnxruntime1.23_1.23.2+dfsg-6ubuntu1_amd64v3.deb ...
+Preparing to unpack .../166-libonnxruntime1.23_1.23.2+dfsg-6ubuntu1_amd64v3.deb ...
 Unpacking libonnxruntime1.23:amd64 (1.23.2+dfsg-6ubuntu1) ...
 Selecting previously unselected package libopenal-data.
-Preparing to unpack .../169-libopenal-data_1%3a1.25.1-2_all.deb ...
+Preparing to unpack .../167-libopenal-data_1%3a1.25.1-2_all.deb ...
 Unpacking libopenal-data (1:1.25.1-2) ...
 Selecting previously unselected package libopenexr-3-1-30:amd64.
-Preparing to unpack .../170-libopenexr-3-1-30_3.1.13-2build1_amd64v3.deb ...
+Preparing to unpack .../168-libopenexr-3-1-30_3.1.13-2build1_amd64v3.deb ...
 Unpacking libopenexr-3-1-30:amd64 (3.1.13-2build1) ...
 Selecting previously unselected package libopenh264-8:amd64.
-Preparing to unpack .../171-libopenh264-8_2.6.0+dfsg-2build1_amd64v3.deb ...
+Preparing to unpack .../169-libopenh264-8_2.6.0+dfsg-2build1_amd64v3.deb ...
 Unpacking libopenh264-8:amd64 (2.6.0+dfsg-2build1) ...
 Selecting previously unselected package libopenni2-0:amd64.
-Preparing to unpack .../172-libopenni2-0_2.2.0.33+dfsg-19_amd64v3.deb ...
+Preparing to unpack .../170-libopenni2-0_2.2.0.33+dfsg-19_amd64v3.deb ...
 Unpacking libopenni2-0:amd64 (2.2.0.33+dfsg-19) ...
 Selecting previously unselected package libqrencode4:amd64.
-Preparing to unpack .../173-libqrencode4_4.1.1-2build1_amd64v3.deb ...
+Preparing to unpack .../171-libqrencode4_4.1.1-2build1_amd64v3.deb ...
 Unpacking libqrencode4:amd64 (4.1.1-2build1) ...
 Selecting previously unselected package libsecret-common.
-Preparing to unpack .../174-libsecret-common_0.21.7-2build1_all.deb ...
+Preparing to unpack .../172-libsecret-common_0.21.7-2build1_all.deb ...
 Unpacking libsecret-common (0.21.7-2build1) ...
 Selecting previously unselected package libsecret-1-0:amd64.
-Preparing to unpack .../175-libsecret-1-0_0.21.7-2build1_amd64v3.deb ...
+Preparing to unpack .../173-libsecret-1-0_0.21.7-2build1_amd64v3.deb ...
 Unpacking libsecret-1-0:amd64 (0.21.7-2build1) ...
 Selecting previously unselected package libsoundtouch1:amd64.
-Preparing to unpack .../176-libsoundtouch1_2.4.0+ds-1build1_amd64v3.deb ...
+Preparing to unpack .../174-libsoundtouch1_2.4.0+ds-1build1_amd64v3.deb ...
 Unpacking libsoundtouch1:amd64 (2.4.0+ds-1build1) ...
 Selecting previously unselected package libspandsp2t64:amd64.
-Preparing to unpack .../177-libspandsp2t64_0.0.6+dfsg-2.2build2_amd64v3.deb ...
+Preparing to unpack .../175-libspandsp2t64_0.0.6+dfsg-2.2build2_amd64v3.deb ...
 Unpacking libspandsp2t64:amd64 (0.0.6+dfsg-2.2build2) ...
 Selecting previously unselected package libsrtp2-1:amd64.
-Preparing to unpack .../178-libsrtp2-1_2.7.0-3build1_amd64v3.deb ...
+Preparing to unpack .../176-libsrtp2-1_2.7.0-3build1_amd64v3.deb ...
 Unpacking libsrtp2-1:amd64 (2.7.0-3build1) ...
 Selecting previously unselected package libtensorflow-lite2.14.1:amd64.
-Preparing to unpack .../179-libtensorflow-lite2.14.1_2.14.1+dfsg-3build1_amd64v3.deb ...
+Preparing to unpack .../177-libtensorflow-lite2.14.1_2.14.1+dfsg-3build1_amd64v3.deb ...
 Unpacking libtensorflow-lite2.14.1:amd64 (2.14.1+dfsg-3build1) ...
 Selecting previously unselected package libwayland-server0:amd64.
-Preparing to unpack .../180-libwayland-server0_1.24.0-2_amd64v3.deb ...
+Preparing to unpack .../178-libwayland-server0_1.24.0-2_amd64v3.deb ...
 Unpacking libwayland-server0:amd64 (1.24.0-2) ...
 Selecting previously unselected package libwildmidi2:amd64.
-Preparing to unpack .../181-libwildmidi2_0.4.6-1_amd64v3.deb ...
+Preparing to unpack .../179-libwildmidi2_0.4.6-1_amd64v3.deb ...
 Unpacking libwildmidi2:amd64 (0.4.6-1) ...
 Selecting previously unselected package libwoff1:amd64.
-Preparing to unpack .../182-libwoff1_1.0.2-3_amd64v3.deb ...
+Preparing to unpack .../180-libwoff1_1.0.2-3_amd64v3.deb ...
 Unpacking libwoff1:amd64 (1.0.2-3) ...
 Selecting previously unselected package libxcb-xkb1:amd64.
-Preparing to unpack .../183-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
+Preparing to unpack .../181-libxcb-xkb1_1.17.0-2ubuntu1_amd64v3.deb ...
 Unpacking libxcb-xkb1:amd64 (1.17.0-2ubuntu1) ...
 Selecting previously unselected package libxkbcommon-x11-0:amd64.
-Preparing to unpack .../184-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
+Preparing to unpack .../182-libxkbcommon-x11-0_1.13.1-1_amd64v3.deb ...
 Unpacking libxkbcommon-x11-0:amd64 (1.13.1-1) ...
 Selecting previously unselected package libzbar0t64:amd64.
-Preparing to unpack .../185-libzbar0t64_0.23.93-9ubuntu1_amd64v3.deb ...
+Preparing to unpack .../183-libzbar0t64_0.23.93-9ubuntu1_amd64v3.deb ...
 Unpacking libzbar0t64:amd64 (0.23.93-9ubuntu1) ...
 Selecting previously unselected package libzxing3:amd64.
-Preparing to unpack .../186-libzxing3_2.3.0-5_amd64v3.deb ...
+Preparing to unpack .../184-libzxing3_2.3.0-5_amd64v3.deb ...
 Unpacking libzxing3:amd64 (2.3.0-5) ...
 Selecting previously unselected package xfonts-encodings.
-Preparing to unpack .../187-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+Preparing to unpack .../185-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
 Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
 Selecting previously unselected package xfonts-utils.
-Preparing to unpack .../188-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+Preparing to unpack .../186-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
 Unpacking xfonts-utils (1:7.7+7build1) ...
 Selecting previously unselected package xfonts-cyrillic.
-Preparing to unpack .../189-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+Preparing to unpack .../187-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
 Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
 Selecting previously unselected package xfonts-scalable.
-Preparing to unpack .../190-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+Preparing to unpack .../188-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
 Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
 Selecting previously unselected package libgstreamer-plugins-bad1.0-0:amd64.
-Preparing to unpack .../191-libgstreamer-plugins-bad1.0-0_1.28.2-1ubuntu1.2_amd64v3.deb ...
+Preparing to unpack .../189-libgstreamer-plugins-bad1.0-0_1.28.2-1ubuntu1.2_amd64v3.deb ...
 Unpacking libgstreamer-plugins-bad1.0-0:amd64 (1.28.2-1ubuntu1.2) ...
 Selecting previously unselected package libdca0:amd64.
-Preparing to unpack .../192-libdca0_0.0.7-2build2_amd64v3.deb ...
+Preparing to unpack .../190-libdca0_0.0.7-2build2_amd64v3.deb ...
 Unpacking libdca0:amd64 (0.0.7-2build2) ...
 Selecting previously unselected package libopenal1:amd64.
-Preparing to unpack .../193-libopenal1_1%3a1.25.1-2_amd64v3.deb ...
+Preparing to unpack .../191-libopenal1_1%3a1.25.1-2_amd64v3.deb ...
 Unpacking libopenal1:amd64 (1:1.25.1-2) ...
 Selecting previously unselected package libsbc1:amd64.
-Preparing to unpack .../194-libsbc1_2.1-1build1_amd64v3.deb ...
+Preparing to unpack .../192-libsbc1_2.1-1build1_amd64v3.deb ...
 Unpacking libsbc1:amd64 (2.1-1build1) ...
 Selecting previously unselected package libvo-aacenc0:amd64.
-Preparing to unpack .../195-libvo-aacenc0_0.1.3-3build1_amd64v3.deb ...
+Preparing to unpack .../193-libvo-aacenc0_0.1.3-3build1_amd64v3.deb ...
 Unpacking libvo-aacenc0:amd64 (0.1.3-3build1) ...
 Selecting previously unselected package libvo-amrwbenc0:amd64.
-Preparing to unpack .../196-libvo-amrwbenc0_0.1.3-2build2_amd64v3.deb ...
+Preparing to unpack .../194-libvo-amrwbenc0_0.1.3-2build2_amd64v3.deb ...
 Unpacking libvo-amrwbenc0:amd64 (0.1.3-2build2) ...
 Selecting previously unselected package gstreamer1.0-plugins-bad:amd64.
-Preparing to unpack .../197-gstreamer1.0-plugins-bad_1.28.2-1ubuntu1.2_amd64v3.deb ...
+Preparing to unpack .../195-gstreamer1.0-plugins-bad_1.28.2-1ubuntu1.2_amd64v3.deb ...
 Unpacking gstreamer1.0-plugins-bad:amd64 (1.28.2-1ubuntu1.2) ...
 Setting up libgme0:amd64 (0.6.4-1) ...
 Setting up libchromaprint1:amd64 (1.6.0-2build1) ...
@@ -1099,7 +1090,6 @@ Setting up libopenal-data (1:1.25.1-2) ...
 Setting up libonnx1t64:amd64 (1.20.0-1) ...
 Setting up libabsl20260107:amd64 (20260107.0-4) ...
 Setting up libbluray3:amd64 (1:1.4.1-1) ...
-Setting up libjson-glib-1.0-common (1.10.8+ds-2) ...
 Setting up libevent-core-2.1-7t64:amd64 (2.1.12-stable-10ubuntu0.3) ...
 Setting up libunibreak6:amd64 (6.1-3build1) ...
 Setting up libmbedcrypto16:amd64 (3.6.5-0.1ubuntu2) ...
@@ -1136,7 +1126,6 @@ Setting up libmanette-0.2-0:amd64 (0.2.13-1) ...
 Setting up libzbar0t64:amd64 (0.23.93-9ubuntu1) ...
 Setting up libopenal1:amd64 (1:1.25.1-2) ...
 Setting up xfonts-utils (1:7.7+7build1) ...
-Setting up libjson-glib-1.0-0:amd64 (1.10.8+ds-2) ...
 Setting up librist4:amd64 (0.2.11+dfsg-1build1) ...
 Setting up libsecret-1-0:amd64 (0.21.7-2build1) ...
 Setting up libonnxruntime1.23:amd64 (1.23.2+dfsg-6ubuntu1) ...

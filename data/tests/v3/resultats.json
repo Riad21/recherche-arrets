@@ -1,0 +1,312 @@
+[
+ {
+  "test": "android : liste des arrêts téléchargée (progression affichée)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : résumé d'import",
+  "ok": true,
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)"
+ },
+ {
+  "test": "android : tournée créée, progression 0/11",
+  "ok": true,
+  "detail": "0/11"
+ },
+ {
+  "test": "android : ligne TOTAL ignorée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : X/Y inversés et virgules décimales",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : degrés-minutes-secondes convertis",
+  "ok": true,
+  "detail": "43.58661111111111, 5.002527777777778"
+ },
+ {
+  "test": "android : coordonnées d'un arrêt voisin → position du réseau (code + nom concordants)",
+  "ok": true,
+  "detail": "pos_reseau"
+ },
+ {
+  "test": "android : code d'un arrêt d'une autre commune → feuille gardée + alerte",
+  "ok": true,
+  "detail": "code_loin"
+ },
+ {
+  "test": "android : sans coordonnées → position du quai par le code",
+  "ok": true,
+  "detail": "pos_code"
+ },
+ {
+  "test": "android : ni code ni coordonnées → position par le nom",
+  "ok": true,
+  "detail": "pos_nom"
+ },
+ {
+  "test": "android : position introuvable signalée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : doublon possible signalé",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : ligne sans prestation signalée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : code absent du réseau signalé",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : lignes d'un même endroit regroupées en un arrêt",
+  "ok": true,
+  "detail": "10 arrêts"
+ },
+ {
+  "test": "android : liste « À vérifier » affichée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : dépôt enregistré",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : tournée découpée en plusieurs journées",
+  "ok": true,
+  "detail": "≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris."
+ },
+ {
+  "test": "android : temps de trajet par la route (OSRM)",
+  "ok": true,
+  "detail": "1 requête(s)"
+ },
+ {
+  "test": "android : matrice 130 × 130 calculée par blocs",
+  "ok": true,
+  "detail": "9 requêtes, 100 points max par requête"
+ },
+ {
+  "test": "android : journée proposée (part de la tournée)",
+  "ok": true,
+  "detail": "6 cochés sur 9"
+ },
+ {
+  "test": "android : estimation mise à jour quand on coche",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : journée démarrée",
+  "ok": true,
+  "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+ },
+ {
+  "test": "android : autre quai proposé (31902)",
+  "ok": true,
+  "detail": "AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche"
+ },
+ {
+  "test": "android : tâche ajoutée sur l'autre quai (2 cases à cocher)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : toutes les cases cochées → statut « Fait » automatique",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : arrêt pas encore validable (ligne sans statut)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : bouton « Arrêt terminé » actif quand chaque ligne a un statut",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : arrêt validé, passage au suivant",
+  "ok": true,
+  "detail": "1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes"
+ },
+ {
+  "test": "android : journée reprise après rechargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : statut, motif et commentaire enregistrés",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : arrêt passé remis en fin de journée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : écran de fin avec retour au dépôt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : progression de la tournée mise à jour",
+  "ok": true,
+  "detail": "2/12"
+ },
+ {
+  "test": "android : ligne « non faite » dans « À reprendre »",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "test": "android : journée 1 enregistrée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : journée suivante sans les arrêts déjà faits",
+  "ok": true,
+  "detail": "1 faits"
+ },
+ {
+  "test": "android : clés de stockage propres à la V3",
+  "ok": true,
+  "detail": "ra3_mx_mxc6iomzlj6b, ra3_tours, ra3_device, ra3_depot"
+ },
+ {
+  "test": "android : caches propres à la V3",
+  "ok": true,
+  "detail": "arrets-v3-data, arrets-v3-shell-3.0.0"
+ },
+ {
+  "test": "android : hors ligne, tournée et liste disponibles",
+  "ok": true,
+  "detail": "2/12"
+ },
+ {
+  "test": "android : aucun emoji dans l'interface",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : liste des arrêts téléchargée (progression affichée)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : résumé d'import",
+  "ok": true,
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)"
+ },
+ {
+  "test": "ios : tournée créée, progression 0/11",
+  "ok": true,
+  "detail": "0/11"
+ },
+ {
+  "test": "ios : ligne TOTAL ignorée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : X/Y inversés et virgules décimales",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : degrés-minutes-secondes convertis",
+  "ok": true,
+  "detail": "43.58661111111111, 5.002527777777778"
+ },
+ {
+  "test": "ios : coordonnées d'un arrêt voisin → position du réseau (code + nom concordants)",
+  "ok": true,
+  "detail": "pos_reseau"
+ },
+ {
+  "test": "ios : code d'un arrêt d'une autre commune → feuille gardée + alerte",
+  "ok": true,
+  "detail": "code_loin"
+ },
+ {
+  "test": "ios : sans coordonnées → position du quai par le code",
+  "ok": true,
+  "detail": "pos_code"
+ },
+ {
+  "test": "ios : ni code ni coordonnées → position par le nom",
+  "ok": true,
+  "detail": "pos_nom"
+ },
+ {
+  "test": "ios : position introuvable signalée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : doublon possible signalé",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : ligne sans prestation signalée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : code absent du réseau signalé",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : lignes d'un même endroit regroupées en un arrêt",
+  "ok": true,
+  "detail": "10 arrêts"
+ },
+ {
+  "test": "ios : liste « À vérifier » affichée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : dépôt enregistré",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : tournée découpée en plusieurs journées",
+  "ok": false,
+  "detail": "≈ 1 journée pour 9 arrêts · 4 h 26 de route au total (312,8 km), dépôt compris."
+ },
+ {
+  "test": "ios : temps de trajet par la route (OSRM)",
+  "ok": false,
+  "detail": "0 requête(s)"
+ },
+ {
+  "test": "webkit : test interrompu",
+  "ok": false,
+  "detail": "max() iterable argument is empty"
+ }
+]

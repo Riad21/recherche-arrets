@@ -1,0 +1,66 @@
+== chromium (Pixel 7)
+  ✓ android : liste des arrêts téléchargée (progression affichée)
+  ✓ android : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)
+  ✓ android : tournée créée, progression 0/11 — 0/11
+  ✓ android : ligne TOTAL ignorée
+  ✓ android : X/Y inversés et virgules décimales
+  ✓ android : degrés-minutes-secondes convertis — 43.58661111111111, 5.002527777777778
+  ✓ android : coordonnées d'un arrêt voisin → position du réseau (code + nom concordants) — pos_reseau
+  ✓ android : code d'un arrêt d'une autre commune → feuille gardée + alerte — code_loin
+  ✓ android : sans coordonnées → position du quai par le code — pos_code
+  ✓ android : ni code ni coordonnées → position par le nom — pos_nom
+  ✓ android : position introuvable signalée
+  ✓ android : doublon possible signalé
+  ✓ android : ligne sans prestation signalée
+  ✓ android : code absent du réseau signalé
+  ✓ android : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
+  ✓ android : liste « À vérifier » affichée
+  ✓ android : dépôt enregistré
+  ✓ android : tournée découpée en plusieurs journées — ≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris.
+  ✓ android : temps de trajet par la route (OSRM) — 1 requête(s)
+  ✓ android : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
+  ✓ android : journée proposée (part de la tournée) — 6 cochés sur 9
+  ✓ android : estimation mise à jour quand on coche
+  ✓ android : journée démarrée — 0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes
+  ✓ android : autre quai proposé (31902) — AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche
+  ✓ android : tâche ajoutée sur l'autre quai (2 cases à cocher)
+  ✓ android : toutes les cases cochées → statut « Fait » automatique
+  ✓ android : arrêt pas encore validable (ligne sans statut)
+  ✓ android : bouton « Arrêt terminé » actif quand chaque ligne a un statut
+  ✓ android : arrêt validé, passage au suivant — 1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes
+  ✓ android : journée reprise après rechargement
+  ✓ android : statut, motif et commentaire enregistrés
+  ✓ android : arrêt passé remis en fin de journée
+  ✓ android : écran de fin avec retour au dépôt
+  ✓ android : progression de la tournée mise à jour — 2/12
+  ✓ android : ligne « non faite » dans « À reprendre » — 1
+  ✓ android : journée 1 enregistrée
+  ✓ android : journée suivante sans les arrêts déjà faits — 1 faits
+  ✓ android : clés de stockage propres à la V3 — ra3_mx_mxc6iomzlj6b, ra3_tours, ra3_device, ra3_depot
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.0
+  ✓ android : hors ligne, tournée et liste disponibles — 2/12
+  ✓ android : aucun emoji dans l'interface
+  ✓ android : aucune erreur JavaScript
+== webkit (iPhone 13 Pro)
+  ✓ ios : liste des arrêts téléchargée (progression affichée)
+  ✓ ios : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans la tournée)
+  ✓ ios : tournée créée, progression 0/11 — 0/11
+  ✓ ios : ligne TOTAL ignorée
+  ✓ ios : X/Y inversés et virgules décimales
+  ✓ ios : degrés-minutes-secondes convertis — 43.58661111111111, 5.002527777777778
+  ✓ ios : coordonnées d'un arrêt voisin → position du réseau (code + nom concordants) — pos_reseau
+  ✓ ios : code d'un arrêt d'une autre commune → feuille gardée + alerte — code_loin
+  ✓ ios : sans coordonnées → position du quai par le code — pos_code
+  ✓ ios : ni code ni coordonnées → position par le nom — pos_nom
+  ✓ ios : position introuvable signalée
+  ✓ ios : doublon possible signalé
+  ✓ ios : ligne sans prestation signalée
+  ✓ ios : code absent du réseau signalé
+  ✓ ios : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
+  ✓ ios : liste « À vérifier » affichée
+  ✓ ios : dépôt enregistré
+  ✗ ios : tournée découpée en plusieurs journées — ≈ 1 journée pour 9 arrêts · 4 h 26 de route au total (312,8 km), dépôt compris.
+  ✗ ios : temps de trajet par la route (OSRM) — 0 requête(s)
+  ✗ webkit : test interrompu — max() iterable argument is empty
+
+59/62 vérifications réussies

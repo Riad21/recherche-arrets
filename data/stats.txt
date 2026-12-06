@@ -14,7 +14,7 @@ Sources GTFS…
   ↓ ab931edc-0bc1-4c66-960a-dc546b46df03.zip
   ↓ 10e025a1-9048-4c19-925a-466b2a79232f.zip
   ↓ 9b44cd04-63b5-46e7-a1f8-d5c1c9151d5a.zip
-  ✓ Référentiel complet (tous les réseaux) : 10085 quais
+  ✓ Référentiel complet (tous les réseaux) : 10081 quais
   ✓ GTFS CIOTABUS : 208 quais
   ✓ GTFS SANPROVENCE Ulysse (Navette Mille Sabords inclus)  : 1057 quais
   ✓ GTFS RTM : 2747 quais
@@ -32,11 +32,11 @@ Sources GTFS…
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : rectangle autour du 13
-  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : <urlopen error [Errno 101] Network is unreachable>
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
   ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
   ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
   ✓ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter
-  ✓ OpenStreetMap : 21194 arrêts lus, 3865 absents des données officielles ajoutés
+  ✓ OpenStreetMap : 21196 arrêts lus, 3865 absents des données officielles ajoutés
 Communes…
   ↓ communes_13.geojson
   ↓ communes_84.geojson
@@ -46,7 +46,7 @@ Communes…
   ↓ communes_05.geojson
   ↓ communes_06.geojson
 
-14160 arrêts écrits dans site/stops.json (version 09634b44b282)
+14156 arrêts écrits dans site/stops.json (version 803fc3ebfadc)
   sans commune trouvée : 53
   repérés « sur appel » : 291
   non desservis (aucun horaire) : 73

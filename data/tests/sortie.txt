@@ -1,6 +1,6 @@
 == chromium (Pixel 7)
-  ✓ android : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)
-  ✓ android : liste disponible hors ligne — Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne
+  ✓ android : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 46 % (0,8 Mo / 1,6 Mo)
+  ✓ android : liste disponible hors ligne — Liste du 06/12/2026 · 9 578 arrêts · disponible hors ligne
   ✓ android : recherche par nom
   ✓ android : recherche par code
   ✓ android : champ sans mot déclenchant l'autoremplissage (nom, commune…) — search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt
@@ -14,14 +14,14 @@
   ✓ android : arrêt validé (1 / 3)
   ✓ android : tournée reprise après fermeture de l'app
   ✓ android : arrêt passé gardé dans « Ensuite »
-  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 21:42.
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 18:32.
   ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
   ✓ android : hors ligne — listes conservées
   ✓ android : aucune erreur JavaScript
 == webkit (iPhone 13 Pro)
-  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)
-  ✓ ios : liste disponible hors ligne — Liste du 03/12/2026 · 9 582 arrêts · disponible hors ligne
+  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 46 % (0,8 Mo / 1,6 Mo)
+  ✓ ios : liste disponible hors ligne — Liste du 06/12/2026 · 9 578 arrêts · disponible hors ligne
   ✓ ios : recherche par nom
   ✓ ios : recherche par code
   ✓ ios : champ sans mot déclenchant l'autoremplissage (nom, commune…) — search | Rechercher un arrêt (ex. Cougnaou, 23939) | Rechercher un arrêt
@@ -35,13 +35,13 @@
   ✓ ios : arrêt validé (1 / 3)
   ✓ ios : tournée reprise après fermeture de l'app
   ✓ ios : arrêt passé gardé dans « Ensuite »
-  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 21:43.
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 18:32.
   ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
   ✓ ios : hors ligne — listes conservées
   ✓ ios : aucune erreur JavaScript
   ✓ ios : app installée — contenu sous la zone floue (marge ≥ 60 px) — 62 px
-  ✓ android : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 582 arrêts · mise à jour · disponible hors ligne
-  ✓ ios : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 582 arrêts · disponible hors ligne
+  ✓ android : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 578 arrêts · mise à jour · disponible hors ligne
+  ✓ ios : nouvelle liste détectée et appliquée — Liste du 07/12/2026 · 9 578 arrêts · disponible hors ligne
 
 43/43 vérifications OK
