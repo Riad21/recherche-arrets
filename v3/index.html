@@ -250,9 +250,18 @@
   .hint { font-size:13px; color:var(--mute); margin:4px 0 0; }
   .hint:empty { display:none; }
   .done-btn:disabled { opacity:.45; cursor:not-allowed; }
-  .three { display:grid; grid-template-columns:1fr 1fr 0.8fr; gap:8px; align-items:end; }
-  input[type="time"] { font-size:17px; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px; inline-size:100%; color:var(--ink); background:#fff; min-block-size:44px; }
-  .hours { inline-size:100%; border-collapse:collapse; margin-bottom:12px; }
+  /* Heures : minmax(0, …) et min-inline-size:0, sinon la largeur propre d'un champ heure d'iOS déborde sur la colonne voisine */
+  .three { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap:8px; align-items:end; }
+  .three .field { min-inline-size:0; }
+  .three input { min-inline-size:0; inline-size:100%; block-size:46px; }
+  input[type="time"] { -webkit-appearance:none; appearance:none; display:block; font-size:17px; line-height:1.2; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px;
+                       inline-size:100%; min-inline-size:0; color:var(--ink); background:#fff; min-block-size:44px; text-align:left; }
+  input[type="time"]::-webkit-date-and-time-value { text-align:left; }
+  .hours { inline-size:100%; border-collapse:collapse; margin-bottom:12px; table-layout:fixed; }
+  .hours thead th:nth-child(1) { inline-size:16%; }
+  .hours thead th:nth-child(2), .hours thead th:nth-child(3) { inline-size:31%; }
+  .hours thead th:nth-child(4) { inline-size:22%; }
+  .hours input[type="time"], .hours input { min-inline-size:0; }
   .hours th, .hours td { padding:4px 3px; text-align:left; font-size:14px; color:var(--mute); font-weight:600; }
   .hours td { inline-size:36%; }
   .hours td:last-child { inline-size:22%; }
@@ -288,6 +297,54 @@
   #tour-body[hidden], #plan-progress[hidden] { display:none; }
   #plan-progress { margin-top:10px; font-size:14px; }
   #plan-progress progress { inline-size:100%; block-size:8px; margin-top:6px; }
+
+  /* ---- V3.3 : « Commencer par » une ville, cartes (Leaflet + Plan IGN) ---- */
+  .cities { margin:10px 0 0; }
+  .cities-label { margin:0 0 4px; font-size:13px; color:var(--mute); }
+  .chip-row { position:relative; display:flex; gap:6px; overflow-x:auto; padding:2px 1px 6px; scrollbar-width:none; overscroll-behavior-x:contain; }
+  .chip-row::-webkit-scrollbar { display:none; }
+  .chip { flex:none; display:inline-flex; align-items:center; gap:6px; border:1px solid #c9d3dc; background:#fff; color:var(--ink); border-radius:99px;
+          padding:6px 14px; font-weight:600; font-size:15px; white-space:nowrap; }
+  .chip .k { font-size:13px; font-weight:700; color:var(--mute); }
+  .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip[aria-pressed="true"] .k { color:#cfe0ee; }
+  .chip:focus-visible { outline:3px solid #8cc4ec; outline-offset:2px; }
+  .map-box { position:relative; isolation:isolate; block-size:190px; margin:10px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#e8eef4; cursor:pointer; }
+  .map-box.tall { block-size:240px; margin-bottom:6px; }
+  .map-box .map, .map-full { inline-size:100%; block-size:100%; background:#e8eef4; }
+  .map-open { position:absolute; z-index:1001; top:8px; right:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
+              background:#fff; color:var(--ink); font-weight:600; font-size:14px; box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+  /* Leaflet charge sa feuille de style après celle-ci : sélecteurs un cran plus précis pour garder la main */
+  :is(.map, .map-full).leaflet-container { font:inherit; }
+  :is(.map, .map-full).leaflet-container .leaflet-control-attribution { font-size:10px; line-height:1.4; }
+  .leaflet-marker-icon.map-pin { display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font:700 12px/1 system-ui,-apple-system,sans-serif;
+             border:2px solid #fff; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
+  .leaflet-marker-icon.map-pin.first { background:var(--ok); }
+  .leaflet-marker-icon.map-pin.sm { font-size:11px; border-width:1.5px; }
+  .leaflet-marker-icon.map-depot { display:grid; place-items:center; border-radius:7px; background:#15202b; color:#fff; border:2px solid #fff; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
+  .map-depot .ic { inline-size:15px; block-size:15px; vertical-align:0; }
+  .map-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:13px; color:var(--mute); }
+  .map-legend span { display:inline-flex; align-items:center; gap:5px; }
+  .lg { display:inline-block; flex:none; inline-size:12px; block-size:12px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #aab6c2; }
+  .lg.pin { background:var(--accent); inline-size:16px; block-size:16px; }
+  .lg.rest { background:#7b8794; }
+  .lg.done { background:#c3cbd3; inline-size:10px; block-size:10px; }
+  .lg.route { inline-size:18px; block-size:4px; border-radius:2px; border:0; box-shadow:none; background:#257de0; }
+  .days-legend li { padding:0; }
+  .day-btn { display:flex; align-items:center; gap:10px; inline-size:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; padding:8px 10px; border-radius:10px; }
+  .days-legend li.on { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .days-legend li.on .n { background:var(--accent); color:#fff; }
+  .today-more { display:block; margin:2px 0 0; }
+  dialog.map-dlg { inline-size:100%; max-inline-size:none; block-size:100vh; block-size:100dvh; max-block-size:none; margin:0; padding:0; border-radius:0; background:var(--bg); }
+  dialog.map-dlg[open] { display:flex; flex-direction:column; }
+  .map-bar { flex:none; display:flex; align-items:center; gap:10px; background:var(--accent); color:#fff;
+             padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 8px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+  .map-bar h1 { flex:1; margin:0; font-size:17px; color:#fff; }
+  .map-close { border:0; border-radius:10px; background:#fff; color:var(--accent); font-weight:700; padding:6px 12px; }
+  .map-days { flex:none; padding:8px max(12px, env(safe-area-inset-left, 0px)) 6px; background:#fff; border-bottom:1px solid var(--line); }
+  .map-full { flex:1 1 auto; min-block-size:0; }
+  .map-dlg .map-legend { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
+  .leaflet-container .leaflet-popup-content { font-size:14px; line-height:1.4; margin:10px 14px; }
 </style>
 </head>
 <body>
@@ -314,6 +371,7 @@
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
 </svg>
 
 <header id="top">
@@ -361,8 +419,16 @@
       <h2 class="today-title" id="today-title"></h2>
       <p class="today-times" id="today-times"></p>
       <p class="hint" id="today-calc" hidden></p>
+      <div class="cities" id="today-cities" role="group" aria-labelledby="cities-label" hidden>
+        <p class="cities-label" id="cities-label">Commencer par</p>
+        <div class="chip-row" id="city-row"></div>
+      </div>
+      <div class="map-box" id="today-map-box" hidden>
+        <div class="map" id="today-map"></div>
+        <button type="button" class="map-open btn" aria-label="Agrandir la carte de la journée"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
+      </div>
       <ol class="today-list" id="today-list"></ol>
-      <label class="field first-field">Premier arrêt<select id="today-first"></select></label>
+      <button type="button" class="linkish today-more" id="today-more" aria-controls="today-list" hidden></button>
       <button type="button" class="primary go btn wide big" id="today-start"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button>
       <button type="button" class="secondary btn wide" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
     </div>
@@ -374,6 +440,7 @@
         <label class="field">Retour au dépôt<input type="time" id="prep-end"></label>
         <label class="field">Pause (min)<input type="number" id="prep-pause" min="0" max="180" step="5" inputmode="numeric"></label>
       </div>
+      <label class="field first-field">Premier arrêt<select id="today-first"></select></label>
       <p class="estimate" id="edit-estimate"></p>
       <div class="day-head">Arrêts du jour</div>
       <ul class="mini" id="edit-list"></ul>
@@ -419,6 +486,13 @@
       <div class="card" id="plan-card">
         <h3 class="card-h">Calendrier prévu</h3>
         <div id="plan-progress" hidden><span id="plan-progress-label">Calcul des temps de trajet…</span><progress id="plan-bar" max="1" style="--progress-bar-track:#dbe3ea;--progress-bar-fill:var(--accent)"></progress></div>
+        <div id="plan-map-box" hidden>
+          <div class="map-box tall" id="plan-map-frame">
+            <div class="map" id="plan-map"></div>
+            <button type="button" class="map-open btn" aria-label="Agrandir la carte du bon"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
+          </div>
+          <p class="map-legend"><span><i class="lg pin"></i>Journée choisie (dans l'ordre)</span><span><i class="lg rest"></i>Autres arrêts à faire</span><span><i class="lg done"></i>Faits</span></p>
+        </div>
         <div id="plan-result"></div>
         <button type="button" class="linkish" id="plan-btn">Recalculer les temps de trajet</button>
       </div>
@@ -479,7 +553,7 @@
 
 <footer>
   <div id="liste"></div>
-  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM (© OpenStreetMap)</div>
+  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM (© OpenStreetMap) · Cartes : Leaflet, Plan IGN (© IGN, Licence Ouverte)</div>
   <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
 </footer>
 
@@ -557,7 +631,7 @@
 <dialog id="dlg-hours" aria-labelledby="dlg-hours-title">
   <form method="dialog">
     <h1 id="dlg-hours-title">Horaires habituels</h1>
-    <p>Départ du dépôt, retour au dépôt et pause. Laisse vide un jour non travaillé. Le jour même, tu peux encore changer les heures dans « Préparer la journée ».</p>
+    <p>Départ du dépôt, retour au dépôt et pause. Laisse vide un jour non travaillé. Le jour même, tu peux encore changer les heures dans « Modifier la journée ».</p>
     <table class="hours">
       <thead><tr><th scope="col">Jour</th><th scope="col">Départ</th><th scope="col">Retour</th><th scope="col">Pause</th></tr></thead>
       <tbody id="hours-body"></tbody>
@@ -579,6 +653,16 @@
       <button value="ok" class="ok">Valider l'arrêt</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="dlg-map" class="map-dlg" aria-labelledby="dlg-map-title">
+  <div class="map-bar">
+    <h1 id="dlg-map-title">Carte</h1>
+    <button type="button" class="map-close btn" id="map-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="chip-row map-days" id="map-days" role="group" aria-label="Journée à afficher" hidden></div>
+  <div class="map-full" id="map-full"></div>
+  <p class="map-legend" id="map-legend" hidden><span><i class="lg pin"></i>Journée choisie (dans l'ordre)</span><span><i class="lg rest"></i>Autres arrêts à faire</span><span><i class="lg done"></i>Faits</span></p>
 </dialog>
 
 <dialog id="dlg-endday" aria-labelledby="dlg-endday-title">
@@ -777,7 +861,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.2.0";
+const APP_VERSION = "3.3.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1381,6 +1465,12 @@ const OSRM_URL = (() => {
 })();
 let OSRM_GAP = 1100;          // serveur de démonstration OSRM : 1 requête par seconde au plus
 const OSRM_BLOCK = 50;        // au-delà de 100 points, la matrice est demandée par blocs de 50 × 50
+let OSRM_NEXT = 0;            // créneaux réservés dans l'ordre : matrice et tracés de carte ne se chevauchent pas
+async function osrmSlot() {
+  const at = Math.max(Date.now(), OSRM_NEXT);
+  OSRM_NEXT = at + OSRM_GAP;
+  if (at > Date.now()) await sleep(at - Date.now());
+}
 const pkey = p => `${Number(p.lat).toFixed(5)},${Number(p.lon).toFixed(5)}`;
 function timeoutSignal(ms) {
   if (AbortSignal.timeout) return AbortSignal.timeout(ms);
@@ -1447,7 +1537,8 @@ async function fetchMatrix(pts, onProgress) {
       const dests = (same ? I.map((_, a) => a) : J.map((_, b) => I.length + b)).join(";");
       const url = `${OSRM_URL}/table/v1/driving/${coords}?annotations=duration,distance&sources=${src}&destinations=${dests}`;
       for (let attempt = 0; attempt < 3 && !body; attempt++) {
-        if (k > 0 || attempt > 0) await sleep(attempt ? OSRM_GAP * 2 * attempt : OSRM_GAP);
+        if (attempt) await sleep(OSRM_GAP * 2 * attempt);
+        await osrmSlot();
         try {
           const r = await fetch(url, { signal: timeoutSignal(25000) });
           if (r.status === 429) continue;
@@ -1532,9 +1623,32 @@ function solveLoop(m) {
   twoOptFixed(path, m); orOpt(path, m); twoOptFixed(path, m);
   return path.slice(1, -1);
 }
-// Découpage du grand circuit en journées (« split » de Beasley, durée propre à chaque jour) : chaque journée part
-// du dépôt et y revient dans ses horaires ; le moins de journées possible, puis le moins de temps au total.
+// Découpage du grand circuit en journées (durée propre à chaque jour) : chaque journée part du dépôt et y revient
+// dans ses horaires. Les journées se remplissent dans l'ordre : chacune prend le plus d'arrêts possible, la dernière
+// reçoit le reste. Comme un arrêt de plus ne raccourcit jamais une journée (temps sur place compris), cela donne
+// aussi le moins de journées possible ; garde-fou si des temps de trajet incohérents en faisaient perdre une.
+function fillDays(seq, m, budgets, service) {
+  const n = seq.length, end = m.length - 1, days = [];
+  for (let i = 0, k = 0; i < n; k++) {
+    const budget = budgets[Math.min(k, budgets.length - 1)];
+    let load = m[0][seq[i]] + service, j = i + 1;                   // un arrêt seul est toujours accepté
+    while (j < n) {
+      const next = load + m[seq[j - 1]][seq[j]] + service;
+      if (next + m[seq[j]][end] > budget) break;
+      load = next; j++;
+    }
+    days.push(seq.slice(i, j));
+    i = j;
+  }
+  return days;
+}
 function splitDays(seq, m, budgets, service) {
+  if (!seq.length) return [];
+  const full = fillDays(seq, m, budgets, service), fewest = minDays(seq, m, budgets, service);
+  return fewest && fewest.length < full.length ? fewest : full;
+}
+// « Split » de Beasley : le moins de journées possible, puis le moins de temps au total (sert de garde-fou)
+function minDays(seq, m, budgets, service) {
   const n = seq.length, end = m.length - 1;
   if (!n) return [];
   let V = new Array(n + 1).fill(Infinity);
@@ -1560,7 +1674,7 @@ function splitDays(seq, m, budgets, service) {
     }
     V = W;
   }
-  return [seq.slice()];
+  return null;                                            // pas assez de journées prévues : on garde le remplissage
 }
 
 // ---------------------------------------------------------------- horaires : départ et retour au dépôt, pause, par jour de la semaine
@@ -1621,18 +1735,39 @@ function planDays(t, n) {
   return out;
 }
 
-function orderDay(t, sites, firstId) {     // ordre le plus court dépôt → arrêts → dépôt, premier arrêt imposé si choisi
-  const first = firstId ? sites.find(s => s.id === firstId) : null;
-  if (first) return [first, ...orderFrom(t, first, sites.filter(s => s !== first))];
+// ---------------------------------------------------------------- « Commencer par » : une ville du bon d'abord
+// Choix gardé dans le bon (t.cfg.startCity) tant qu'il reste des arrêts dans cette ville, puis retour à l'ordre automatique.
+const cityOf = s => String(s.commune || "").split(" / ")[0].trim() || "Sans commune";
+function cityCounts(t) {
+  const m = new Map();
+  for (const s of plannable(t)) { const c = cityOf(s); m.set(c, (m.get(c) || 0) + 1); }
+  return m;
+}
+const startCity = t => { const c = t && t.cfg.startCity; return c && plannable(t).some(s => cityOf(s) === c) ? c : null; };
+
+function loopOrder(t, start, sites, end) {    // ordre le plus court : start → arrêts → end
   if (sites.length < 2) return sites.slice();
-  const depot = getDepot();
-  const { dur } = costMatrix(t, [depot, ...sites, depot]);
+  const { dur } = costMatrix(t, [start, ...sites, end]);
   return solveLoop(dur).map(k => sites[k - 1]);
 }
+// Grand circuit : la ville choisie d'abord (on en sort par l'arrêt le plus proche du reste), puis le reste au plus court
+function planOrder(t, sites) {
+  const depot = getDepot(), city = startCity(t);
+  const inCity = city ? sites.filter(s => cityOf(s) === city) : [];
+  if (!inCity.length || inCity.length === sites.length) return loopOrder(t, depot, sites, depot);
+  const rest = sites.filter(s => cityOf(s) !== city);
+  let exit = inCity[0], best = Infinity;
+  for (const a of inCity) for (const r of rest) { const v = leg(t, a, r).t; if (v < best) { best = v; exit = a; } }
+  return [...loopOrder(t, depot, inCity.filter(a => a !== exit), exit), exit, ...loopOrder(t, exit, rest, depot)];
+}
+function orderDay(t, sites, firstId) {     // ordre du jour : premier arrêt imposé si choisi, sinon la ville choisie d'abord
+  const first = firstId ? sites.find(s => s.id === firstId) : null;
+  if (first) return [first, ...orderFrom(t, first, sites.filter(s => s !== first))];
+  return planOrder(t, sites);
+}
 function orderFrom(t, start, sites) {         // depuis un arrêt donné, puis retour au dépôt
-  if (sites.length < 2 || start.lat == null) return sites.slice();
-  const { dur } = costMatrix(t, [start, ...sites, getDepot()]);
-  return solveLoop(dur).map(k => sites[k - 1]);
+  if (start.lat == null) return sites.slice();
+  return loopOrder(t, start, sites, getDepot());
 }
 function dayStats(t, sites) {
   const depot = getDepot();
@@ -1647,15 +1782,15 @@ function computePlan(t, firstBudget) {
   if (!sites.length) return { order: [], days: [], dates: [], est: false };
   const cal = planDays(t, sites.length);
   if (firstBudget) cal[0] = { ...cal[0], budget: firstBudget };
-  const { dur, est } = costMatrix(t, [depot, ...sites, depot]);
-  const order = solveLoop(dur);                                     // indices 1..n
-  const segs = splitDays(order, dur, cal.map(c => c.budget), t.cfg.stopMin * 60);
-  return { order: order.map(k => sites[k - 1].id), days: segs.map(d => d.map(k => sites[k - 1].id)),
+  const order = planOrder(t, sites);
+  const { dur, est } = costMatrix(t, [depot, ...order, depot]);
+  const segs = splitDays(order.map((_, i) => i + 1), dur, cal.map(c => c.budget), t.cfg.stopMin * 60);
+  return { order: order.map(s => s.id), days: segs.map(d => d.map(k => order[k - 1].id)),
            dates: segs.map((_, i) => cal[i].date.toISOString()), budgets: segs.map((_, i) => cal[i].budget), est };
 }
 const planSig = t => {
   const h = hoursOf(new Date());
-  return [pkey(getDepot()), t.cfg.stopMin, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
+  return [pkey(getDepot()), t.cfg.stopMin, startCity(t) || "", getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
     h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
 };
 function currentPlan(t) {
@@ -1665,7 +1800,8 @@ function currentPlan(t) {
   return t.plan;
 }
 
-// ---------------------------------------------------------------- onglet Bon : calendrier prévu + réglages
+// ---------------------------------------------------------------- onglet Bon : calendrier prévu (carte colorée par journée) + réglages
+let PLAN_HL = 0;               // journée mise en avant sur la carte du bon (J1 d'abord ; -1 : aucune)
 function renderPlanCard(t) {
   const depot = getDepot();
   $("depot-label").textContent = depot.name;
@@ -1677,18 +1813,21 @@ function renderPlanCard(t) {
     : "Mesuré à la fin de chaque journée : cette valeur se corrige toute seule.";
   const sites = plannable(t), missing = matrixMissing(t);
   $("plan-btn").hidden = !sites.length || MX_BUSY;
+  $("plan-map-box").hidden = !sites.length;
   const out = $("plan-result");
   if (!sites.length) { out.innerHTML = `<p class="hint">Tous les arrêts sont faits.</p>`; return; }
   const plan = currentPlan(t);
+  if (PLAN_HL >= plan.days.length) PLAN_HL = -1;
   const byId = new Map(t.sites.map(s => [s.id, s]));
-  const stats = plan.days.map(d => dayStats(t, d.map(id => byId.get(id))));
   const est = plan.est || missing;
-  out.innerHTML = `<p class="hint">≈ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")} restants.${est ? " Temps de trajet estimés (sans réseau)." : ""}</p>
-    <ul class="mini">${plan.days.map((d, i) => {
-      const communes = [...new Set(d.map(id => byId.get(id).commune.split(" / ")[0]))];
+  out.innerHTML = `<p class="hint">≈ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")} restants.${est ? " Temps de trajet estimés (sans réseau)." : ""} Touche une journée pour la voir sur la carte.</p>
+    <ul class="mini days-legend">${plan.days.map((d, i) => {
+      const communes = [...new Set(d.map(id => cityOf(byId.get(id))))];
       const date = new Date(plan.dates[i]);
-      return `<li><span class="n">${i + 1}</span><span class="txt"><b>${esc(date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}</b> · ${plural(d.length, "arrêt")}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></li>`;
+      return `<li${i === PLAN_HL ? ' class="on"' : ""}><button type="button" class="day-btn" data-day="${i}" aria-pressed="${i === PLAN_HL}">
+        <span class="n">${i + 1}</span><span class="txt"><b>${esc(date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}</b> · ${plural(d.length, "arrêt")}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></button></li>`;
     }).join("")}</ul>`;
+  drawPlanMap(t, plan);
 }
 
 // ---------------------------------------------------------------- temps de trajet : calcul automatique (une fois, puis gardé)
@@ -1797,19 +1936,39 @@ function renderToday() {
     ? `Départ ${fmtClock(tm.start)} · retour au dépôt vers ${fmtClock(tm.back)}` + (tm.over > 0 ? ` (${fmtMin(tm.over * 60)} après ${fmtClock(d.e)})` : "") +
       (tm.st.est && !MX_BUSY ? " · temps estimés" : "")
     : "Ajoute des arrêts avec « Modifier la journée ».";
-  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && d.first ? ' class="first"' : ""}><span class="n">${i + 1}</span>
+  renderCities(t);
+  const hide = i => i >= TODAY_SHOWN && !TODAY_ALL;
+  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && d.first ? ' class="first"' : ""}${hide(i) ? " hidden" : ""}><span class="n">${i + 1}</span>
       <span>${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span></li>`).join("");
-  const sel = $("today-first");
-  if (document.activeElement !== sel) {
-    sel.innerHTML = `<option value="">Le plus court (choisi par l'app)</option>` +
-      [...sites].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(s => `<option value="${esc(s.id)}"${s.id === d.first ? " selected" : ""}>${esc(s.name)} · ${esc(s.commune)}</option>`).join("");
-  }
+  const more = $("today-more"), others = sites.length - TODAY_SHOWN;
+  more.hidden = others <= 0;
+  more.textContent = TODAY_ALL ? "Réduire la liste" : others === 1 ? "Voir l'autre arrêt" : `Voir les ${others} autres arrêts`;
+  more.setAttribute("aria-expanded", String(TODAY_ALL));
   $("today-start").disabled = !sites.length;
   if (EDITING) renderEditor(t, d, sites, tm);
+  else drawTodayMap(t, sites, d.first);
+}
+const TODAY_SHOWN = 3;          // arrêts visibles d'emblée sur l'écran du jour (la carte montre le reste)
+let TODAY_ALL = false;
+function renderCities(t) {      // « Commencer par » : Auto + les villes qui ont encore des arrêts
+  const counts = cityCounts(t), city = startCity(t);
+  if (t.cfg.startCity && !city) { delete t.cfg.startCity; saveStore(); }
+  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b, "fr"));
+  $("today-cities").hidden = names.length < 2;
+  const row = $("city-row");
+  row.innerHTML = `<button type="button" class="chip" data-city="" aria-pressed="${!city}">Auto</button>` +
+    names.map(c => `<button type="button" class="chip" data-city="${esc(c)}" aria-pressed="${c === city}" aria-label="${esc(c)}, ${plural(counts.get(c), "arrêt")}">${esc(c)} <span class="k">${counts.get(c)}</span></button>`).join("");
+  const on = row.querySelector('[aria-pressed="true"]');
+  if (on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, on.offsetLeft - 12);
 }
 
 function renderEditor(t, d, sites, tm) {
   for (const [id, v] of [["prep-start", hhmm(d.s)], ["prep-end", hhmm(d.e)], ["prep-pause", d.p]]) if (document.activeElement !== $(id)) $(id).value = v;
+  const sel = $("today-first");
+  if (document.activeElement !== sel) {
+    sel.innerHTML = `<option value="">Automatique</option>` +
+      [...sites].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(s => `<option value="${esc(s.id)}"${s.id === d.first ? " selected" : ""}>${esc(s.name)} · ${esc(s.commune)}</option>`).join("");
+  }
   const est = $("edit-estimate");
   est.className = "estimate" + (tm.over > 0 ? " warn" : "");
   est.textContent = sites.length
@@ -2299,6 +2458,262 @@ function addTaskFromDialog() {
   log("tache_ajoutee", { arret: L.name, code: L.code, action: task.c });
 }
 
+// ---------------------------------------------------------------- cartes : Leaflet 1.9.4 (copié dans vendor/, chargé à la demande) + Plan IGN
+// Fond de carte : Plan IGN (Géoplateforme, Licence Ouverte, sans clé). « ra3_tuiles » permet un autre modèle d'URL
+// avec {z}, {x}, {y} (tuiles OpenStreetMap, tests). Trajets par la route : même serveur OSRM que les temps de trajet,
+// gardés dans le téléphone ; sans réseau, lignes droites en pointillés.
+// Lisibilité : une seule journée mise en avant à la fois (arrêts numérotés + trajet), les autres arrêts en gris ;
+// sept couleurs de journées affichées ensemble se confondraient (daltonisme compris).
+const IGN_TILES = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +
+  "&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+const TILES = (() => {
+  const route = "trajets © OpenStreetMap";
+  try {
+    const u = localStorage.getItem("ra3_tuiles");
+    if (u && /^https?:\/\//.test(u) && ["{z}", "{x}", "{y}"].every(k => u.includes(k))) {
+      const host = new URL(u.replace(/[{}]/g, "")).hostname;
+      return { url: u, attribution: `${/openstreetmap/.test(host) ? "© OpenStreetMap" : "Fond " + esc(host)} · ${route}` };
+    }
+  } catch {}
+  return { url: IGN_TILES, attribution: `Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> · ${route}` };
+})();
+const MAP_COLORS = { route: "#257de0", rest: "#7b8794", done: "#c3cbd3" };
+
+let LF = null;
+function loadLeaflet() {            // CSS + JS de Leaflet, une seule fois (gardés par le service worker pour le hors-ligne)
+  if (window.L && window.L.map) return Promise.resolve(window.L);
+  if (!LF) LF = new Promise((resolve, reject) => {
+    const css = document.createElement("link"), js = document.createElement("script");
+    let left = 2;
+    const fail = () => { LF = null; css.remove(); js.remove(); reject(new Error("Carte indisponible")); };
+    const one = () => { if (--left === 0) { if (window.L && window.L.map) resolve(window.L); else fail(); } };
+    css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css"; css.onload = one; css.onerror = fail;
+    js.src = "vendor/leaflet/leaflet.js"; js.onload = one; js.onerror = fail;
+    document.head.append(css, js);
+  });
+  return LF;
+}
+
+// ---------------------------------------------------------------- trajets par la route (OSRM « route »), gardés dans le téléphone
+const GEO_KEY = "ra3_trajets", GEO_MAX = 16;
+const GEO_WAIT = new Map(), GEO_FAIL = new Map();
+let GEO = null;
+function geoStore() {
+  if (!GEO) {
+    try { GEO = JSON.parse(localStorage.getItem(GEO_KEY) || "null"); } catch {}
+    if (!GEO || typeof GEO !== "object") GEO = {};
+  }
+  return GEO;
+}
+function geoSave() {
+  for (const k of Object.keys(GEO).sort((a, b) => GEO[b].at - GEO[a].at).slice(GEO_MAX)) delete GEO[k];
+  try { localStorage.setItem(GEO_KEY, JSON.stringify(GEO)); } catch {}
+}
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+const routeKey = pts => hashStr(OSRM_URL + "|" + pts.map(pkey).join(";"));
+function decodePolyline(str) {      // polyligne encodée, précision 5 (format « polyline » d'OSRM)
+  const out = [];
+  let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    const d = [0, 0];
+    for (let k = 0; k < 2; k++) {
+      let b, shift = 0, res = 0;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+      d[k] = res & 1 ? ~(res >> 1) : res >> 1;
+    }
+    lat += d[0]; lon += d[1];
+    out.push([lat / 1e5, lon / 1e5]);
+  }
+  return out;
+}
+const cachedRoute = pts => { const g = geoStore()[routeKey(pts)]; return g ? decodePolyline(g.p) : null; };
+function fetchRoute(pts) {          // promesse : [[lat, lon]…] ou null (hors ligne, calcul en cours, échec récent)
+  const key = routeKey(pts), g = geoStore()[key];
+  if (g) return Promise.resolve(decodePolyline(g.p));
+  if (!navigator.onLine || MX_BUSY || (GEO_FAIL.get(key) || 0) > Date.now()) return Promise.resolve(null);
+  if (GEO_WAIT.has(key)) return GEO_WAIT.get(key);
+  const job = (async () => {
+    try {
+      await osrmSlot();
+      const coords = pts.map(p => `${Number(p.lon).toFixed(6)},${Number(p.lat).toFixed(6)}`).join(";");
+      const r = await fetch(`${OSRM_URL}/route/v1/driving/${coords}?overview=full&geometries=polyline`, { signal: timeoutSignal(20000) });
+      const j = r.ok ? await r.json() : null;
+      const geo = j && j.code === "Ok" && j.routes && j.routes[0] && j.routes[0].geometry;
+      if (typeof geo !== "string" || !geo) throw new Error("trajet");
+      geoStore()[key] = { p: geo, at: Date.now() };
+      geoSave();
+      return decodePolyline(geo);
+    } catch {
+      GEO_FAIL.set(key, Date.now() + 5 * 60000);           // pas de nouvel essai avant 5 min
+      return null;
+    } finally { GEO_WAIT.delete(key); }
+  })();
+  GEO_WAIT.set(key, job);
+  return job;
+}
+
+// ---------------------------------------------------------------- dessin
+function newMap(Lf, el, interactive) {
+  const map = Lf.map(el, {
+    zoomControl: interactive, dragging: interactive, touchZoom: interactive, doubleClickZoom: interactive,
+    scrollWheelZoom: interactive, boxZoom: false, keyboard: interactive, zoomSnap: interactive ? 1 : 0.25,
+  });
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  Lf.tileLayer(TILES.url, { maxZoom: 19, attribution: TILES.attribution }).addTo(map);
+  const d = getDepot();
+  map.setView([d.lat, d.lon], 10);
+  const group = Lf.layerGroup().addTo(map);
+  return { map, group };
+}
+const ll = p => [p.lat, p.lon];
+const popupHtml = (t, s, n) => `<strong>${n ? n + ". " : ""}${esc(s.name)}</strong><br>${esc(s.commune)}<br><small>${esc(siteSummary(t, s))}</small>`;
+function fitTo(map, pts, inline) {   // marges : bouton « Agrandir » en haut à droite, zoom en haut à gauche, mentions en bas
+  if (!pts.length) return;
+  map.fitBounds(pts.map(ll), inline
+    ? { paddingTopLeft: [16, 48], paddingBottomRight: [16, 22], maxZoom: 15, animate: false }
+    : { paddingTopLeft: [56, 40], paddingBottomRight: [40, 40], maxZoom: 16, animate: false });
+}
+// Une journée : trajet (ou lignes droites), dépôt, arrêts numérotés dans l'ordre de passage
+function dayLayers(Lf, group, t, sites, o) {
+  const depot = getDepot(), pts = [depot, ...sites, depot], px = o.popups ? 28 : 22;     // repères plus petits sur les aperçus
+  Lf.polyline(o.route || pts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9, dashArray: o.route ? null : "6 7",
+    className: "map-route" + (o.route ? "" : " est"), interactive: false }).addTo(group);
+  const dep = Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [px, px] }), title: depot.name,
+    keyboard: false, interactive: !!o.popups, zIndexOffset: -500 });
+  if (o.popups) dep.bindPopup(`<strong>${esc(depot.name)}</strong><br>Départ et retour de chaque journée`);
+  dep.addTo(group);
+  sites.forEach((s, i) => {
+    const m = Lf.marker(ll(s), { icon: Lf.divIcon({ className: "map-pin" + (o.popups ? "" : " sm") + (i === 0 && o.first ? " first" : ""), html: String(i + 1), iconSize: [px, px] }),
+      title: `${i + 1}. ${s.name}`, keyboard: !!o.popups, interactive: !!o.popups, zIndexOffset: 1000 - i });
+    if (o.popups) m.bindPopup(popupHtml(t, s, i + 1));
+    m.addTo(group);
+  });
+}
+// Le bon : arrêts faits (gris clair), autres arrêts à faire (gris), journée choisie (numérotée, avec son trajet)
+function planView(t, plan, hl) {
+  const byId = new Map(t.sites.map(s => [s.id, s]));
+  const day = hl >= 0 && plan.days[hl] ? plan.days[hl].map(id => byId.get(id)).filter(s => s && s.lat != null) : [];
+  const inDay = new Set(day.map(s => s.id)), depot = getDepot();
+  return { day, rest: plannable(t).filter(s => !inDay.has(s.id)), done: t.sites.filter(s => s.done && s.lat != null), routePts: [depot, ...day, depot] };
+}
+function planLayers(Lf, group, t, v, o) {
+  for (const s of v.done) Lf.circleMarker(ll(s), { radius: 4, color: "#fff", weight: 1, fillColor: MAP_COLORS.done, fillOpacity: 1, className: "map-dot done", interactive: false }).addTo(group);
+  for (const s of v.rest) {
+    const m = Lf.circleMarker(ll(s), { radius: 5.5, color: "#fff", weight: 1.5, fillColor: MAP_COLORS.rest, fillOpacity: 1, className: "map-dot", interactive: !!o.popups });
+    if (o.popups) m.bindPopup(popupHtml(t, s, 0));
+    m.addTo(group);
+  }
+  if (v.day.length) dayLayers(Lf, group, t, v.day, { route: o.route, popups: o.popups });
+  else {
+    const depot = getDepot();
+    Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [22, 22] }), title: depot.name, keyboard: false, interactive: false }).addTo(group);
+  }
+}
+
+// ---------------------------------------------------------------- carte de l'écran « Aujourd'hui » (aperçu fixe, un toucher l'agrandit)
+const MAPS = { today: null, plan: null, full: null };
+let TODAY_SIG = "", TODAY_TOK = 0, PLAN_SIG = "", PLAN_TOK = 0;
+async function drawTodayMap(t, sites, firstId) {
+  const box = $("today-map-box"), placed = sites.filter(s => s.lat != null);
+  box.hidden = !placed.length;
+  if (!placed.length || !box.offsetWidth) return;
+  const tok = ++TODAY_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== TODAY_TOK || !box.offsetWidth) return;
+  if (!MAPS.today) MAPS.today = newMap(Lf, $("today-map"), false);
+  const M = MAPS.today, depot = getDepot(), pts = [depot, ...placed, depot], route = cachedRoute(pts);
+  M.map.invalidateSize(false);
+  const sig = pts.map(pkey).join(";") + "|" + (firstId || "") + "|" + (route ? 1 : 0);
+  if (sig !== TODAY_SIG) {
+    TODAY_SIG = sig;
+    M.group.clearLayers();
+    dayLayers(Lf, M.group, t, placed, { route, first: !!firstId });
+    fitTo(M.map, placed, true);
+  }
+  if (!route) fetchRoute(pts).then(r => { if (r && TODAY_SIG === sig && currentView === "today") drawTodayMap(t, sites, firstId); });
+}
+
+// ---------------------------------------------------------------- carte du bon (onglet Bon)
+async function drawPlanMap(t, plan) {
+  const box = $("plan-map-box");
+  if (box.hidden || !box.offsetWidth) return;
+  const tok = ++PLAN_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== PLAN_TOK || !box.offsetWidth) return;
+  if (!MAPS.plan) MAPS.plan = newMap(Lf, $("plan-map"), false);
+  const M = MAPS.plan, v = planView(t, plan, PLAN_HL), route = v.day.length ? cachedRoute(v.routePts) : null;
+  M.map.invalidateSize(false);
+  const all = [...v.rest, ...v.day, ...v.done];
+  const sig = [all.map(pkey).join(";"), v.day.map(s => s.id).join(","), v.done.length, route ? 1 : 0].join("|");
+  if (sig !== PLAN_SIG) {
+    const refit = PLAN_SIG.split("|")[0] !== sig.split("|")[0];      // même bon : on garde le cadrage, seule la journée change
+    PLAN_SIG = sig;
+    M.group.clearLayers();
+    planLayers(Lf, M.group, t, v, { route });
+    if (refit) fitTo(M.map, all, true);
+  }
+  if (v.day.length && !route) fetchRoute(v.routePts).then(r => { if (r && PLAN_SIG === sig && currentView === "tour") drawPlanMap(t, plan); });
+}
+
+// ---------------------------------------------------------------- carte en plein écran (zoom, arrêts touchables)
+let FULL_MODE = "day";
+async function openMap(mode) {
+  const t = curTour();
+  if (!t) return;
+  FULL_MODE = mode;
+  $("dlg-map-title").textContent = mode === "plan" ? "Carte du bon" : "Carte de la journée";
+  const dlg = $("dlg-map");
+  if (!dlg.open) dlg.showModal();
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { dlg.close(); toast("Carte indisponible : il faut du réseau la première fois."); return; }
+  if (!MAPS.full) MAPS.full = newMap(Lf, $("map-full"), true);
+  requestAnimationFrame(() => drawFullMap(true));
+  log("carte", { action: mode });
+}
+function drawFullMap(refit) {
+  const t = curTour(), M = MAPS.full, Lf = window.L, dlg = $("dlg-map");
+  if (!t || !M || !Lf || !dlg.open) return;
+  M.map.invalidateSize(false);
+  M.group.clearLayers();
+  let fitPts = [], routePts = null, route = null;
+  if (FULL_MODE === "plan") {
+    const plan = plannable(t).length ? currentPlan(t) : { days: [], dates: [] };
+    if (PLAN_HL >= plan.days.length) PLAN_HL = -1;
+    const v = planView(t, plan, PLAN_HL);
+    if (v.day.length) { routePts = v.routePts; route = cachedRoute(routePts); }
+    planLayers(Lf, M.group, t, v, { route, popups: true });
+    fitPts = v.day.length ? v.day : [...v.rest, ...v.done];
+    const days = $("map-days");
+    days.hidden = plan.days.length < 2;
+    days.innerHTML = plan.days.map((d, i) => `<button type="button" class="chip" data-day="${i}" aria-pressed="${i === PLAN_HL}">J${i + 1}<span class="k">${esc(fmtDay(plan.dates[i]))}</span></button>`).join("");
+    $("map-legend").hidden = false;
+  } else {
+    const d = !curDay(t) && plannable(t).length ? ensureDraft(t) : null;
+    const sites = d ? draftOrder(t, d).filter(s => s.lat != null) : [];
+    if (sites.length) { routePts = [getDepot(), ...sites, getDepot()]; route = cachedRoute(routePts); }
+    dayLayers(Lf, M.group, t, sites, { route, popups: true, first: !!(d && d.first) });
+    fitPts = sites;
+    $("map-days").hidden = true;
+    $("map-legend").hidden = true;
+  }
+  if (refit && fitPts.length) fitTo(M.map, fitPts, false);
+  if (routePts && !route) fetchRoute(routePts).then(r => { if (r && dlg.open) drawFullMap(false); });
+}
+$("map-close").addEventListener("click", () => $("dlg-map").close());
+$("dlg-map").addEventListener("close", () => { if (FULL_MODE === "plan" && currentView === "tour") renderTour(); });
+$("map-days").addEventListener("click", e => {
+  const b = e.target.closest("[data-day]");
+  if (!b) return;
+  const i = +b.dataset.day;
+  PLAN_HL = PLAN_HL === i ? -1 : i;
+  drawFullMap(true);
+});
+for (const [id, mode] of [["today-map-box", "day"], ["plan-map-frame", "plan"]]) {
+  $(id).addEventListener("click", e => { if (!e.target.closest("a")) openMap(mode); });
+}
+
 // ---------------------------------------------------------------- import du bon de commande
 async function importFile(file) {
   let parsed;
@@ -2371,7 +2786,7 @@ function renderListSelect() {
   sel.disabled = !STORE.tours.length;
   $("list-rename").disabled = $("list-delete").disabled = !STORE.tours.length;
 }
-$("list-select").addEventListener("change", e => { STORE.current = e.target.value; EDITING = false; saveStore(); renderTour(); idleStatus(); });
+$("list-select").addEventListener("change", e => { STORE.current = e.target.value; EDITING = false; PLAN_HL = 0; saveStore(); renderTour(); idleStatus(); });
 $("list-new").addEventListener("click", async () => {
   const name = await askName("Nouvelle tournée vide", `Tournée ${STORE.tours.length + 1}`);
   if (!name) return;
@@ -2477,6 +2892,20 @@ $("today-first").addEventListener("change", e => {
   saveStore(); renderToday();
   announce(x.d.first ? "Premier arrêt choisi, le reste est réordonné" : "Ordre automatique");
 });
+// « Commencer par » : la ville choisie passe en premier dans tout le bon (jusqu'à ce qu'elle soit finie)
+$("city-row").addEventListener("click", e => {
+  const b = e.target.closest("[data-city]"), x = draftOf();
+  if (!b || !x) return;
+  const city = b.dataset.city || null;
+  if ((startCity(x.t) || null) === city) return;
+  if (city) x.t.cfg.startCity = city; else delete x.t.cfg.startCity;
+  x.t.plan = null;
+  x.d.custom = false; x.d.first = null; x.d.sig = "";
+  saveStore(); renderToday();
+  announce(city ? `Le bon commence par ${city}` : "Ordre automatique");
+  log("ville", { commune: city || "auto" });
+});
+$("today-more").addEventListener("click", () => { TODAY_ALL = !TODAY_ALL; renderToday(); });
 $("today-edit").addEventListener("click", () => { EDITING = true; EDIT_ALL = false; renderToday(); window.scrollTo(0, 0); });
 $("edit-done").addEventListener("click", () => { EDITING = false; renderToday(); window.scrollTo(0, 0); });
 $("edit-more").addEventListener("click", () => { EDIT_ALL = true; renderToday(); });
@@ -2643,6 +3072,13 @@ function renderTour() {
 
 $("panel-tour").addEventListener("click", async e => {
   const t = curTour(); if (!t) return;
+  const dayBtn = e.target.closest(".day-btn[data-day]");
+  if (dayBtn) {                         // journée mise en avant sur la carte du bon (toucher à nouveau : aucune)
+    const i = +dayBtn.dataset.day;
+    PLAN_HL = PLAN_HL === i ? -1 : i;
+    renderPlanCard(t);
+    return;
+  }
   const fix = e.target.closest("[data-fix]");
   if (fix) {
     const L = lineById(t, fix.dataset.line); if (!L) return;

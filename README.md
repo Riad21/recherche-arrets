@@ -41,9 +41,12 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   la ligne TOTAL est ignorée
 - Rapprochement avec la liste des arrêts (même fichier que la V2) : position par le code quand la feuille n'en a pas,
   alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
-- Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : liste ordonnée, heure de retour,
-  premier arrêt au choix du technicien, « Modifier la journée » pour retirer / ajouter les arrêts les plus proches),
-  « Bon » (calendrier prévu, à vérifier, à refaire, journées, réglages repliés) et « Recherche »
+- Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : heure de retour, « Commencer par » une ville,
+  carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier arrêt et retirer / ajouter
+  les arrêts les plus proches), « Bon » (calendrier prévu avec sa carte, à vérifier, à refaire, journées, réglages repliés)
+  et « Recherche »
+- « Commencer par » : la ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
+  choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto »
 - Les temps de trajet se calculent tout seuls (import, changement de dépôt, retour du réseau) ; plus de bouton à toucher
 - Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases) puis « Terminé ».
   Statut déduit : tout coché = fait ; sinon « Qu'est-ce qui bloque ? » demande un motif (et un commentaire) seulement
@@ -51,7 +54,8 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche
 - Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
-  (algorithme « split ») selon la durée de journée et le temps moyen par arrêt ; ce temps est mesuré à chaque fin de journée
+  remplies dans l'ordre (chacune prend le plus d'arrêts que ses horaires permettent, la dernière reçoit le reste ; le
+  « split » au moins de journées reste en garde-fou) selon le temps moyen par arrêt, mesuré à chaque fin de journée
 - Horaires par jour de la semaine (départ / retour au dépôt / pause, clé `ra3_horaires`, par défaut lun.–jeu. 6 h 30–14 h 30
   avec 30 min de pause, ven. 7 h–12 h) : chaque journée du découpage a sa propre durée ; ceux du jour se changent à la préparation
 - Dépôt par défaut : dépôt Urbanéo de La Seyne-sur-Mer (43.1165564, 5.8559871), modifiable
@@ -62,5 +66,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   l'installation : supprimer l'icône de l'écran d'accueil et la rajouter
 - Stockage séparé de la V1/V2 : localStorage `ra3_*`, caches `arrets-v3-*`, service worker limité à `/v3/`
 - Serveur d'itinéraires : public par défaut ; clé localStorage `ra3_osrm` pour utiliser un OSRM hébergé
-- Tests : `tests/test_v3.py` (bon de commande synthétique) servis par `tests/server_v3.py` (OSRM simulé sur la même origine,
-  ce qui marche aussi avec WebKit), résultats dans `data/tests/v3/`
+- Cartes : [Leaflet 1.9.4](https://leafletjs.com) (licence BSD-2, copié tel quel dans `v3/vendor/leaflet/`, empreinte
+  vérifiée contre le registre npm, chargé seulement quand une carte s'affiche et gardé par le service worker) ; fond
+  Plan IGN de la Géoplateforme (Licence Ouverte, sans clé, mention « © IGN ») ; clé `ra3_tuiles` pour un autre modèle
+  d'URL `{z}/{x}/{y}`. Trajets : service `route` du même serveur OSRM, une requête par journée affichée, gardés dans
+  `ra3_trajets` (16 derniers) ; hors ligne, lignes droites en pointillés. Carte du bon : une journée mise en avant à la
+  fois (numérotée, avec son trajet), les autres arrêts en gris : 7 couleurs de journées se confondraient
+- Tests : `tests/test_v3.py` (bon de commande synthétique) servis par `tests/server_v3.py` (OSRM `table` et `route` simulés
+  et tuiles neutres sur la même origine, ce qui marche aussi avec WebKit), résultats dans `data/tests/v3/`

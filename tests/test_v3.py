@@ -11,6 +11,9 @@ multi-jours (serveur OSRM simulé, matrice par blocs), préparation de la journ�
 motifs, autres quais + tâche ajoutée, heure de retour estimée, reprise après rechargement, fin de journée et
 report, compte rendu CSV, barre d'état iOS (en-tête fixe échantillonné par WebKit), hors ligne, isolement des
 données (rien d'écrit pour la V1 / V2), absence d'emoji.
+V3.3 : journées remplies dans l'ordre, « Commencer par » une ville (gardé après rechargement), cartes (Leaflet
+chargé à la demande, tuiles et trajets servis par tests/server_v3.py, plein écran, carte du bon par journée),
+champs d'heure sans chevauchement, « Premier arrêt » dans « Modifier la journée », carte hors ligne.
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -73,7 +76,8 @@ def run(p, engine):
     ctx = browser.new_context(**p.devices[device])
     ctx.set_default_timeout(15000)
     ctx.route("**/router.project-osrm.org/**", lambda r: r.abort())          # jamais le serveur public pendant les tests
-    ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); } catch (e) {}")
+    ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); "
+                        "localStorage.setItem('ra3_tuiles', location.origin + '/tiles/{z}/{x}/{y}.png'); } catch (e) {}")
     # Horaires identiques tous les jours (0 h – 9 h) : le test ne dépend pas du jour de la semaine
     ctx.add_init_script("""try { if (!localStorage.getItem('ra3_horaires')) localStorage.setItem('ra3_horaires',
         JSON.stringify(Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, {s: '00:00', e: '09:00', p: 0}])))); } catch (e) {}""")
@@ -165,6 +169,17 @@ def run(p, engine):
     st = osrm_stats(page)
     check(f"{tag} : calendrier sur plusieurs journées", m and int(m.group(1)) >= 2, res.split("\n")[0])
     check(f"{tag} : temps de trajet par la route calculés automatiquement", st["count"] >= 1 and "estimés" not in res, f"{st['count']} requête(s)")
+    plan_ok = "(() => { const p = currentPlan(curTour()); return document.querySelectorAll('#plan-map .map-pin').length === p.days[0].length; })()"
+    page.wait_for_function(plan_ok, timeout=20000)
+    pm = page.evaluate("""() => { const t = curTour(), p = currentPlan(t);
+        return { j1: p.days[0].length, j2: (p.days[1] || []).length, reste: plannable(t).length,
+                 numeros: document.querySelectorAll('#plan-map .map-pin').length, gris: document.querySelectorAll('#plan-map .map-dot').length }; }""")
+    check(f"{tag} : carte du bon : J1 numérotée, autres arrêts en gris", pm["numeros"] == pm["j1"] and pm["gris"] == pm["reste"] - pm["j1"], json.dumps(pm))
+    page.click('.day-btn[data-day="1"]')
+    page.wait_for_function(f"document.querySelectorAll('#plan-map .map-pin').length === {pm['j2']}", timeout=5000)
+    check(f"{tag} : toucher une journée la met en avant sur la carte", page.get_attribute('.day-btn[data-day="1"]', "aria-pressed") == "true")
+    page.screenshot(path=str(OUT / f"{engine}_2b_carte_bon.png"), full_page=True)
+    page.click('.day-btn[data-day="0"]')
 
     # 6. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
     osrm_stats(page, reset=True)
@@ -186,9 +201,67 @@ def run(p, engine):
     n_today = page.locator("#today-list li").count()
     check(f"{tag} : journée proposée (part du bon)", 1 <= n_today < n_rest and "retour au dépôt vers" in page.inner_text("#today-times"),
           f"{n_today} arrêts sur {n_rest} · {page.inner_text('#today-times')}")
+    split = page.evaluate("""() => {
+        // dépôt, a, b, c, d, dépôt (budget 100) : couper après b coûte le moins de route, mais la journée 1 peut prendre a, b et c
+        const D = { Da: 10, Db: 10, Dc: 40, Dd: 40, ab: 10, ac: 45, ad: 50, bc: 40, bd: 45, cd: 10 }, n = ["D", "a", "b", "c", "d", "D"];
+        const m = n.map(x => n.map(y => x === y ? 0 : (D[x + y] ?? D[y + x])));
+        return splitDays([1, 2, 3, 4], m, [100, 100], 0).map(d => d.length);
+    }""")
+    check(f"{tag} : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)", split == [3, 1], str(split))
+    full = page.evaluate("""() => {
+        const t = curTour(), p = computePlan(t), byId = new Map(t.sites.map(s => [s.id, s])), svc = t.cfg.stopMin * 60, dep = getDepot();
+        const cost = ids => { const pts = [dep, ...ids.map(id => byId.get(id)), dep], { dur } = costMatrix(t, pts);
+            let c = ids.length * svc; for (let k = 0; k + 1 < pts.length; k++) c += dur[k][k + 1]; return c; };
+        return { jours: p.days.map(d => d.length), plein: p.days.slice(0, -1).every((d, i) => cost([...d, p.days[i + 1][0]]) > p.budgets[i]) };
+    }""")
+    check(f"{tag} : chaque journée prend le plus d'arrêts possible", full["plein"] and len(full["jours"]) >= 2, str(full["jours"]))
+
+    # 7b. « Commencer par » une ville : ses arrêts passent en premier dans tout le bon, choix gardé
+    chips = page.eval_on_selector_all("#city-row .chip", "els => els.map(e => e.dataset.city)")
+    check(f"{tag} : « Commencer par » : Auto + les villes du bon", chips[:1] == [""] and {"Miramas", "Istres"} <= set(chips), ", ".join(chips))
+    page.click("#city-row [data-city='Miramas']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"Miramas\"]').getAttribute('aria-pressed') === 'true'")
+    page.wait_for_timeout(200)
+    oc = page.evaluate("""() => { const t = curTour(), p = computePlan(t), byId = new Map(t.sites.map(s => [s.id, s]));
+        return { bon: p.order.map(id => cityOf(byId.get(id))), jour: [...document.querySelectorAll('#today-list li')].map(li => cityOf(byId.get(li.dataset.site))) }; }""")
+    k = oc["bon"].count("Miramas")
+    check(f"{tag} : Miramas choisi : ses arrêts passent en premier (bon et journée)", k >= 2 and oc["bon"][:k] == ["Miramas"] * k and oc["jour"][:k] == ["Miramas"] * k,
+          " > ".join(oc["jour"]))
+    page.screenshot(path=str(OUT / f"{engine}_3a_ville.png"), full_page=True)
+    page.reload()
+    page.wait_for_selector("#today-card:not([hidden])")
+    check(f"{tag} : choix de la ville gardé après rechargement", page.get_attribute("#city-row [data-city='Miramas']", "aria-pressed") == "true"
+          and store(page)["tours"][0]["cfg"].get("startCity") == "Miramas")
+    page.click("#city-row [data-city='']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"\"]').getAttribute('aria-pressed') === 'true'")
+    check(f"{tag} : « Auto » rétablit l'ordre automatique", "startCity" not in store(page)["tours"][0]["cfg"])
+
+    # 7c. Carte du jour : aperçu (arrêts numérotés, dépôt, trajet par la route), plein écran avec les tâches
+    n_list = page.locator("#today-list li").count()
+    page.wait_for_function("document.querySelectorAll('#today-map .map-pin').length === document.querySelectorAll('#today-list li').length", timeout=20000)
+    page.wait_for_function("!!document.querySelector('#today-map path.map-route:not(.est)')", timeout=20000)
+    st = osrm_stats(page)
+    check(f"{tag} : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
+          page.locator("#today-map .map-depot").count() == 1 and st["route"] >= 1 and st["tiles"] >= 1 and page.evaluate("L.version") == "1.9.4",
+          f"{n_list} arrêts, {st['route']} trajet(s), {st['tiles']} tuile(s)")
+    page.click("#today-map-box .map-open")
+    page.wait_for_selector("#dlg-map[open]")
+    page.wait_for_function(f"document.querySelectorAll('#map-full .map-pin').length === {n_list}", timeout=10000)
+    name1 = page.evaluate("siteById(curTour(), document.querySelector('#today-list li').dataset.site).name")
+    page.locator("#map-full .map-pin").first.click()
+    page.wait_for_selector("#map-full .leaflet-popup-content")
+    pop = page.inner_text("#map-full .leaflet-popup-content")
+    page.screenshot(path=str(OUT / f"{engine}_3b_carte_plein_ecran.png"))
+    check(f"{tag} : carte en plein écran (arrêt touché → nom et tâches)", pop.startswith("1. " + name1), pop.replace("\n", " | "))
+    page.click("#map-close")
+    page.wait_for_function("!document.getElementById('dlg-map').open")
+
     foin = next(x for x in t["sites"] if "Foin" in x["name"])
     page.click("#today-edit")
     page.wait_for_selector("#today-editor:not([hidden])")
+    boxes = page.evaluate("['prep-start', 'prep-end', 'prep-pause'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.right, r.height]; })")
+    check(f"{tag} : champs d'heure côte à côte, sans chevauchement", boxes[0][1] <= boxes[1][0] + 0.5 and boxes[1][1] <= boxes[2][0] + 0.5
+          and abs(boxes[0][2] - boxes[2][2]) < 1, json.dumps([[round(v) for v in b] for b in boxes]))
     before_est = page.inner_text("#edit-estimate")
     page.fill("#prep-end", "08:00")
     page.press("#prep-end", "Tab")
@@ -208,12 +281,13 @@ def run(p, engine):
         page.locator(f'#edit-list li[data-site="{other[-1]}"] [data-rm]').click()
         page.wait_for_function(f"document.querySelectorAll('#edit-list li').length === {k - 1}", timeout=5000)
     check(f"{tag} : arrêts du jour ajoutés / retirés à la main", page.locator(f'#edit-list li[data-site="{foin["id"]}"]').count() == 1 and page.is_visible("#edit-reset"))
+    page.select_option("#today-first", foin["id"])                         # « Premier arrêt » : rangé dans « Modifier la journée »
+    page.wait_for_function(f"document.querySelector('#edit-list li')?.dataset.site === {json.dumps(foin['id'])}", timeout=5000)
     page.screenshot(path=str(OUT / f"{engine}_3_modifier.png"), full_page=True)
     page.click("#edit-done")
     page.wait_for_selector("#today-card:not([hidden])")
-    page.select_option("#today-first", foin["id"])
     page.wait_for_function(f"document.querySelector('#today-list li')?.dataset.site === {json.dumps(foin['id'])}", timeout=5000)
-    check(f"{tag} : premier arrêt choisi par le technicien", page.locator("#today-list li.first").count() == 1)
+    check(f"{tag} : premier arrêt choisi par le technicien", page.locator("#today-list li.first").count() == 1 and page.locator("#today-card #today-first").count() == 0)
     n_day = page.locator("#today-list li").count()
     page.screenshot(path=str(OUT / f"{engine}_4_aujourdhui.png"), full_page=True)
     page.click("#today-start")
@@ -336,6 +410,12 @@ def run(p, engine):
     page.wait_for_function("document.getElementById('search-input').disabled === false", timeout=20000)
     check(f"{tag} : hors ligne, journée et liste disponibles", page.is_visible("#today-card") and "/ 12 lignes" in page.inner_text("#today-progress"),
           page.inner_text("#today-progress"))
+    try:
+        page.wait_for_function("document.querySelectorAll('#today-map .map-pin').length > 0", timeout=15000)
+        offline_map = True
+    except Exception:
+        offline_map = False
+    check(f"{tag} : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)", offline_map)
     ctx.set_offline(False)
 
     body = page.inner_text("body")
