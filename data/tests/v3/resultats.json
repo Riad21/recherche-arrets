@@ -80,7 +80,22 @@
   "detail": ""
  },
  {
+  "test": "android : haut d'écran iOS (barre d'état remplie par l'en-tête)",
+  "ok": true,
+  "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
+ },
+ {
+  "test": "android : dépôt Urbanéo par défaut",
+  "ok": true,
+  "detail": "Dépôt Urbanéo, La Seyne-sur-Mer"
+ },
+ {
   "test": "android : dépôt enregistré",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : horaires modifiables (lundi à samedi)",
   "ok": true,
   "detail": ""
  },
@@ -100,6 +115,16 @@
   "detail": "9 requêtes, 100 points max par requête"
  },
  {
+  "test": "android : journée proposée datée, avec ses horaires",
+  "ok": true,
+  "detail": "Journée proposée : lundi 7 décembre"
+ },
+ {
+  "test": "android : heure de retour du jour modifiable (proposition recalculée)",
+  "ok": true,
+  "detail": "4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).\nDépart 0 h → retour au dépôt vers 7 h 53 : m"
+ },
+ {
   "test": "android : journée proposée (part de la tournée)",
   "ok": true,
   "detail": "6 cochés sur 9"
@@ -113,6 +138,11 @@
   "test": "android : journée démarrée",
   "ok": true,
   "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+ },
+ {
+  "test": "android : heure de retour au dépôt estimée",
+  "ok": true,
+  "detail": "Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : autre quai proposé (31902)",
@@ -165,6 +195,11 @@
   "detail": ""
  },
  {
+  "test": "android : compte rendu CSV (12 lignes, statuts, motif, total)",
+  "ok": true,
+  "detail": "12 lignes, 1 fait(s), 1 non fait(s)"
+ },
+ {
   "test": "android : progression de la tournée mise à jour",
   "ok": true,
   "detail": "2/12"
@@ -187,12 +222,12 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_mx_mxc6sos9lggi, ra3_tours, ra3_device, ra3_depot"
+  "detail": "ra3_osrm, ra3_mx_mxc8b1u8lkg0, ra3_horaires, ra3_tours, ra3_device, ra3_depot"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.0.1"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.1.0"
  },
  {
   "test": "android : hors ligne, tournée et liste disponibles",
@@ -290,7 +325,22 @@
   "detail": ""
  },
  {
+  "test": "ios : haut d'écran iOS (barre d'état remplie par l'en-tête)",
+  "ok": true,
+  "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
+ },
+ {
+  "test": "ios : dépôt Urbanéo par défaut",
+  "ok": true,
+  "detail": "Dépôt Urbanéo, La Seyne-sur-Mer"
+ },
+ {
   "test": "ios : dépôt enregistré",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : horaires modifiables (lundi à samedi)",
   "ok": true,
   "detail": ""
  },
@@ -310,6 +360,16 @@
   "detail": "9 requêtes, 100 points max par requête"
  },
  {
+  "test": "ios : journée proposée datée, avec ses horaires",
+  "ok": true,
+  "detail": "Journée proposée : lundi 7 décembre"
+ },
+ {
+  "test": "ios : heure de retour du jour modifiable (proposition recalculée)",
+  "ok": true,
+  "detail": "4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).\nDépart 0 h → retour au dépôt vers 7 h 53 : m"
+ },
+ {
   "test": "ios : journée proposée (part de la tournée)",
   "ok": true,
   "detail": "6 cochés sur 9"
@@ -323,6 +383,11 @@
   "test": "ios : journée démarrée",
   "ok": true,
   "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+ },
+ {
+  "test": "ios : heure de retour au dépôt estimée",
+  "ok": true,
+  "detail": "Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : autre quai proposé (31902)",
@@ -375,6 +440,11 @@
   "detail": ""
  },
  {
+  "test": "ios : compte rendu CSV (12 lignes, statuts, motif, total)",
+  "ok": true,
+  "detail": "12 lignes, 1 fait(s), 1 non fait(s)"
+ },
+ {
   "test": "ios : progression de la tournée mise à jour",
   "ok": true,
   "detail": "2/12"
@@ -397,12 +467,12 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_device, ra3_tours, ra3_mx_mxc6su96l06t, ra3_depot, ra3_osrm"
+  "detail": "ra3_osrm, ra3_depot, ra3_tours, ra3_mx_mxc8b6w9l5im, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.0.1"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.1.0"
  },
  {
   "test": "ios : hors ligne, tournée et liste disponibles",

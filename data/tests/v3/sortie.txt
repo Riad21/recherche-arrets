@@ -15,13 +15,20 @@
   ✓ android : code absent du réseau signalé
   ✓ android : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
   ✓ android : liste « À vérifier » affichée
+  ✓ android : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
+  ✓ android : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
   ✓ android : dépôt enregistré
+  ✓ android : horaires modifiables (lundi à samedi)
   ✓ android : tournée découpée en plusieurs journées — ≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris.
   ✓ android : temps de trajet par la route (OSRM) — 1 requête(s)
   ✓ android : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
+  ✓ android : journée proposée datée, avec ses horaires — Journée proposée : lundi 7 décembre
+  ✓ android : heure de retour du jour modifiable (proposition recalculée) — 4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).
+Départ 0 h → retour au dépôt vers 7 h 53 : m
   ✓ android : journée proposée (part de la tournée) — 6 cochés sur 9
   ✓ android : estimation mise à jour quand on coche
   ✓ android : journée démarrée — 0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h
   ✓ android : autre quai proposé (31902) — AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche
   ✓ android : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ android : toutes les cases cochées → statut « Fait » automatique
@@ -32,12 +39,13 @@
   ✓ android : statut, motif et commentaire enregistrés
   ✓ android : arrêt passé remis en fin de journée
   ✓ android : écran de fin avec retour au dépôt
+  ✓ android : compte rendu CSV (12 lignes, statuts, motif, total) — 12 lignes, 1 fait(s), 1 non fait(s)
   ✓ android : progression de la tournée mise à jour — 2/12
   ✓ android : ligne « non faite » dans « À reprendre » — 1
   ✓ android : journée 1 enregistrée
   ✓ android : journée suivante sans les arrêts déjà faits — 1 faits
-  ✓ android : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxc6sos9lggi, ra3_tours, ra3_device, ra3_depot
-  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.1
+  ✓ android : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxc8b1u8lkg0, ra3_horaires, ra3_tours, ra3_device, ra3_depot
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.1.0
   ✓ android : hors ligne, tournée et liste disponibles — 2/12
   ✓ android : aucun emoji dans l'interface
   ✓ android : aucune erreur JavaScript
@@ -58,13 +66,20 @@
   ✓ ios : code absent du réseau signalé
   ✓ ios : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
   ✓ ios : liste « À vérifier » affichée
+  ✓ ios : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
+  ✓ ios : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
   ✓ ios : dépôt enregistré
+  ✓ ios : horaires modifiables (lundi à samedi)
   ✓ ios : tournée découpée en plusieurs journées — ≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris.
   ✓ ios : temps de trajet par la route (OSRM) — 1 requête(s)
   ✓ ios : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
+  ✓ ios : journée proposée datée, avec ses horaires — Journée proposée : lundi 7 décembre
+  ✓ ios : heure de retour du jour modifiable (proposition recalculée) — 4 arrêts · ≈ 7 h 53 de travail (route 6 h 33 · 259,7 km, sur place 1 h 20).
+Départ 0 h → retour au dépôt vers 7 h 53 : m
   ✓ ios : journée proposée (part de la tournée) — 6 cochés sur 9
   ✓ ios : estimation mise à jour quand on coche
   ✓ ios : journée démarrée — 0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 4 h 32 (pause non comptée) · fin prévue 9 h
   ✓ ios : autre quai proposé (31902) — AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche
   ✓ ios : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ ios : toutes les cases cochées → statut « Fait » automatique
@@ -75,14 +90,15 @@
   ✓ ios : statut, motif et commentaire enregistrés
   ✓ ios : arrêt passé remis en fin de journée
   ✓ ios : écran de fin avec retour au dépôt
+  ✓ ios : compte rendu CSV (12 lignes, statuts, motif, total) — 12 lignes, 1 fait(s), 1 non fait(s)
   ✓ ios : progression de la tournée mise à jour — 2/12
   ✓ ios : ligne « non faite » dans « À reprendre » — 1
   ✓ ios : journée 1 enregistrée
   ✓ ios : journée suivante sans les arrêts déjà faits — 1 faits
-  ✓ ios : clés de stockage propres à la V3 — ra3_device, ra3_tours, ra3_mx_mxc6su96l06t, ra3_depot, ra3_osrm
-  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.1
+  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_depot, ra3_tours, ra3_mx_mxc8b6w9l5im, ra3_horaires, ra3_device
+  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.1.0
   ✓ ios : hors ligne, tournée et liste disponibles — 2/12
   ✓ ios : aucun emoji dans l'interface
   ✓ ios : aucune erreur JavaScript
 
-84/84 vérifications réussies
+98/98 vérifications réussies
