@@ -684,7 +684,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1281,7 +1281,11 @@ function getDepot() {
 function setDepot(d) { try { localStorage.setItem(DEPOT_KEY, JSON.stringify(d)); } catch {} }
 
 // ---------------------------------------------------------------- temps de trajet : matrice OSRM calculée une fois, gardée dans le téléphone
-const OSRM_URL = "https://router.project-osrm.org";
+// Serveur d'itinéraires : public par défaut ; « ra3_osrm » permet d'en indiquer un autre (OSRM hébergé, tests)
+const OSRM_URL = (() => {
+  try { const u = localStorage.getItem("ra3_osrm"); if (u && /^https?:\/\//.test(u)) return u.replace(/\/+$/, ""); } catch {}
+  return "https://router.project-osrm.org";
+})();
 let OSRM_GAP = 1100;          // serveur de démonstration OSRM : 1 requête par seconde au plus
 const OSRM_BLOCK = 50;        // au-delà de 100 points, la matrice est demandée par blocs de 50 × 50
 const pkey = p => `${Number(p.lat).toFixed(5)},${Number(p.lon).toFixed(5)}`;

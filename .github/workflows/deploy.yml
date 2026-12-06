@@ -77,7 +77,7 @@ jobs:
           pip install -q playwright
           timeout 300 python -m playwright install --with-deps webkit chromium > tests-out/v3/installation.txt 2>&1 || echo "installation incomplète"
           rm -rf /tmp/testsite3 && cp -r site /tmp/testsite3
-          nohup python tests/slow_server.py /tmp/testsite3 8769 > /dev/null 2>&1 &
+          nohup python tests/server_v3.py /tmp/testsite3 8769 > /dev/null 2>&1 &
           sleep 2
           timeout 420 python -u tests/test_v3.py http://127.0.0.1:8769/v3/ tests-out/v3 tous 2>&1 | tee tests-out/v3/sortie.txt || true
           echo '## Tests V3' >> "$GITHUB_STEP_SUMMARY"

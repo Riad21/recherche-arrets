@@ -47,4 +47,6 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   (algorithme « split ») selon la durée de journée et le temps moyen par arrêt ; ce temps est mesuré à chaque fin de journée
 - Stockage séparé de la V1/V2 : localStorage `ra3_*`, caches `arrets-v3-*`, service worker limité à `/v3/`
-- Tests : `tests/test_v3.py` (bon de commande synthétique, OSRM simulé), résultats dans `data/tests/v3/`
+- Serveur d'itinéraires : public par défaut ; clé localStorage `ra3_osrm` pour utiliser un OSRM hébergé
+- Tests : `tests/test_v3.py` (bon de commande synthétique) servis par `tests/server_v3.py` (OSRM simulé sur la même origine,
+  ce qui marche aussi avec WebKit), résultats dans `data/tests/v3/`

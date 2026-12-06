@@ -1,6 +1,7 @@
 """
 Tests de bout en bout de la V3 (tournées sur plusieurs jours) avec Playwright.
 Usage : python tests/test_v3.py <url_v3> <dossier_captures> [chromium|webkit|tous]
+Le site doit être servi par tests/server_v3.py (il simule aussi OSRM sous /osrm/, même origine que la page).
 Variable facultative CHROME_PATH : Chrome déjà installé (tests locaux sans navigateur Playwright).
 
 Le bon de commande utilisé ici est SYNTHÉTIQUE (noms et codes d'arrêts publics du réseau, prestations
@@ -18,7 +19,6 @@ import re
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8769/v3/"
@@ -30,7 +30,6 @@ OUT.mkdir(parents=True, exist_ok=True)
 DEVICES = {"chromium": ("Pixel 7", "android"), "webkit": ("iPhone 13 Pro", "ios")}
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 results = []
-REQS = []
 
 # Prestations inventées ; arrêts publics (codes du réseau) ; cas tordus des vrais bons :
 # virgule décimale, X/Y inversés, degrés-minutes-secondes, code absent, code d'une autre commune,
@@ -57,28 +56,8 @@ def check(name, cond, detail=""):
     print(("  ✓ " if cond else "  ✗ ") + name + (f" — {detail}" if detail else ""), flush=True)
 
 
-def hav(a, b):
-    (lo1, la1), (lo2, la2) = a, b
-    dla, dlo = math.radians(la2 - la1), math.radians(lo2 - lo1)
-    h = math.sin(dla / 2) ** 2 + math.cos(math.radians(la1)) * math.cos(math.radians(la2)) * math.sin(dlo / 2) ** 2
-    return 2 * 6371000 * math.asin(math.sqrt(h))
-
-
-def fake_osrm(route):
-    """Service « table » d'OSRM simulé, avec sources/destinations (distances ≈ vol d'oiseau × 1,4)."""
-    u = urlsplit(route.request.url)
-    coords = [tuple(map(float, c.split(","))) for c in u.path.split("/driving/")[1].split(";")]
-    qs = parse_qs(u.query)
-    src = [int(x) for x in qs["sources"][0].split(";")] if "sources" in qs else list(range(len(coords)))
-    dst = [int(x) for x in qs["destinations"][0].split(";")] if "destinations" in qs else list(range(len(coords)))
-    REQS.append(len(coords))
-    if len(src) * len(dst) > 10000:
-        route.fulfill(status=400, body=json.dumps({"code": "TooBig"}), headers={"Access-Control-Allow-Origin": "*"})
-        return
-    dist = [[hav(coords[i], coords[j]) * 1.4 for j in dst] for i in src]
-    body = {"code": "Ok", "distances": dist, "durations": [[d / 11 for d in row] for row in dist]}
-    route.fulfill(status=200, body=json.dumps(body),
-                  headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
+def osrm_stats(page, reset=False):
+    return page.evaluate(f"fetch('/osrm/{'_reset' if reset else '_stats'}', {{cache: 'no-store'}}).then(r => r.json())")
 
 
 def store(page):
@@ -92,7 +71,8 @@ def run(p, engine):
     browser = getattr(p, engine).launch(**kw)
     ctx = browser.new_context(**p.devices[device])
     ctx.set_default_timeout(15000)
-    ctx.route("**/router.project-osrm.org/**", fake_osrm)
+    ctx.route("**/router.project-osrm.org/**", lambda r: r.abort())          # jamais le serveur public pendant les tests
+    ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); } catch (e) {}")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -156,7 +136,7 @@ def run(p, engine):
     page.press("#stop-min", "Tab")
 
     # 4. Itinéraire de toute la tournée
-    REQS.clear()
+    osrm_stats(page, reset=True)
     page.click("#plan-btn")
     page.wait_for_function("""() => Object.keys(localStorage).some(k => k.startsWith('ra3_mx_'))
         && document.getElementById('plan-progress').hidden
@@ -164,10 +144,11 @@ def run(p, engine):
     res = page.inner_text("#plan-result")
     m = re.search(r"≈ (\d+) journée", res)
     check(f"{tag} : tournée découpée en plusieurs journées", m and int(m.group(1)) >= 2, res.split("\n")[0])
-    check(f"{tag} : temps de trajet par la route (OSRM)", len(REQS) >= 1 and "vol d'oiseau" not in res, f"{len(REQS)} requête(s)")
+    st = osrm_stats(page)
+    check(f"{tag} : temps de trajet par la route (OSRM)", st["count"] >= 1 and "vol d'oiseau" not in res, f"{st['count']} requête(s)")
 
     # 5. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
-    REQS.clear()
+    osrm_stats(page, reset=True)
     dims = page.evaluate("""async () => {
         OSRM_GAP = 0;
         const pts = Array.from({length: 130}, (_, i) => ({lat: 43.2 + (i % 13) * 0.01, lon: 5.3 + Math.floor(i / 13) * 0.01}));
@@ -175,8 +156,9 @@ def run(p, engine):
         OSRM_GAP = 1100;
         return [m.dur.length, m.dur[0].length, m.approx, m.dur[5][120] > 0];
     }""")
-    check(f"{tag} : matrice 130 × 130 calculée par blocs", dims[:2] == [130, 130] and not dims[2] and dims[3] and max(REQS) <= 100,
-          f"{len(REQS)} requêtes, {max(REQS) if REQS else 0} points max par requête")
+    st = osrm_stats(page)
+    check(f"{tag} : matrice 130 × 130 calculée par blocs", dims[:2] == [130, 130] and not dims[2] and dims[3] and st["count"] == 9 and st["max"] <= 100,
+          f"{st['count']} requêtes, {st['max']} points max par requête")
 
     # 6. Préparer la journée : proposition puis choix
     page.click("#prep-btn")
@@ -274,7 +256,7 @@ def run(p, engine):
     # 11. Isolement : rien d'écrit pour la V1 / V2
     keys = page.evaluate("Object.keys(localStorage)")
     caches = page.evaluate("caches.keys()")
-    check(f"{tag} : clés de stockage propres à la V3", all(k.startswith("ra3_") for k in keys), ", ".join(keys))
+    check(f"{tag} : clés de stockage propres à la V3", all(k.startswith("ra3_") for k in keys) and "ra_tournees_v2" not in keys, ", ".join(keys))
     check(f"{tag} : caches propres à la V3", all(c.startswith("arrets-v3-") for c in caches), ", ".join(caches))
 
     # 12. Hors ligne : l'application et la tournée s'ouvrent
