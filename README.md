@@ -46,6 +46,14 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   (algorithme « split ») selon la durée de journée et le temps moyen par arrêt ; ce temps est mesuré à chaque fin de journée
+- Horaires par jour de la semaine (départ / retour au dépôt / pause, clé `ra3_horaires`, par défaut lun.–jeu. 6 h 30–14 h 30
+  avec 30 min de pause, ven. 7 h–12 h) : chaque journée du découpage a sa propre durée ; ceux du jour se changent à la préparation
+- Dépôt par défaut : dépôt Urbanéo de La Seyne-sur-Mer (43.1165564, 5.8559871), modifiable
+- Compte rendu CSV (une ligne par ligne du bon : unités faites par prestation, statut, motif, commentaire, date de passage,
+  journée, ajouts sur place), partagé par la feuille de partage du téléphone ou téléchargé
+- Barre d'état iOS 26/27 : pas de `apple-mobile-web-app-status-bar-style` (avec `black-translucent`, iOS garde un flou blanc
+  au-dessus de la page) ; WebKit remplit alors la barre d'état avec la couleur de l'en-tête fixe. Le réglage est lu à
+  l'installation : supprimer l'icône de l'écran d'accueil et la rajouter
 - Stockage séparé de la V1/V2 : localStorage `ra3_*`, caches `arrets-v3-*`, service worker limité à `/v3/`
 - Serveur d'itinéraires : public par défaut ; clé localStorage `ra3_osrm` pour utiliser un OSRM hébergé
 - Tests : `tests/test_v3.py` (bon de commande synthétique) servis par `tests/server_v3.py` (OSRM simulé sur la même origine,

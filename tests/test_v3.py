@@ -6,10 +6,11 @@ Variable facultative CHROME_PATH : Chrome déjà installé (tests locaux sans na
 
 Le bon de commande utilisé ici est SYNTHÉTIQUE (noms et codes d'arrêts publics du réseau, prestations
 inventées) : aucun vrai bon de commande n'est mis dans le dépôt.
-Vérifie : import CSV (formats de coordonnées, positions déduites, alertes), dépôt, itinéraire multi-jours
-(serveur OSRM simulé, matrice par blocs), préparation de la journée, tâches cochées, statuts et motifs,
-autres quais + tâche ajoutée, reprise après rechargement, fin de journée et report, hors ligne,
-isolement des données (rien d'écrit pour la V1 / V2), absence d'emoji.
+Vérifie : import CSV (formats de coordonnées, positions déduites, alertes), dépôt, horaires, itinéraire
+multi-jours (serveur OSRM simulé, matrice par blocs), préparation de la journée, tâches cochées, statuts et
+motifs, autres quais + tâche ajoutée, heure de retour estimée, reprise après rechargement, fin de journée et
+report, compte rendu CSV, barre d'état iOS (en-tête fixe échantillonné par WebKit), hors ligne, isolement des
+données (rien d'écrit pour la V1 / V2), absence d'emoji.
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -73,6 +74,9 @@ def run(p, engine):
     ctx.set_default_timeout(15000)
     ctx.route("**/router.project-osrm.org/**", lambda r: r.abort())          # jamais le serveur public pendant les tests
     ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); } catch (e) {}")
+    # Horaires identiques tous les jours (0 h – 9 h) : le test ne dépend pas du jour de la semaine
+    ctx.add_init_script("""try { if (!localStorage.getItem('ra3_horaires')) localStorage.setItem('ra3_horaires',
+        JSON.stringify(Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, {s: '00:00', e: '09:00', p: 0}])))); } catch (e) {}""")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -123,19 +127,34 @@ def run(p, engine):
     check(f"{tag} : liste « À vérifier » affichée", page.locator("#warn-list .warn-item").count() >= 8)
     page.screenshot(path=str(OUT / f"{engine}_2_tournee.png"), full_page=True)
 
-    # 3. Dépôt + durée de journée courte pour obtenir plusieurs journées
+    # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
+    hdr = page.evaluate("""() => {
+        const el = document.elementFromPoint(innerWidth / 2, 4);
+        let n = el; while (n && !['fixed', 'sticky'].includes(getComputedStyle(n).position)) n = n.parentElement;
+        const bg = n ? getComputedStyle(n).backgroundColor : '';
+        const a = bg.startsWith('rgba') ? parseFloat(bg.split(',')[3]) : 1;
+        return { meta: !!document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'), id: n ? n.id : null,
+                 wide: n ? n.getBoundingClientRect().width / innerWidth : 0, alpha: a, bg };
+    }""")
+    check(f"{tag} : haut d'écran iOS (barre d'état remplie par l'en-tête)", not hdr["meta"] and hdr["id"] == "top" and hdr["wide"] >= 0.9 and hdr["alpha"] >= 0.75, json.dumps(hdr))
+
+    # 4. Dépôt (celui d'Urbanéo par défaut), horaires, temps par arrêt
+    check(f"{tag} : dépôt Urbanéo par défaut", "La Seyne" in page.inner_text("#depot-label"), page.inner_text("#depot-label"))
     page.click("#depot-edit")
     page.fill("#depot-name", "Dépôt test")
     page.fill("#depot-coords", "43.1000, 5.8830")
     page.click("#dlg-depot button.ok")
     page.wait_for_function("document.getElementById('depot-label').textContent === 'Dépôt test'", timeout=5000)
     check(f"{tag} : dépôt enregistré", page.inner_text("#depot-label") == "Dépôt test")
-    page.fill("#day-hours", "9")
-    page.press("#day-hours", "Tab")
+    page.click("#hours-edit")
+    page.wait_for_selector("#dlg-hours[open]")
+    check(f"{tag} : horaires modifiables (lundi à samedi)", page.locator("#hours-body tr").count() == 6)
+    page.click("#dlg-hours button.ok")
+    page.wait_for_function("document.getElementById('hours-label').textContent.includes('0 h–9 h')", timeout=5000)
     page.fill("#stop-min", "20")
     page.press("#stop-min", "Tab")
 
-    # 4. Itinéraire de toute la tournée
+    # 5. Itinéraire de toute la tournée
     osrm_stats(page, reset=True)
     page.click("#plan-btn")
     page.wait_for_function("""() => Object.keys(localStorage).some(k => k.startsWith('ra3_mx_'))
@@ -147,7 +166,7 @@ def run(p, engine):
     st = osrm_stats(page)
     check(f"{tag} : temps de trajet par la route (OSRM)", st["count"] >= 1 and "vol d'oiseau" not in res, f"{st['count']} requête(s)")
 
-    # 5. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
+    # 6. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
     osrm_stats(page, reset=True)
     dims = page.evaluate("""async () => {
         OSRM_GAP = 0;
@@ -160,9 +179,19 @@ def run(p, engine):
     check(f"{tag} : matrice 130 × 130 calculée par blocs", dims[:2] == [130, 130] and not dims[2] and dims[3] and st["count"] == 9 and st["max"] <= 100,
           f"{st['count']} requêtes, {st['max']} points max par requête")
 
-    # 6. Préparer la journée : proposition puis choix
+    # 7. Préparer la journée : proposition puis choix
     page.click("#prep-btn")
     page.wait_for_selector("#prep-card:not([hidden])")
+    check(f"{tag} : journée proposée datée, avec ses horaires", "Journée proposée :" in page.inner_text("#prep-title") and page.input_value("#prep-end") == "09:00",
+          page.inner_text("#prep-title"))
+    before_end = page.inner_text("#prep-estimate")
+    page.fill("#prep-end", "08:00")
+    page.press("#prep-end", "Tab")
+    page.wait_for_function(f"document.getElementById('prep-estimate').textContent !== {json.dumps(before_end)}", timeout=5000)
+    check(f"{tag} : heure de retour du jour modifiable (proposition recalculée)", "8 h" in page.inner_text("#prep-estimate"), page.inner_text("#prep-estimate")[:120])
+    page.fill("#prep-end", "09:00")
+    page.press("#prep-end", "Tab")
+    page.wait_for_timeout(200)
     n_on = page.locator("#prep-list input:checked").count()
     n_all = page.locator("#prep-list input").count()
     check(f"{tag} : journée proposée (part de la tournée)", 1 <= n_on < n_all, f"{n_on} cochés sur {n_all}")
@@ -182,8 +211,10 @@ def run(p, engine):
     page.wait_for_selector("#run:not([hidden])")
     check(f"{tag} : journée démarrée", page.inner_text("#now-name") != "" and f"0 / {n_day} arrêts" in page.inner_text("#run-count"),
           page.inner_text("#run-count"))
+    check(f"{tag} : heure de retour au dépôt estimée", "Retour au dépôt estimé vers" in page.inner_text("#run-eta") and "fin prévue 9 h" in page.inner_text("#run-eta"),
+          page.inner_text("#run-eta"))
 
-    # 7. Autres quais (Foin de Crau 31901 → 31902) + tâche ajoutée sur place
+    # 8. Autres quais (Foin de Crau 31901 → 31902) + tâche ajoutée sur place
     if "Foin" not in page.inner_text("#now-name"):
         page.locator(f'#run-next li[data-site="{foin["id"]}"] button[data-now]').click()
     page.wait_for_function("document.getElementById('now-name').textContent.includes('Foin')")
@@ -201,7 +232,7 @@ def run(p, engine):
     check(f"{tag} : tâche ajoutée sur l'autre quai (2 cases à cocher)", "ajoutée sur place" in added.inner_text() and added.locator("input[data-u]").count() == 2)
     page.screenshot(path=str(OUT / f"{engine}_4_autres_quais.png"), full_page=True)
 
-    # 8. Tâches cochées et statuts : arrêt validé quand chaque ligne a un statut
+    # 9. Tâches cochées et statuts : arrêt validé quand chaque ligne a un statut
     cards = page.locator("#now-lines .line-card")
     first = cards.first
     boxes = first.locator("input[data-u]")
@@ -220,7 +251,7 @@ def run(p, engine):
     page.wait_for_function("!document.getElementById('now-name').textContent.includes('Foin') || document.getElementById('run-current').hidden")
     check(f"{tag} : arrêt validé, passage au suivant", f"1 / {n_day} arrêts" in page.inner_text("#run-count"), page.inner_text("#run-count"))
 
-    # 9. Reprise après fermeture : la journée en cours rouvre directement, statuts gardés
+    # 10. Reprise après fermeture : la journée en cours rouvre directement, statuts gardés
     page.reload()
     page.wait_for_selector("#run:not([hidden])")
     s = store(page)
@@ -229,7 +260,7 @@ def run(p, engine):
     check(f"{tag} : journée reprise après rechargement", f"1 / {n_day} arrêts" in page.inner_text("#run-count"))
     check(f"{tag} : statut, motif et commentaire enregistrés", nf and nf[0]["motif"] == "piece" and nf[0]["comment"] == "pièce à commander")
 
-    # 10. Passer un arrêt, puis fin de journée : le reste est reporté
+    # 11. Passer un arrêt, puis fin de journée : le reste est reporté
     name2 = page.inner_text("#now-name")
     page.click("#now-skip")
     page.wait_for_timeout(200)
@@ -240,6 +271,21 @@ def run(p, engine):
     page.wait_for_function("document.getElementById('finish-title').textContent.includes('terminée')")
     check(f"{tag} : écran de fin avec retour au dépôt", page.locator("#depot-actions a.gm").count() == 1)
     page.screenshot(path=str(OUT / f"{engine}_6_fin.png"), full_page=True)
+    # 12. Compte rendu CSV (sur iPhone : feuille de partage ; ici : téléchargement)
+    page.evaluate("Object.defineProperty(Navigator.prototype, 'canShare', { value: undefined, configurable: true })")
+    with page.expect_download() as dl:
+        page.click("#depot-actions [data-export]")
+    rep_path = OUT / f"{engine}_compte_rendu.csv"
+    dl.value.save_as(str(rep_path))
+    rows = [r.split(";") for r in rep_path.read_text(encoding="utf-8-sig").splitlines()]
+    head_r = rows[0]
+    ist, imo = head_r.index("Statut"), head_r.index("Motif")
+    data_r = rows[1:-1]
+    faits = [r for r in data_r if r[ist] == "Fait"]
+    nf = [r for r in data_r if r[ist] == "Non fait"]
+    check(f"{tag} : compte rendu CSV (12 lignes, statuts, motif, total)", len(data_r) == 12 and rows[-1][4] == "TOTAL fait" and len(faits) == 1
+          and nf and nf[0][imo] == "Pièce manquante" and any(r[head_r.index("Ligne ajoutée")] == "oui (sur place)" for r in data_r),
+          f"{len(data_r)} lignes, {len(faits)} fait(s), {len(nf)} non fait(s)")
     page.click("#depot-actions [data-back]")
     page.wait_for_selector("#panel-tour:not([hidden])")
     check(f"{tag} : progression de la tournée mise à jour", page.inner_text("#st-lines") == "2/12", page.inner_text("#st-lines"))
@@ -253,13 +299,13 @@ def run(p, engine):
     prop = page.eval_on_selector_all("#prep-list input", "els => els.map(e => e.dataset.prep)")
     check(f"{tag} : journée suivante sans les arrêts déjà faits", done_ids and not (done_ids & set(prop)), f"{len(done_ids)} faits")
 
-    # 11. Isolement : rien d'écrit pour la V1 / V2
+    # 13. Isolement : rien d'écrit pour la V1 / V2
     keys = page.evaluate("Object.keys(localStorage)")
     caches = page.evaluate("caches.keys()")
     check(f"{tag} : clés de stockage propres à la V3", all(k.startswith("ra3_") for k in keys) and "ra_tournees_v2" not in keys, ", ".join(keys))
     check(f"{tag} : caches propres à la V3", all(c.startswith("arrets-v3-") for c in caches), ", ".join(caches))
 
-    # 12. Hors ligne : l'application et la tournée s'ouvrent
+    # 14. Hors ligne : l'application et la tournée s'ouvrent
     ctx.set_offline(True)
     page.reload()
     page.wait_for_selector("#panel-tour:not([hidden])", timeout=20000)

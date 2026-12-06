@@ -7,7 +7,6 @@
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tournées">
 <meta name="format-detection" content="telephone=no, address=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,8 +14,9 @@
 <link rel="icon" href="icons/icon-192.png">
 <title>Tournées — arrêts de bus (V3)</title>
 <script>
-  // App installée sur l'écran d'accueil d'un iPhone : iOS floute le haut de l'écran sous la barre d'état.
-  // On le détecte avant l'affichage pour descendre le contenu sous cette zone (pas de saut de mise en page).
+  // App installée sur l'écran d'accueil d'un iPhone. Sans « black-translucent », iOS remplit la barre d'état
+  // avec la couleur de l'en-tête fixe (pas de flou). Une ancienne installation peut encore passer sous la barre
+  // d'état : le CSS descend alors le contenu (voir --top-extra).
   if (navigator.standalone === true) document.documentElement.classList.add("ios-app");
 </script>
 <style>
@@ -26,8 +26,9 @@
     color-scheme: light;
   }
   @media (pointer: coarse) { :root { --target-size:44px; } }
-  /* iPhone, app installée : zone floue d'iOS (≈ barre d'état + 50 px) laissée vide */
-  .ios-app { --top-extra:52px; }
+  /* iPhone, app installée : si la page passe encore sous la barre d'état (ancienne installation),
+     env(safe-area-inset-top) > 0 → 34 px de plus pour sortir le titre du flou ; sinon 0. */
+  .ios-app { --top-extra:calc(min(env(safe-area-inset-top, 0px), 1px) * 34); }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   html { background:var(--accent); scroll-padding-top:var(--header-h); }
@@ -249,6 +250,14 @@
   .hint { font-size:13px; color:var(--mute); margin:4px 0 0; }
   .hint:empty { display:none; }
   .done-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .three { display:grid; grid-template-columns:1fr 1fr 0.8fr; gap:8px; align-items:end; }
+  input[type="time"] { font-size:17px; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px; inline-size:100%; color:var(--ink); background:#fff; min-block-size:44px; }
+  .hours { inline-size:100%; border-collapse:collapse; margin-bottom:12px; }
+  .hours th, .hours td { padding:4px 3px; text-align:left; font-size:14px; color:var(--mute); font-weight:600; }
+  .hours td { inline-size:36%; }
+  .hours td:last-child { inline-size:22%; }
+  .hours input { inline-size:100%; font-size:16px; padding:6px 6px; border:1px solid #c9d3dc; border-radius:8px; min-block-size:40px; color:var(--ink); background:#fff; }
+  #run-eta.warn { color:#b45309; font-weight:600; }
   .seg[hidden] { display:none; }
   .sister small { display:block; color:var(--mute); font-size:13px; }
   .line-meta.obs { color:#9a3412; margin:0 0 6px; }
@@ -281,6 +290,7 @@
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L3.5 9.5 8 14"/><path d="M3.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
   <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v8h14v-8"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
@@ -338,6 +348,7 @@
         </div>
         <progress class="tour-prog" id="tour-prog" max="1" value="0" aria-label="Avancement de la tournée"></progress>
         <p class="hint" id="tour-prog-txt"></p>
+        <button type="button" class="secondary btn" id="export-btn" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Exporter le compte rendu (CSV)</button>
         <button type="button" class="primary go btn" id="resume-day" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Reprendre la journée en cours</button>
       </div>
 
@@ -346,10 +357,11 @@
           <span class="grow"><strong>Dépôt</strong> : <span id="depot-label"></span></span>
           <button type="button" class="linkish" id="depot-edit">Modifier</button>
         </div>
-        <div class="two" style="margin-top:10px">
-          <label class="field">Journée (départ → retour dépôt), en heures<input type="number" id="day-hours" min="2" max="14" step="0.5" inputmode="decimal"></label>
-          <label class="field">Temps moyen sur place par arrêt (min)<input type="number" id="stop-min" min="2" max="90" step="1" inputmode="numeric"></label>
+        <div class="row-line" style="margin-top:8px">
+          <span class="grow"><strong>Horaires</strong> : <span id="hours-label"></span></span>
+          <button type="button" class="linkish" id="hours-edit">Modifier</button>
         </div>
+        <label class="field" style="margin-top:8px">Temps moyen sur place par arrêt (min)<input type="number" id="stop-min" min="2" max="90" step="1" inputmode="numeric"></label>
         <p class="hint" id="pace-hint"></p>
         <button type="button" class="secondary btn" id="plan-btn" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Calculer l'itinéraire de toute la tournée</button>
         <div id="plan-progress" hidden><span id="plan-progress-label">Calcul des temps de trajet…</span><progress id="plan-bar" max="1" style="--progress-bar-track:#dbe3ea;--progress-bar-fill:var(--accent)"></progress></div>
@@ -358,8 +370,13 @@
       </div>
 
       <div class="card" id="prep-card" hidden>
-        <h2 style="margin:0 0 4px;font-size:18px">Journée proposée</h2>
-        <p class="hint">Les arrêts cochés sont proposés pour aujourd'hui, dans l'ordre du trajet. Coche ou décoche librement : l'estimation se met à jour.</p>
+        <h2 style="margin:0 0 4px;font-size:18px" id="prep-title">Journée proposée</h2>
+        <p class="hint">Les arrêts cochés sont proposés pour cette journée, dans l'ordre du trajet. Coche ou décoche librement : l'estimation se met à jour.</p>
+        <div class="three" style="margin-top:8px">
+          <label class="field">Départ du dépôt<input type="time" id="prep-start"></label>
+          <label class="field">Retour au dépôt<input type="time" id="prep-end"></label>
+          <label class="field">Pause (min)<input type="number" id="prep-pause" min="0" max="180" step="5" inputmode="numeric"></label>
+        </div>
         <div class="estimate" id="prep-estimate"></div>
         <div id="prep-list"></div>
         <button type="button" class="primary go btn" id="start-day" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Démarrer la journée</button>
@@ -379,6 +396,7 @@
       <button type="button" class="icon-btn" id="run-exit" aria-label="Revenir à la tournée (la journée reste en cours)"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
     </div>
     <div class="run-count" id="run-count"></div>
+    <p class="hint" id="run-eta"></p>
     <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
 
     <div id="run-current">
@@ -482,6 +500,21 @@
     <p class="hint" id="depot-msg"></p>
     <div class="dlg-actions">
       <button value="here" type="button" id="depot-here">Ma position</button>
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-hours" aria-labelledby="dlg-hours-title">
+  <form method="dialog">
+    <h1 id="dlg-hours-title">Horaires habituels</h1>
+    <p>Départ du dépôt, retour au dépôt et pause. Laisse vide un jour non travaillé. Le jour même, tu peux encore changer les heures dans « Préparer la journée ».</p>
+    <table class="hours">
+      <thead><tr><th scope="col">Jour</th><th scope="col">Départ</th><th scope="col">Retour</th><th scope="col">Pause</th></tr></thead>
+      <tbody id="hours-body"></tbody>
+    </table>
+    <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
       <button value="ok" class="ok">Enregistrer</button>
     </div>
@@ -684,7 +717,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.0.1";
+const APP_VERSION = "3.1.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1270,7 +1303,7 @@ function siteSummary(t, s) {
 }
 
 // ---------------------------------------------------------------- dépôt (départ et retour de chaque journée)
-const DEFAULT_DEPOT = { name: "La Seyne-sur-Mer (centre-ville)", lat: 43.1, lon: 5.883, isDefault: true };
+const DEFAULT_DEPOT = { name: "Dépôt Urbanéo, La Seyne-sur-Mer", lat: 43.1165564, lon: 5.8559871 };
 function getDepot() {
   try {
     const d = JSON.parse(localStorage.getItem(DEPOT_KEY) || "null");
@@ -1439,25 +1472,93 @@ function solveLoop(m) {
   twoOptFixed(path, m); orOpt(path, m); twoOptFixed(path, m);
   return path.slice(1, -1);
 }
-// Découpage du grand circuit en journées (algorithme « split » de Beasley) : chaque journée part du dépôt
-// et y revient, ne dépasse pas la durée prévue, et la somme des journées est la plus courte possible.
-function splitDays(seq, m, budget, service) {
+// Découpage du grand circuit en journées (« split » de Beasley, durée propre à chaque jour) : chaque journée part
+// du dépôt et y revient dans ses horaires ; le moins de journées possible, puis le moins de temps au total.
+function splitDays(seq, m, budgets, service) {
   const n = seq.length, end = m.length - 1;
-  const V = new Array(n + 1).fill(Infinity), P = new Array(n + 1).fill(0);
+  if (!n) return [];
+  let V = new Array(n + 1).fill(Infinity);
   V[0] = 0;
-  for (let i = 0; i < n; i++) {
-    if (!Number.isFinite(V[i])) continue;
-    let load = 0;
-    for (let j = i; j < n; j++) {
-      load += (j === i ? m[0][seq[j]] : m[seq[j - 1]][seq[j]]) + service;
-      const cost = load + m[seq[j]][end];
-      if (cost > budget && j > i) break;
-      if (V[i] + cost < V[j + 1]) { V[j + 1] = V[i] + cost; P[j + 1] = i; }
+  const P = [];
+  for (let k = 0; k < budgets.length; k++) {
+    const W = new Array(n + 1).fill(Infinity), Pk = new Array(n + 1).fill(-1);
+    for (let i = 0; i < n; i++) {
+      if (!Number.isFinite(V[i])) continue;
+      let load = 0;
+      for (let j = i; j < n; j++) {
+        load += (j === i ? m[0][seq[j]] : m[seq[j - 1]][seq[j]]) + service;
+        const c = load + m[seq[j]][end];
+        if (c > budgets[k] && j > i) break;               // un arrêt seul est toujours accepté
+        if (V[i] + c < W[j + 1]) { W[j + 1] = V[i] + c; Pk[j + 1] = i; }
+      }
     }
+    P.push(Pk);
+    if (Number.isFinite(W[n])) {
+      const days = [];
+      for (let kk = k, j = n; kk >= 0; kk--) { const i = P[kk][j]; days.unshift(seq.slice(i, j)); j = i; }
+      return days;
+    }
+    V = W;
   }
-  const days = [];
-  for (let j = n; j > 0; j = P[j]) days.unshift(seq.slice(P[j], j));
-  return days;
+  return [seq.slice()];
+}
+
+// ---------------------------------------------------------------- horaires : départ et retour au dépôt, pause, par jour de la semaine
+const HOURS_KEY = "ra3_horaires";
+const WEEKDAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const DEFAULT_HOURS = {
+  1: { s: "06:30", e: "14:30", p: 30 }, 2: { s: "06:30", e: "14:30", p: 30 }, 3: { s: "06:30", e: "14:30", p: 30 },
+  4: { s: "06:30", e: "14:30", p: 30 }, 5: { s: "07:00", e: "12:00", p: 0 },
+};
+function getHours() {
+  try { const h = JSON.parse(localStorage.getItem(HOURS_KEY) || "null"); if (h && typeof h === "object") return h; } catch {}
+  return DEFAULT_HOURS;
+}
+function setHours(h) { try { localStorage.setItem(HOURS_KEY, JSON.stringify(h)); } catch {} }
+const toMin = v => { const m = /^(\d{1,2})[:h](\d{2})/.exec(String(v || "").trim()); return m ? +m[1] * 60 + +m[2] : null; };
+const hhmm = min => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const fmtClock = min => `${Math.floor(min / 60)} h${min % 60 ? " " + String(min % 60).padStart(2, "0") : ""}`;
+const minutesNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+function hoursOf(date) {
+  const h = getHours()[date.getDay()];
+  if (!h) return null;
+  const s = toMin(h.s), e = toMin(h.e);
+  if (s == null || e == null || e <= s) return null;
+  return { s, e, p: Math.max(0, Math.min(180, Number(h.p) || 0)) };
+}
+const workSecs = h => Math.max(1800, (h.e - h.s - h.p) * 60);      // temps de route + temps sur place disponible
+function hoursSummary() {
+  const H = getHours(), key = k => { const h = H[k]; return h && toMin(h.s) != null && toMin(h.e) != null ? `${h.s}|${h.e}|${+h.p || 0}` : ""; };
+  const parts = [];
+  for (let k = 1; k <= 6;) {
+    let j = k;
+    while (j < 6 && key(j + 1) === key(k)) j++;
+    if (key(k)) {
+      const h = H[k];
+      parts.push(`${WEEKDAYS[k]}${j > k ? "–" + WEEKDAYS[j] : ""} ${fmtClock(toMin(h.s))}–${fmtClock(toMin(h.e))}${+h.p ? ` (pause ${+h.p} min)` : ""}`);
+    }
+    k = j + 1;
+  }
+  return parts.join(", ") || "aucun jour travaillé";
+}
+// Journées à planifier : aujourd'hui s'il est travaillé, pas presque fini et sans journée déjà terminée, puis les suivantes
+function planDays(t, n) {
+  const out = [], d = new Date(), today = new Date();
+  d.setHours(12, 0, 0, 0);
+  const doneToday = t.days.some(x => x.ended && sameDay(new Date(x.started), today));
+  for (let i = 0; out.length < n && i < 370; i++, d.setDate(d.getDate() + 1)) {
+    const h = hoursOf(d);
+    if (!h) continue;
+    if (i === 0 && (doneToday || minutesNow() > h.e - 60)) continue;
+    out.push({ date: new Date(d), h, budget: workSecs(h) });
+  }
+  if (!out.length) for (let i = 0; i < n; i++) {             // aucun horaire enregistré : journées de 8 h
+    const x = new Date(today); x.setDate(x.getDate() + i); x.setHours(12, 0, 0, 0);
+    out.push({ date: x, h: { s: 480, e: 960, p: 0 }, budget: 8 * 3600 });
+  }
+  while (out.length < n) out.push({ ...out[out.length - 1] });
+  return out;
 }
 
 function orderDay(t, sites) {
@@ -1474,25 +1575,34 @@ function dayStats(t, sites) {
   return { travel, km, service, total: travel + service, est };
 }
 
-const planSig = t => [pkey(getDepot()), t.cfg.dayH, t.cfg.stopMin, getMX(t).at || "",
-  plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
+function computePlan(t, firstBudget) {
+  const sites = plannable(t), depot = getDepot();
+  if (!sites.length) return { order: [], days: [], dates: [], est: false };
+  const cal = planDays(t, sites.length);
+  if (firstBudget) cal[0] = { ...cal[0], budget: firstBudget };
+  const { dur, est } = costMatrix(t, [depot, ...sites, depot]);
+  const order = solveLoop(dur);                                     // indices 1..n
+  const segs = splitDays(order, dur, cal.map(c => c.budget), t.cfg.stopMin * 60);
+  return { order: order.map(k => sites[k - 1].id), days: segs.map(d => d.map(k => sites[k - 1].id)),
+           dates: segs.map((_, i) => cal[i].date.toISOString()), budgets: segs.map((_, i) => cal[i].budget), est };
+}
+const planSig = t => {
+  const h = hoursOf(new Date());
+  return [pkey(getDepot()), t.cfg.stopMin, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
+    h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
+};
 function currentPlan(t) {
   const sig = planSig(t);
   if (t.plan && t.plan.sig === sig) return t.plan;
-  const sites = plannable(t), depot = getDepot();
-  if (!sites.length) { t.plan = { sig, at: nowISO(), order: [], days: [], est: false }; return t.plan; }
-  const { dur, est } = costMatrix(t, [depot, ...sites, depot]);
-  const order = solveLoop(dur);                                     // indices 1..n
-  const days = splitDays(order, dur, t.cfg.dayH * 3600, t.cfg.stopMin * 60);
-  t.plan = { sig, at: nowISO(), order: order.map(k => sites[k - 1].id), days: days.map(d => d.map(k => sites[k - 1].id)), est };
+  t.plan = { sig, at: nowISO(), ...computePlan(t) };
   return t.plan;
 }
 
 // ---------------------------------------------------------------- carte « Itinéraire » de l'onglet Tournées
 function renderPlanCard(t) {
   const depot = getDepot(), day = curDay(t);
-  $("depot-label").textContent = depot.isDefault ? `${depot.name} — position à préciser` : depot.name;
-  if (document.activeElement !== $("day-hours")) $("day-hours").value = t.cfg.dayH;
+  $("depot-label").textContent = depot.name;
+  $("hours-label").textContent = hoursSummary();
   if (document.activeElement !== $("stop-min")) $("stop-min").value = t.cfg.stopMin;
   const measured = t.days.filter(d => d.paceMin);
   $("pace-hint").textContent = measured.length
@@ -1512,11 +1622,11 @@ function renderPlanCard(t) {
   out.innerHTML = `<div class="estimate${est ? " warn" : ""}">
       <strong>≈ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")}</strong> · ${fmtMin(route)} de route au total (${fmtKm(km)}), dépôt compris.
       ${est ? "<br>Temps de trajet estimés à vol d'oiseau : appuie sur « Calculer l'itinéraire » avec du réseau pour les temps réels." : ""}
-      ${depot.isDefault ? "<br>Dépôt à préciser : aller-retour calculés depuis le centre de La Seyne-sur-Mer." : ""}
     </div>
     <ul class="mini">${plan.days.map((d, i) => {
       const communes = [...new Set(d.map(id => byId.get(id).commune.split(" / ")[0]))];
-      return `<li><span class="n">J${i + 1 + t.days.filter(x => x.ended).length}</span><span class="txt">${plural(d.length, "arrêt")} · ≈ ${fmtMin(stats[i].total)}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></li>`;
+      const date = new Date(plan.dates[i]), over = stats[i].total > plan.budgets[i];
+      return `<li><span class="n">${i + 1}</span><span class="txt"><b>${esc(date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}</b> · ${plural(d.length, "arrêt")} · ≈ ${fmtMin(stats[i].total)} sur ${fmtMin(plan.budgets[i])}${over ? " (dépasse)" : ""}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></li>`;
     }).join("")}</ul>`;
 }
 
@@ -1541,38 +1651,54 @@ async function refreshMatrix(t) {
 }
 
 // ---------------------------------------------------------------- préparation de la journée : proposition + choix de l'utilisateur
-let PREP = null;    // { tourId, sel:Set }
+let PREP = null;    // { tourId, date, s, e, p (minutes), sel:Set, planOrder, order }
 async function openPrep() {
   const t = curTour();
   if (!t || curDay(t)) return;
   if (matrixMissing(t) && navigator.onLine) await refreshMatrix(t);
-  const plan = currentPlan(t);
-  PREP = { tourId: t.id, sel: new Set(plan.days[0] || []) };
+  const first = planDays(t, 1)[0];
+  PREP = { tourId: t.id, date: first.date.toISOString(), s: first.h.s, e: first.h.e, p: first.h.p };
+  proposePrep(t);
   renderPrep();
   $("prep-card").scrollIntoView({ block: "start" });
+}
+function prepWindow() {          // départ réel (maintenant si on prépare en retard) et temps de travail disponible
+  const start = sameDay(new Date(PREP.date), new Date()) ? Math.max(PREP.s, minutesNow()) : PREP.s;
+  return { start, secs: Math.max(1800, (PREP.e - start - PREP.p) * 60) };
+}
+function proposePrep(t) {
+  const plan = computePlan(t, prepWindow().secs);
+  PREP.sel = new Set(plan.days[0] || []);
+  PREP.planOrder = plan.order;
 }
 function renderPrep() {
   const t = curTour(), card = $("prep-card");
   if (!PREP || !t || PREP.tourId !== t.id || curDay(t)) { card.hidden = true; PREP = null; return; }
   card.hidden = false;
-  const plan = currentPlan(t), all = plannable(t), byId = new Map(all.map(s => [s.id, s]));
+  const date = new Date(PREP.date);
+  $("prep-title").textContent = `Journée proposée : ${date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`;
+  for (const [id, v] of [["prep-start", hhmm(PREP.s)], ["prep-end", hhmm(PREP.e)], ["prep-pause", PREP.p]]) if (document.activeElement !== $(id)) $(id).value = v;
+  const all = plannable(t), byId = new Map(all.map(s => [s.id, s]));
   for (const id of [...PREP.sel]) if (!byId.has(id)) PREP.sel.delete(id);
   const chosen = orderDay(t, [...PREP.sel].map(id => byId.get(id)));
   PREP.order = chosen.map(s => s.id);
-  const others = plan.order.map(id => byId.get(id)).filter(s => s && !PREP.sel.has(s.id));
-  const st = dayStats(t, chosen), over = st.total - t.cfg.dayH * 3600;
+  const others = (PREP.planOrder || currentPlan(t).order).map(id => byId.get(id)).filter(s => s && !PREP.sel.has(s.id));
+  for (const s of all) if (!PREP.sel.has(s.id) && !others.includes(s)) others.push(s);
+  const st = dayStats(t, chosen), { start } = prepWindow();
+  const back = start + Math.round(st.total / 60) + PREP.p, over = back - PREP.e;
   const est = $("prep-estimate");
   est.className = "estimate" + (over > 0 ? " warn" : "");
   est.innerHTML = chosen.length
-    ? `<strong>${plural(chosen.length, "arrêt")} · ≈ ${fmtMin(st.total)}</strong> (route ${fmtMin(st.travel)} · ${fmtKm(st.km)}, sur place ${fmtMin(st.service)}).<br>
-       Retour au dépôt vers ${fmtHour(new Date(Date.now() + st.total * 1000))} en partant maintenant.${over > 0 ? ` <strong>Dépasse la journée de ${fmtMin(over)}.</strong>` : ""}${st.est ? " Trajets estimés." : ""}`
+    ? `<strong>${plural(chosen.length, "arrêt")} · ≈ ${fmtMin(st.total)} de travail</strong> (route ${fmtMin(st.travel)} · ${fmtKm(st.km)}, sur place ${fmtMin(st.service)}).<br>
+       Départ ${fmtClock(start)} → retour au dépôt vers ${fmtClock(back)}${PREP.p ? ` (pause de ${PREP.p} min comprise)` : ""} :
+       ${over > 0 ? `<strong>${fmtMin(over * 60)} après ${fmtClock(PREP.e)}</strong>` : `marge de ${fmtMin(Math.max(60, -over * 60))} avant ${fmtClock(PREP.e)}`}.${st.est ? " Trajets estimés." : ""}`
     : "Aucun arrêt coché.";
   const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.prep : null;
   const row = (s, i, on) => `<div class="site-row"><label>
       <input type="checkbox" data-prep="${esc(s.id)}"${on ? " checked" : ""}>
       <span class="txt">${on ? `<b>${i + 1}.</b> ` : ""}${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span></label></div>`;
   $("prep-list").innerHTML =
-    (chosen.length ? `<div class="day-head">Aujourd'hui, dans l'ordre</div>${chosen.map((s, i) => row(s, i, true)).join("")}` : "") +
+    (chosen.length ? `<div class="day-head">Ordre de passage</div>${chosen.map((s, i) => row(s, i, true)).join("")}` : "") +
     (others.length ? `<div class="day-head">Autres arrêts restants (ordre du circuit)</div>${others.map(s => row(s, 0, false)).join("")}` : "");
   $("start-day").disabled = !chosen.length;
   if (focusId) { const el = $("prep-list").querySelector(`[data-prep="${CSS.escape(focusId)}"]`); if (el) el.focus(); }
@@ -1614,6 +1740,19 @@ function renderRun() {
   $("run-count").textContent = `${doneToday.length} / ${plural(sites.length, "arrêt")} aujourd'hui · tournée : ${stt.treated} / ${plural(stt.total, "ligne")}`;
   $("run-prog").value = sites.length ? doneToday.length / sites.length : 0;
   setStatus(day.ended ? `Journée ${day.n} terminée` : `Journée en cours · ${doneToday.length} / ${sites.length}`);
+  const eta = $("run-eta");
+  eta.className = "hint";
+  eta.textContent = "";
+  if (cur) {
+    const rest = sites.filter(s => !s.done), service = t.cfg.stopMin * 60;
+    const lastId = [...day.done].reverse().find(id => { const p = siteById(t, id); return p && p.done && p.lat != null; });
+    let secs = 0, prev = lastId ? siteById(t, lastId) : getDepot();
+    for (const s of rest) { if (s.lat != null) { secs += leg(t, prev, s).t; prev = s; } secs += service; }
+    secs += leg(t, prev, getDepot()).t;
+    const back = new Date(Date.now() + secs * 1000), backMin = back.getHours() * 60 + back.getMinutes();
+    eta.textContent = `Retour au dépôt estimé vers ${fmtHour(back)} (pause non comptée)` + (day.e ? ` · fin prévue ${fmtClock(day.e)}` : "");
+    if (day.e && sameDay(back, new Date()) && backMin > day.e) eta.className = "hint warn";
+  }
   $("run-current").hidden = !cur;
   $("run-finish").hidden = !!cur;
   $("end-day").hidden = !!day.ended;
@@ -1825,6 +1964,7 @@ $("run").addEventListener("click", async e => {
   const here = e.target.closest("[data-here]");
   if (here) { await placeSiteHere(t, siteById(t, here.dataset.here)); return; }
   if (e.target.closest("[data-back]")) { RUN_ENDED_DAY = null; selectView("tour"); return; }
+  if (e.target.closest("[data-export]")) { exportReport(t); return; }
   if (e.target.closest("a[data-action], .coords")) onCardClick(e);
 });
 
@@ -1865,7 +2005,8 @@ function renderFinish(t, day, sites, doneToday) {
   }
   $("depot-actions").innerHTML = `<p class="line-meta">Retour au dépôt : ${esc(depot.name)}</p>` +
     actionsHtml(navItem(depot, "Dépôt", depot.name, ""), "nav") +
-    (day.ended ? `<button type="button" class="secondary btn" data-back style="inline-size:100%;margin-top:10px">${ic("exit")}Revenir à la tournée</button>` : "");
+    (day.ended ? `<button type="button" class="secondary btn" data-export style="inline-size:100%;margin-top:10px">${ic("share")}Exporter le compte rendu (CSV)</button>
+      <button type="button" class="secondary btn" data-back style="inline-size:100%;margin-top:10px">${ic("exit")}Revenir à la tournée</button>` : "");
 }
 
 function askDialog(d, okValue) {
@@ -1891,7 +2032,7 @@ function endDay(t, day) {
   const done = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n);
   day.nDone = done.length;
   if (done.length >= 3) {
-    const elapsed = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
+    const elapsed = (Date.parse(day.ended) - Date.parse(day.started)) / 1000 - (day.p || 0) * 60;
     let travel = 0, prev = getDepot();
     for (const s of done) { if (s.lat == null) continue; travel += leg(t, prev, s).t; prev = s; }
     const per = (elapsed - travel) / done.length / 60;
@@ -2102,9 +2243,9 @@ $("list-delete").addEventListener("click", async () => {
 // ---------------------------------------------------------------- dépôt, durée de journée, temps par arrêt
 $("depot-edit").addEventListener("click", async () => {
   const d = getDepot();
-  $("depot-name").value = d.isDefault ? "Dépôt Urbanéo, La Seyne-sur-Mer" : d.name;
-  $("depot-coords").value = `${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}`;
-  $("depot-msg").textContent = d.isDefault ? "Position actuelle : centre-ville de La Seyne-sur-Mer (à remplacer)." : "";
+  $("depot-name").value = d.name;
+  $("depot-coords").value = `${d.lat.toFixed(7)}, ${d.lon.toFixed(7)}`;
+  $("depot-msg").textContent = "";
   if (!await askDialog($("dlg-depot"), "ok")) return;
   const p = parseLatLonText($("depot-coords").value);
   if (!p) { toast("Coordonnées non reconnues. Exemple : 43.1000, 5.8830"); return; }
@@ -2130,7 +2271,6 @@ function onCfg(id, key, min, max) {
     saveStore(); renderPlanCard(t); renderPrep();
   });
 }
-onCfg("day-hours", "dayH", 2, 14);
 onCfg("stop-min", "stopMin", 2, 90);
 $("plan-btn").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
@@ -2139,6 +2279,42 @@ $("plan-btn").addEventListener("click", async () => {
   renderTour();
 });
 $("prep-btn").addEventListener("click", openPrep);
+
+// Horaires habituels (lundi → samedi)
+$("hours-edit").addEventListener("click", async () => {
+  const H = getHours();
+  $("hours-body").innerHTML = [1, 2, 3, 4, 5, 6].map(k => {
+    const h = H[k] || {};
+    return `<tr><th scope="row">${WEEKDAYS[k]}</th>
+      <td><input type="time" data-day="${k}" data-k="s" value="${esc(h.s || "")}" aria-label="Départ ${WEEKDAYS[k]}"></td>
+      <td><input type="time" data-day="${k}" data-k="e" value="${esc(h.e || "")}" aria-label="Retour ${WEEKDAYS[k]}"></td>
+      <td><input type="number" data-day="${k}" data-k="p" min="0" max="180" step="5" inputmode="numeric" value="${h.s ? (+h.p || 0) : ""}" aria-label="Pause ${WEEKDAYS[k]} en minutes"></td></tr>`;
+  }).join("");
+  if (!await askDialog($("dlg-hours"), "ok")) return;
+  const out = {};
+  for (const k of [1, 2, 3, 4, 5, 6]) {
+    const v = key => $("hours-body").querySelector(`[data-day="${k}"][data-k="${key}"]`).value;
+    const st = toMin(v("s")), en = toMin(v("e"));
+    if (st != null && en != null && en > st) out[k] = { s: hhmm(st), e: hhmm(en), p: Math.max(0, Math.min(180, parseInt(v("p"), 10) || 0)) };
+  }
+  setHours(out);
+  const t = curTour(); if (t) t.plan = null;
+  saveStore(); renderTour();
+  toast(`Horaires enregistrés : ${hoursSummary()}.`);
+});
+
+// Horaires du jour préparé (ils varient d'un jour à l'autre) : la proposition est recalculée
+for (const id of ["prep-start", "prep-end", "prep-pause"]) {
+  $(id).addEventListener("change", () => {
+    const t = curTour();
+    if (!t || !PREP) return;
+    const st = toMin($("prep-start").value), en = toMin($("prep-end").value);
+    const pa = Math.max(0, Math.min(180, parseInt($("prep-pause").value, 10) || 0));
+    if (st == null || en == null || en <= st) { toast("Heures non valides : le retour doit être après le départ."); renderPrep(); return; }
+    PREP.s = st; PREP.e = en; PREP.p = pa;
+    proposePrep(t); renderPrep();
+  });
+}
 $("prep-cancel").addEventListener("click", () => { PREP = null; renderPrep(); });
 $("prep-list").addEventListener("change", e => {
   const id = e.target.dataset && e.target.dataset.prep;
@@ -2149,7 +2325,8 @@ $("prep-list").addEventListener("change", e => {
 $("start-day").addEventListener("click", () => {
   const t = curTour();
   if (!t || !PREP || !PREP.order || !PREP.order.length || curDay(t)) return;
-  t.days.push({ n: t.days.length + 1, date: nowISO().slice(0, 10), started: nowISO(), ended: null, order: PREP.order.slice(), done: [] });
+  t.days.push({ n: t.days.length + 1, date: nowISO().slice(0, 10), started: nowISO(), ended: null, order: PREP.order.slice(), done: [],
+                s: PREP.s, e: PREP.e, p: PREP.p });
   PREP = null; saveStore();
   log("journee_demarree", { arret: t.name, nb_resultats: t.days[t.days.length - 1].order.length });
   openRun();
@@ -2160,6 +2337,57 @@ $("run-exit").addEventListener("click", () => {
   const t = curTour();
   if (curDay(t)) toast("Journée en pause : reprends-la depuis l'onglet Tournées.");
 });
+
+// ---------------------------------------------------------------- compte rendu (CSV) : une ligne par ligne du bon, unités faites, statut, motif
+const csvCell = v => { const x = String(v ?? ""); return /[;"\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+function reportCSV(t) {
+  const presta = t.presta || [];
+  const head = ["Page", "Ligne", "Code Pégase", "Commune", "Nom de l'arrêt", "Localisation X WGS84", "Localisation Y WGS84", "Type de Mobilier",
+    ...presta.map(p => `${p.c} ${p.label} (fait)`), "Statut", "Motif", "Commentaire", "Passage", "Journée", "Ajouts sur place",
+    "Observations URBANEO", "Observations METROPOLE", "Ligne ajoutée", "Latitude retenue", "Longitude retenue"];
+  const siteOf = new Map(t.sites.map(s => [s.id, s]));
+  const when = d => d ? new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const num = v => v == null ? "" : Number(v).toFixed(7).replace(".", ",");
+  const totals = presta.map(() => 0);
+  const lines = [...t.lines].sort((a, b) => (a.added || a.manual ? 1 : 0) - (b.added || b.manual ? 1 : 0) || a.n - b.n);
+  const rows = lines.map(L => {
+    const m = /^p(\d+) l\.(\d+)$/.exec(L.ref || ""), m2 = /^l\.(\d+)$/.exec(L.ref || "");
+    const q = presta.map((p, i) => {
+      const ts = L.tasks.filter(x => x.c === p.c && x.label === p.label);
+      if (!ts.length) return "";
+      const done = ts.reduce((n, x) => n + x.done.filter(Boolean).length, 0);
+      totals[i] += done;
+      return done;
+    });
+    const extra = L.tasks.filter(x => x.added).map(x => `${x.c !== "+" ? x.c + " " : ""}${x.label}${x.note ? " — " + x.note : ""} : ${x.done.filter(Boolean).length}/${x.qty}`).join(" ; ");
+    const s = siteOf.get(L.site), treated = isTreated(L);
+    return [m ? m[1] : "", m ? m[2] : (m2 ? m2[1] : ""), L.code, L.commune, L.name, L.x, L.y, L.type, ...q,
+      treated ? STATUS_TXT[L.status] : (L.status ? `${STATUS_TXT[L.status]} (arrêt non validé)` : "À faire"),
+      L.motif && L.status !== "fait" ? MOTIF_TXT[L.motif] : "", L.comment, treated ? when(L.doneAt) : "", s && s.day ? `J${s.day}` : "",
+      extra, L.obsU, L.obsM, L.added ? "oui (sur place)" : L.manual ? "oui (recherche)" : "", num(L.lat), num(L.lon)];
+  });
+  const total = ["", "", "", "", "TOTAL fait", "", "", "", ...totals];
+  return [head, ...rows, total].map(r => r.map(csvCell).join(";")).join("\r\n");
+}
+async function exportReport(t) {
+  if (!t || !t.lines.length) return;
+  const st = tourStats(t);
+  const name = `Compte rendu ${t.name} ${nowISO().slice(0, 10)}`.replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim() + ".csv";
+  const blob = new Blob(["\uFEFF" + reportCSV(t)], { type: "text/csv;charset=utf-8" });
+  log("export", { arret: t.name, nb_resultats: st.treated });
+  try {
+    const file = new File([blob], name, { type: "text/csv" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return;
+    }
+  } catch (err) { if (err && err.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  toast(`Compte rendu enregistré : ${st.treated} / ${plural(st.total, "ligne")} traitées.`);
+}
+$("export-btn").addEventListener("click", () => exportReport(curTour()));
 
 // ---------------------------------------------------------------- onglet Tournées
 function flagRowHtml(t, L) {
