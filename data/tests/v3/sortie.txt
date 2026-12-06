@@ -36,8 +36,8 @@
   ✓ android : ligne « non faite » dans « À reprendre » — 1
   ✓ android : journée 1 enregistrée
   ✓ android : journée suivante sans les arrêts déjà faits — 1 faits
-  ✓ android : clés de stockage propres à la V3 — ra3_mx_mxc6iomzlj6b, ra3_tours, ra3_device, ra3_depot
-  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.0
+  ✓ android : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxc6sos9lggi, ra3_tours, ra3_device, ra3_depot
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.1
   ✓ android : hors ligne, tournée et liste disponibles — 2/12
   ✓ android : aucun emoji dans l'interface
   ✓ android : aucune erreur JavaScript
@@ -59,8 +59,30 @@
   ✓ ios : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
   ✓ ios : liste « À vérifier » affichée
   ✓ ios : dépôt enregistré
-  ✗ ios : tournée découpée en plusieurs journées — ≈ 1 journée pour 9 arrêts · 4 h 26 de route au total (312,8 km), dépôt compris.
-  ✗ ios : temps de trajet par la route (OSRM) — 0 requête(s)
-  ✗ webkit : test interrompu — max() iterable argument is empty
+  ✓ ios : tournée découpée en plusieurs journées — ≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris.
+  ✓ ios : temps de trajet par la route (OSRM) — 1 requête(s)
+  ✓ ios : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
+  ✓ ios : journée proposée (part de la tournée) — 6 cochés sur 9
+  ✓ ios : estimation mise à jour quand on coche
+  ✓ ios : journée démarrée — 0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes
+  ✓ ios : autre quai proposé (31902) — AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche
+  ✓ ios : tâche ajoutée sur l'autre quai (2 cases à cocher)
+  ✓ ios : toutes les cases cochées → statut « Fait » automatique
+  ✓ ios : arrêt pas encore validable (ligne sans statut)
+  ✓ ios : bouton « Arrêt terminé » actif quand chaque ligne a un statut
+  ✓ ios : arrêt validé, passage au suivant — 1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes
+  ✓ ios : journée reprise après rechargement
+  ✓ ios : statut, motif et commentaire enregistrés
+  ✓ ios : arrêt passé remis en fin de journée
+  ✓ ios : écran de fin avec retour au dépôt
+  ✓ ios : progression de la tournée mise à jour — 2/12
+  ✓ ios : ligne « non faite » dans « À reprendre » — 1
+  ✓ ios : journée 1 enregistrée
+  ✓ ios : journée suivante sans les arrêts déjà faits — 1 faits
+  ✓ ios : clés de stockage propres à la V3 — ra3_device, ra3_tours, ra3_mx_mxc6su96l06t, ra3_depot, ra3_osrm
+  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.0.1
+  ✓ ios : hors ligne, tournée et liste disponibles — 2/12
+  ✓ ios : aucun emoji dans l'interface
+  ✓ ios : aucune erreur JavaScript
 
-59/62 vérifications réussies
+84/84 vérifications réussies

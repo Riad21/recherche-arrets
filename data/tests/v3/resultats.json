@@ -187,12 +187,12 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_mx_mxc6iomzlj6b, ra3_tours, ra3_device, ra3_depot"
+  "detail": "ra3_osrm, ra3_mx_mxc6sos9lggi, ra3_tours, ra3_device, ra3_depot"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.0.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.0.1"
  },
  {
   "test": "android : hors ligne, tournée et liste disponibles",
@@ -296,17 +296,127 @@
  },
  {
   "test": "ios : tournée découpée en plusieurs journées",
-  "ok": false,
-  "detail": "≈ 1 journée pour 9 arrêts · 4 h 26 de route au total (312,8 km), dépôt compris."
+  "ok": true,
+  "detail": "≈ 2 journées pour 9 arrêts · 13 h 29 de route au total (534,2 km), dépôt compris."
  },
  {
   "test": "ios : temps de trajet par la route (OSRM)",
-  "ok": false,
-  "detail": "0 requête(s)"
+  "ok": true,
+  "detail": "1 requête(s)"
  },
  {
-  "test": "webkit : test interrompu",
-  "ok": false,
-  "detail": "max() iterable argument is empty"
+  "test": "ios : matrice 130 × 130 calculée par blocs",
+  "ok": true,
+  "detail": "9 requêtes, 100 points max par requête"
+ },
+ {
+  "test": "ios : journée proposée (part de la tournée)",
+  "ok": true,
+  "detail": "6 cochés sur 9"
+ },
+ {
+  "test": "ios : estimation mise à jour quand on coche",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : journée démarrée",
+  "ok": true,
+  "detail": "0 / 7 arrêts aujourd'hui · tournée : 0 / 11 lignes"
+ },
+ {
+  "test": "ios : autre quai proposé (31902)",
+  "ok": true,
+  "detail": "AUTRES QUAIS DE L'ARRÊT | Foin de Crau · quai 31902 | à 22 m · lignes 6 7 9 | Ajouter une tâche"
+ },
+ {
+  "test": "ios : tâche ajoutée sur l'autre quai (2 cases à cocher)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : toutes les cases cochées → statut « Fait » automatique",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : arrêt pas encore validable (ligne sans statut)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : bouton « Arrêt terminé » actif quand chaque ligne a un statut",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : arrêt validé, passage au suivant",
+  "ok": true,
+  "detail": "1 / 7 arrêts aujourd'hui · tournée : 2 / 12 lignes"
+ },
+ {
+  "test": "ios : journée reprise après rechargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : statut, motif et commentaire enregistrés",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : arrêt passé remis en fin de journée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : écran de fin avec retour au dépôt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : progression de la tournée mise à jour",
+  "ok": true,
+  "detail": "2/12"
+ },
+ {
+  "test": "ios : ligne « non faite » dans « À reprendre »",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "test": "ios : journée 1 enregistrée",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : journée suivante sans les arrêts déjà faits",
+  "ok": true,
+  "detail": "1 faits"
+ },
+ {
+  "test": "ios : clés de stockage propres à la V3",
+  "ok": true,
+  "detail": "ra3_device, ra3_tours, ra3_mx_mxc6su96l06t, ra3_depot, ra3_osrm"
+ },
+ {
+  "test": "ios : caches propres à la V3",
+  "ok": true,
+  "detail": "arrets-v3-data, arrets-v3-shell-3.0.1"
+ },
+ {
+  "test": "ios : hors ligne, tournée et liste disponibles",
+  "ok": true,
+  "detail": "2/12"
+ },
+ {
+  "test": "ios : aucun emoji dans l'interface",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
  }
 ]

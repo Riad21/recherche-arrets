@@ -24,13 +24,11 @@ GTFS supplémentaires…
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : départements 13,83 + communes 84089
-  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
-  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
-  ✓ Overpass https://overpass.kumi.systems/api/interpreter
-  ✓ OpenStreetMap : 21494 arrêts lus, 1981 absents des données officielles ajoutés
+  ✓ Overpass https://overpass-api.de/api/interpreter
+  ✓ OpenStreetMap : 21552 arrêts lus, 2009 absents des données officielles ajoutés
 Communes…
 
-14813 arrêts écrits dans site/v2/stops.json (version 35527ac1d914)
+14841 arrêts écrits dans site/v2/stops.json (version 582e1d660ed2)
   quais des GTFS supplémentaires hors zone ignorés : 2290
   sans commune trouvée : 20
   repérés « sur appel » : 390
