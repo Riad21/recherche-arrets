@@ -1,5 +1,5 @@
 == chromium (Pixel 7)
-  ✓ android : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,7 Mo)
+  ✓ android : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,7 Mo)
   ✓ android : liste disponible hors ligne — Liste du 06/12/2026 · 9 608 arrêts · disponible hors ligne
   ✓ android : recherche par nom
   ✓ android : recherche par code
@@ -14,7 +14,7 @@
   ✓ android : arrêt validé (1 / 3)
   ✓ android : tournée reprise après fermeture de l'app
   ✓ android : arrêt passé gardé dans « Ensuite »
-  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 20:13.
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 23:04.
   ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
   ✓ android : hors ligne — listes conservées
@@ -35,7 +35,7 @@
   ✓ ios : arrêt validé (1 / 3)
   ✓ ios : tournée reprise après fermeture de l'app
   ✓ ios : arrêt passé gardé dans « Ensuite »
-  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 20:13.
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 23:04.
   ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
   ✓ ios : hors ligne — listes conservées

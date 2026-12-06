@@ -112,12 +112,22 @@
  {
   "test": "android : calendrier sur plusieurs journées",
   "ok": true,
-  "detail": "≈ 2 journées pour 9 arrêts restants."
+  "detail": "≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte."
  },
  {
   "test": "android : temps de trajet par la route calculés automatiquement",
   "ok": true,
   "detail": "2 requête(s)"
+ },
+ {
+  "test": "android : carte du bon : J1 numérotée, autres arrêts en gris",
+  "ok": true,
+  "detail": "{\"j1\": 6, \"j2\": 3, \"reste\": 9, \"numeros\": 6, \"gris\": 3}"
+ },
+ {
+  "test": "android : toucher une journée la met en avant sur la carte",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : matrice 130 × 130 calculée par blocs",
@@ -128,6 +138,51 @@
   "test": "android : journée proposée (part du bon)",
   "ok": true,
   "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
+ },
+ {
+  "test": "android : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)",
+  "ok": true,
+  "detail": "[3, 1]"
+ },
+ {
+  "test": "android : chaque journée prend le plus d'arrêts possible",
+  "ok": true,
+  "detail": "[6, 3]"
+ },
+ {
+  "test": "android : « Commencer par » : Auto + les villes du bon",
+  "ok": true,
+  "detail": ", Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis"
+ },
+ {
+  "test": "android : Miramas choisi : ses arrêts passent en premier (bon et journée)",
+  "ok": true,
+  "detail": "Miramas > Miramas > Miramas > Istres > Istres > Istres"
+ },
+ {
+  "test": "android : choix de la ville gardé après rechargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : « Auto » rétablit l'ordre automatique",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
+  "ok": true,
+  "detail": "6 arrêts, 3 trajet(s), 4 tuile(s)"
+ },
+ {
+  "test": "android : carte en plein écran (arrêt touché → nom et tâches)",
+  "ok": true,
+  "detail": "1. Stade Essai | Istres | 2.3 ×2"
+ },
+ {
+  "test": "android : champs d'heure côte à côte, sans chevauchement",
+  "ok": true,
+  "detail": "[[23, 148, 46], [156, 281, 46], [289, 389, 46]]"
  },
  {
   "test": "android : heure de retour du jour modifiable",
@@ -152,7 +207,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 4 h 40 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : autre quai proposé (31902)",
@@ -237,17 +292,22 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_horaires, ra3_tours, ra3_device, ra3_mx_mxca4nvel3j6, ra3_depot"
+  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxcg8k8ol5kh, ra3_device"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.2.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.3.0"
  },
  {
   "test": "android : hors ligne, journée et liste disponibles",
   "ok": true,
   "detail": "bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours"
+ },
+ {
+  "test": "android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : aucun emoji dans l'interface",
@@ -372,12 +432,22 @@
  {
   "test": "ios : calendrier sur plusieurs journées",
   "ok": true,
-  "detail": "≈ 2 journées pour 9 arrêts restants."
+  "detail": "≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte."
  },
  {
   "test": "ios : temps de trajet par la route calculés automatiquement",
   "ok": true,
   "detail": "11 requête(s)"
+ },
+ {
+  "test": "ios : carte du bon : J1 numérotée, autres arrêts en gris",
+  "ok": true,
+  "detail": "{\"j1\": 6, \"j2\": 3, \"reste\": 9, \"numeros\": 6, \"gris\": 3}"
+ },
+ {
+  "test": "ios : toucher une journée la met en avant sur la carte",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : matrice 130 × 130 calculée par blocs",
@@ -388,6 +458,51 @@
   "test": "ios : journée proposée (part du bon)",
   "ok": true,
   "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
+ },
+ {
+  "test": "ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)",
+  "ok": true,
+  "detail": "[3, 1]"
+ },
+ {
+  "test": "ios : chaque journée prend le plus d'arrêts possible",
+  "ok": true,
+  "detail": "[6, 3]"
+ },
+ {
+  "test": "ios : « Commencer par » : Auto + les villes du bon",
+  "ok": true,
+  "detail": ", Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis"
+ },
+ {
+  "test": "ios : Miramas choisi : ses arrêts passent en premier (bon et journée)",
+  "ok": true,
+  "detail": "Miramas > Miramas > Miramas > Istres > Istres > Istres"
+ },
+ {
+  "test": "ios : choix de la ville gardé après rechargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : « Auto » rétablit l'ordre automatique",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
+  "ok": true,
+  "detail": "6 arrêts, 3 trajet(s), 8 tuile(s)"
+ },
+ {
+  "test": "ios : carte en plein écran (arrêt touché → nom et tâches)",
+  "ok": true,
+  "detail": "1. Stade Essai | Istres | 2.3 ×2"
+ },
+ {
+  "test": "ios : champs d'heure côte à côte, sans chevauchement",
+  "ok": true,
+  "detail": "[[23, 140, 46], [148, 265, 46], [273, 367, 46]]"
  },
  {
   "test": "ios : heure de retour du jour modifiable",
@@ -412,7 +527,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 4 h 40 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : autre quai proposé (31902)",
@@ -497,17 +612,22 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_depot, ra3_tours, ra3_mx_mxca4tl1lj9n, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_mx_mxcg8tkcl2yo, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.2.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.3.0"
  },
  {
   "test": "ios : hors ligne, journée et liste disponibles",
   "ok": true,
   "detail": "bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours"
+ },
+ {
+  "test": "ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : aucun emoji dans l'interface",
