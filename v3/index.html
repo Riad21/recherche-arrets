@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d5e">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tournées">
+<meta name="format-detection" content="telephone=no, address=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Tournées — arrêts de bus (V3)</title>
+<script>
+  // App installée sur l'écran d'accueil d'un iPhone : iOS floute le haut de l'écran sous la barre d'état.
+  // On le détecte avant l'affichage pour descendre le contenu sous cette zone (pas de saut de mise en page).
+  if (navigator.standalone === true) document.documentElement.classList.add("ios-app");
+</script>
+<style>
+  :root {
+    --bg:#f4f6f8; --card:#fff; --ink:#15202b; --mute:#5b6b7a; --accent:#0f3d5e; --tad:#b45309; --line:#e3e8ed;
+    --ok:#15803d; --ok-bg:#f0fdf4; --danger:#b91c1c; --header-h:200px; --target-size:24px; --top-extra:0px;
+    color-scheme: light;
+  }
+  @media (pointer: coarse) { :root { --target-size:44px; } }
+  /* iPhone, app installée : zone floue d'iOS (≈ barre d'état + 50 px) laissée vide */
+  .ios-app { --top-extra:52px; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { background:var(--accent); scroll-padding-top:var(--header-h); }
+  body { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+         font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink);
+         overflow-wrap:break-word; -webkit-text-size-adjust:100%; }
+  :where(button, input, select, [role="tab"]) { min-block-size:var(--target-size); }
+  button, select, input { font:inherit; }
+  button { cursor:pointer; }
+  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+  /* Icônes (SVG maison, <use>) */
+  .ic { inline-size:1.15em; block-size:1.15em; flex:none; vertical-align:-0.2em; fill:none; stroke:currentColor;
+        stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.45em; }
+
+  /* En-tête fixe : iOS 26+ reprend sa couleur sous la barre d'état */
+  header { position:fixed; inset:0 0 auto 0; z-index:10; background:var(--accent); color:#fff;
+           padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .logo { block-size:32px; inline-size:auto; background:#fff; border-radius:6px; padding:3px 6px; }
+  .logo-txt { font-weight:800; font-size:17px; letter-spacing:.04em; }
+  .brand-txt { line-height:1.2; min-inline-size:0; }
+  h1 { margin:0; font-size:15px; font-weight:600; text-wrap:balance; }
+  .v { font-size:11px; font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
+  .author { font-size:12px; color:#cfe0ee; }
+
+  .tabs { display:flex; gap:4px; margin:0 0 8px; }
+  [role="tab"] { position:relative; flex:1; border:0; background:none; color:#cfe0ee; padding:6px 4px; font-weight:600; }
+  [role="tab"][aria-selected="true"] { color:#fff; }
+  [role="tab"][aria-selected="true"]::after { content:""; position:absolute; inset:auto 12% 0; border-block-end:3px solid #fff; border-radius:2px; }
+  .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:13px; }
+
+  .search { position:relative; }
+  #search-input { inline-size:100%; font-size:18px; padding:12px 50px 12px 42px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
+  #search-input:focus-visible { outline:3px solid #8cc4ec; outline-offset:1px; }
+  #search-input::-webkit-search-cancel-button { display:none; }
+  .search > .ic { position:absolute; left:13px; top:50%; translate:0 -50%; color:var(--mute); pointer-events:none; }
+  #clear { position:absolute; right:4px; top:50%; translate:0 -50%; inline-size:44px; block-size:44px; border:0; border-radius:50%; background:transparent; color:#33475b; padding:0; }
+  #clear[hidden], .search[hidden] { display:none; }
+  #status { margin:6px 0 0; font-size:13px; color:#cfe0ee; min-block-size:1.3em; }
+  .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
+
+  /* Barres de progression (<progress> natif, style complet) */
+  #dl { margin-top:6px; font-size:13px; color:#cfe0ee; }
+  #dl[hidden] { display:none; }
+  progress {
+    appearance:none; -webkit-appearance:none; border:0 solid; overflow:clip; display:block; inline-size:100%; block-size:8px; margin-top:4px;
+    --progress-bar-radius:1e5px; border-radius:var(--progress-bar-radius); background:var(--progress-bar-track, rgb(255 255 255 / .25));
+    container-type:inline-size; --progress-bar-indeterminate-size:30%; --progress-bar-indeterminate-animation-duration:1.5s;
+  }
+  @media (prefers-reduced-motion: reduce) { progress { --progress-bar-indeterminate-animation-duration:10s; } }
+  progress::-webkit-progress-bar { background:transparent; }
+  progress::-webkit-progress-value { background:var(--progress-bar-fill, #fff); border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress::-moz-progress-bar { background:var(--progress-bar-fill, #fff); border-radius:var(--progress-bar-radius); transition:inline-size .3s; animation:var(--progress-bar-animation, revert-rule); }
+  progress:indeterminate { --progress-bar-animation:progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear; }
+  @keyframes progress-bar-indeterminate {
+    from, to { inline-size:var(--progress-bar-indeterminate-size); margin-right:auto; }
+    from { translate:-100%; }
+    to { translate:100cqi; }
+  }
+
+  main { flex:1; inline-size:100%; max-inline-size:720px; margin:0 auto; padding:calc(var(--header-h) + 10px) max(10px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px)); }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
+  .title { font-weight:650; font-size:17px; }
+  .commune { color:var(--mute); font-size:14px; }
+  .badges { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
+  .b { font-size:12px; padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
+  .b.tad { background:#fdecd3; color:var(--tad); font-weight:600; }
+  .b.osm { background:#e6f4ea; color:#1e6b34; }
+  .b.man { background:#ede9fe; color:#5b21b6; }
+  .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+  .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:var(--ok-bg); border-radius:0; padding-bottom:8px; }
+  .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
+  .coords { display:flex; align-items:center; gap:8px; font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
+  .coords .tip { margin-left:auto; font:13px system-ui,-apple-system,sans-serif; color:var(--mute); display:inline-flex; align-items:center; gap:4px; }
+  .coords[data-copied] .tip { color:var(--ok); }
+  .actions { display:flex; gap:8px; margin-top:8px; }
+  .actions a { flex:1; display:flex; align-items:center; justify-content:center; gap:.45em; min-block-size:44px; text-decoration:none; font-weight:600; border-radius:10px; color:#fff; }
+  .gm { background:#1a73e8; } .wz { background:#05c8f7; color:#06323d !important; }
+  .tour-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border-radius:10px; border:2px solid var(--accent); background:#fff; color:var(--accent); font-weight:600; padding:6px 10px; }
+  .tour-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-inline-size:0; }
+  .tour-btn[aria-pressed="true"] { border-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+  .empty { text-align:center; color:var(--mute); padding:30px 10px; text-wrap:pretty; }
+
+  /* Tournées */
+  .list-bar { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .list-bar select { flex:1; min-inline-size:0; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; color:var(--ink); min-block-size:44px; }
+  .icon-btn { flex:none; inline-size:44px; block-size:44px; display:inline-grid; place-items:center; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); padding:0; }
+  .icon-btn.danger { color:var(--danger); }
+  .plan { display:grid; gap:8px; margin-bottom:10px; }
+  .primary, .secondary { min-block-size:48px; border-radius:12px; font-weight:700; padding:8px 14px; }
+  .primary { border:0; background:var(--accent); color:#fff; }
+  .primary.go { background:var(--ok); }
+  .secondary { border:2px solid var(--accent); background:#fff; color:var(--accent); }
+  .primary:disabled, .secondary:disabled { opacity:.45; cursor:not-allowed; }
+  .check { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--mute); min-block-size:var(--target-size); }
+  .check input { inline-size:20px; block-size:20px; accent-color:var(--accent); min-block-size:0; }
+  .route-info { font-size:14px; color:var(--ink); background:#e8eef4; border-radius:10px; padding:8px 10px; }
+  .route-info.warn { background:#fef3c7; color:#78350f; }
+  .route-info[hidden] { display:none; }
+  #tour-list { list-style:none; margin:0; padding:0; counter-reset:stop; }
+  #tour-list li { counter-increment:stop; }
+  .t-head { display:flex; gap:8px; align-items:flex-start; }
+  .t-head::before { content:counter(stop); flex:none; inline-size:28px; block-size:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; margin-top:2px; }
+  .t-main { flex:1; min-inline-size:0; }
+  .t-tools { display:flex; gap:2px; flex:none; }
+  .t-tools button { inline-size:40px; block-size:40px; min-block-size:0; border:0; background:none; color:var(--mute); border-radius:8px; display:grid; place-items:center; padding:0; }
+  .t-tools .rm { color:var(--danger); }
+  .leg { font-size:13px; color:var(--mute); margin:2px 0 6px; display:flex; align-items:center; gap:6px; }
+  .leg:empty { display:none; }
+
+  /* Tournée en cours (écran type « course acceptée ») */
+  #run[hidden] { display:none; }
+  .run-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .run-top strong { flex:1; min-inline-size:0; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .run-prog { --progress-bar-track:#dbe3ea; --progress-bar-fill:var(--ok); block-size:10px; margin:0 0 12px; }
+  .run-count { font-size:14px; color:var(--mute); }
+  .now { border:2px solid var(--accent); }
+  .now .label { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+  .now h2 { margin:4px 0 2px; font-size:24px; line-height:1.2; text-wrap:balance; }
+  .now .commune { font-size:16px; }
+  .done-btn { inline-size:100%; margin-top:12px; min-block-size:56px; border:0; border-radius:14px; background:var(--ok); color:#fff; font-size:18px; font-weight:700; }
+  .skip-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font-weight:600; }
+  .run-section { margin:16px 0 6px; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
+  .mini { list-style:none; margin:0; padding:0; }
+  .mini li { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:6px; }
+  .mini .n { flex:none; inline-size:24px; block-size:24px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:700; }
+  .mini .txt { flex:1; min-inline-size:0; }
+  .mini .txt small { display:block; color:var(--mute); }
+  .mini li.is-done { opacity:.7; }
+  .mini li.is-done .n { background:var(--ok); color:#fff; }
+  .mini li.is-skipped .n { background:#fde68a; color:#78350f; }
+  .mini button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:4px 10px; min-block-size:40px; font-size:14px; }
+  .finish h2 { margin:0 0 6px; font-size:22px; }
+
+  footer { text-align:center; color:var(--mute); font-size:12px; background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
+  #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
+  .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
+  #install { margin:8px auto 0; }
+  #install[hidden] { display:none; }
+
+  /* Notifications */
+  #toasts { position:fixed; left:50%; translate:-50% 0; bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:20; inline-size:min(92vw, 480px); pointer-events:none; }
+  .toast { pointer-events:auto; background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:14px; }
+  .toast[hidden] { display:none; }
+  .toast span { flex:1; }
+  .toast button { border:0; background:#fff; color:#15202b; border-radius:8px; padding:6px 10px; font-weight:700; min-block-size:36px; }
+  .toast .close { background:none; color:#fff; padding:0; inline-size:36px; display:grid; place-items:center; }
+
+  /* Boîtes de dialogue (natives) */
+  dialog { border:0; border-radius:16px; padding:18px; inline-size:min(92vw, 420px); color:var(--ink); }
+  dialog:modal { overscroll-behavior:contain; }
+  dialog::backdrop { background:rgb(15 30 45 / .45); overflow:hidden; overscroll-behavior:contain; }
+  dialog h1 { font-size:18px; margin:0 0 12px; }
+  dialog p { margin:0 0 12px; color:var(--mute); }
+  dialog input[type="text"] { inline-size:100%; font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; }
+  .dlg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .dlg-actions button { min-block-size:44px; border-radius:10px; padding:8px 14px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .dlg-actions .ok { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .dlg-actions .del { background:var(--danger); color:#fff; border-color:var(--danger); }
+
+  /* ---- V3 : tournées sur plusieurs jours, tâches par quai ---- */
+  .tour-actions { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tour-actions .secondary { flex:1; min-inline-size:140px; }
+  .stat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0; }
+  .stat { background:#e8eef4; border-radius:10px; padding:8px; text-align:center; }
+  .stat strong { display:block; font-size:20px; }
+  .stat span { font-size:12px; color:var(--mute); }
+  .tour-prog { --progress-bar-track:#dbe3ea; --progress-bar-fill:var(--ok); block-size:10px; }
+  .row-line { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .row-line .grow { flex:1; min-inline-size:0; }
+  .field { display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--mute); }
+  .field input { font-size:17px; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px; inline-size:100%; color:var(--ink); min-block-size:44px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  details.box { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; }
+  details.box > summary { cursor:pointer; padding:12px; font-weight:650; list-style-position:inside; min-block-size:44px; }
+  details.box > div { padding:0 12px 12px; }
+  .warn-item { font-size:14px; border-top:1px solid var(--line); padding:8px 0; }
+  .warn-item strong { display:block; }
+  .flag { display:block; color:#78350f; font-size:13px; }
+  .site-row { display:flex; gap:10px; align-items:flex-start; border-top:1px solid var(--line); padding:8px 0; }
+  .site-row .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:12px; font-weight:700; margin-top:2px; }
+  .site-row .txt { flex:1; min-inline-size:0; font-size:15px; }
+  .site-row small { display:block; color:var(--mute); font-size:13px; }
+  .site-row input[type="checkbox"] { inline-size:24px; block-size:24px; margin-top:2px; accent-color:var(--accent); }
+  .site-row label { display:flex; gap:10px; align-items:flex-start; flex:1; cursor:pointer; }
+  .day-head { font-weight:700; margin:12px 0 4px; }
+  .estimate { background:#e8eef4; border-radius:10px; padding:10px; font-size:14px; margin:8px 0; }
+  .estimate.warn { background:#fef3c7; color:#78350f; }
+  .line-card { border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:10px; background:#fff; }
+  .line-card.closed { border-color:var(--ok); background:var(--ok-bg); }
+  .line-card h3 { margin:0; font-size:16px; }
+  .line-meta { font-size:13px; color:var(--mute); margin:2px 0 6px; }
+  .task { display:flex; align-items:center; gap:10px; min-block-size:44px; border-top:1px dashed var(--line); padding:4px 0; }
+  .task:first-of-type { border-top:0; }
+  .task input { inline-size:26px; block-size:26px; accent-color:var(--ok); flex:none; }
+  .task label { flex:1; cursor:pointer; }
+  .task .qty { font-size:13px; color:var(--mute); }
+  .task.obs label { color:#9a3412; }
+  fieldset.seg { border:0; margin:8px 0 0; padding:0; display:flex; gap:6px; flex-wrap:wrap; }
+  fieldset.seg legend { font-size:13px; color:var(--mute); margin-bottom:4px; padding:0; inline-size:100%; }
+  .seg label { flex:1; min-inline-size:90px; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg span { display:flex; align-items:center; justify-content:center; min-block-size:44px; border:2px solid var(--line); border-radius:10px; font-weight:650; background:#fff; padding:4px 8px; text-align:center; }
+  .seg input:checked + span { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .seg input[value="fait"]:checked + span { border-color:var(--ok); background:var(--ok); }
+  .seg input[value="non_fait"]:checked + span { border-color:var(--danger); background:var(--danger); }
+  .seg input:focus-visible + span { outline:3px solid #8cc4ec; outline-offset:2px; }
+  .chips span { min-block-size:40px; font-weight:600; font-size:14px; }
+  textarea { inline-size:100%; font:inherit; font-size:16px; border:1px solid #c9d3dc; border-radius:10px; padding:8px 10px; margin-top:8px; min-block-size:44px; resize:vertical; }
+  .linkish { border:0; background:none; color:var(--accent); font-weight:600; padding:6px 0; text-decoration:underline; }
+  .pos-warn { background:#fef3c7; color:#78350f; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; }
+  .sister { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .sister .grow { flex:1; }
+  .sister button { border:1px solid var(--accent); color:var(--accent); background:#fff; border-radius:10px; padding:6px 10px; font-weight:600; min-block-size:40px; }
+  dialog select, dialog input[type="number"] { inline-size:100%; font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; margin-bottom:10px; background:#fff; color:var(--ink); }
+  dialog .sum-list { font-size:14px; margin:0 0 8px; padding-left:18px; color:var(--ink); }
+  .hint { font-size:13px; color:var(--mute); margin:4px 0 0; }
+  .hint:empty { display:none; }
+  .done-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .seg[hidden] { display:none; }
+  .sister small { display:block; color:var(--mute); font-size:13px; }
+  .line-meta.obs { color:#9a3412; margin:0 0 6px; }
+  .warn-item .line-meta, .warn-item .linkish { display:block; text-align:left; }
+  .warn-item a { color:var(--accent); }
+  .pos-warn a { color:#78350f; font-weight:600; }
+  .site-row b { color:var(--accent); }
+  #tour-body[hidden], #plan-progress[hidden] { display:none; }
+  #plan-progress { margin-top:10px; font-size:14px; }
+  #plan-progress progress { inline-size:100%; block-size:8px; margin-top:6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c-4-4.2-7-7.6-7-11a7 7 0 0 1 14 0c0 3.4-3 6.8-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.5 10.5L20 4l-6.5 16.5-2.2-7.3z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6l7 6-7 6z" fill="currentColor"/><path d="M17 6v12"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L3.5 9.5 8 14"/><path d="M3.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
+<header id="top">
+  <div class="brand">
+    <img class="logo" src="logo-urbaneo.png" alt="Urbanéo" onerror="this.outerHTML='<span class=&quot;logo-txt&quot;>URBANÉO</span>'">
+    <div class="brand-txt">
+      <h1>Tournées et arrêts de bus<span class="v">V3</span></h1>
+      <div class="author">Riad DRAOUI</div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Vues de l'application" id="tabs">
+    <button type="button" role="tab" id="tab-search" aria-selected="true" focusgroupstart>Recherche</button>
+    <button type="button" role="tab" id="tab-tour" aria-selected="false">Tournées <span id="tour-count" class="count">0</span></button>
+  </div>
+  <form class="search" id="search-bar" role="search" autocomplete="off" onsubmit="return false">
+    <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search-input" name="search" type="search" inputmode="search" placeholder="Rechercher un arrêt (ex. Cougnaou, 23939)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un arrêt" disabled>
+    <button id="clear" type="button" aria-label="Effacer la recherche" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </form>
+  <p id="status" role="status">Chargement…</p>
+  <div id="dl" hidden>
+    <span id="dl-label">Téléchargement de la liste des arrêts…</span>
+    <progress id="dl-bar" max="1" aria-labelledby="dl-label"></progress>
+  </div>
+</header>
+
+<main>
+  <section id="panel-search" role="tabpanel" aria-labelledby="tab-search"><div id="results"></div></section>
+
+  <section id="panel-tour" role="tabpanel" aria-labelledby="tab-tour" hidden>
+    <div class="list-bar">
+      <label class="visually-hidden" for="list-select">Tournée</label>
+      <select id="list-select"></select>
+      <button type="button" class="icon-btn" id="list-new" aria-label="Nouvelle tournée vide"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button type="button" class="icon-btn" id="list-rename" aria-label="Renommer la tournée"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+      <button type="button" class="icon-btn danger" id="list-delete" aria-label="Supprimer la tournée"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="tour-actions">
+      <button type="button" class="secondary btn" id="import-btn"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer un bon de commande (CSV)</button>
+      <input type="file" id="import-file" accept=".csv,text/csv,text/plain" hidden>
+    </div>
+
+    <p class="empty" id="tour-empty">Tournée vide. Importe un bon de commande (CSV) ou ajoute des arrêts depuis l'onglet Recherche.</p>
+
+    <div id="tour-body">
+      <div class="card">
+        <div class="row-line"><strong class="grow" id="tour-title">Tournée</strong><span class="run-count" id="tour-days"></span></div>
+        <div class="stat-grid">
+          <div class="stat"><strong id="st-sites">0</strong><span>arrêts restants</span></div>
+          <div class="stat"><strong id="st-lines">0</strong><span>lignes traitées</span></div>
+          <div class="stat"><strong id="st-redo">0</strong><span>à reprendre</span></div>
+        </div>
+        <progress class="tour-prog" id="tour-prog" max="1" value="0" aria-label="Avancement de la tournée"></progress>
+        <p class="hint" id="tour-prog-txt"></p>
+        <button type="button" class="primary go btn" id="resume-day" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Reprendre la journée en cours</button>
+      </div>
+
+      <div class="card" id="plan-card">
+        <div class="row-line">
+          <span class="grow"><strong>Dépôt</strong> : <span id="depot-label"></span></span>
+          <button type="button" class="linkish" id="depot-edit">Modifier</button>
+        </div>
+        <div class="two" style="margin-top:10px">
+          <label class="field">Journée (départ → retour dépôt), en heures<input type="number" id="day-hours" min="2" max="14" step="0.5" inputmode="decimal"></label>
+          <label class="field">Temps moyen sur place par arrêt (min)<input type="number" id="stop-min" min="2" max="90" step="1" inputmode="numeric"></label>
+        </div>
+        <p class="hint" id="pace-hint"></p>
+        <button type="button" class="secondary btn" id="plan-btn" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Calculer l'itinéraire de toute la tournée</button>
+        <div id="plan-progress" hidden><span id="plan-progress-label">Calcul des temps de trajet…</span><progress id="plan-bar" max="1" style="--progress-bar-track:#dbe3ea;--progress-bar-fill:var(--accent)"></progress></div>
+        <div id="plan-result"></div>
+        <button type="button" class="primary go btn" id="prep-btn" style="inline-size:100%;margin-top:10px" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Préparer la journée</button>
+      </div>
+
+      <div class="card" id="prep-card" hidden>
+        <h2 style="margin:0 0 4px;font-size:18px">Journée proposée</h2>
+        <p class="hint">Les arrêts cochés sont proposés pour aujourd'hui, dans l'ordre du trajet. Coche ou décoche librement : l'estimation se met à jour.</p>
+        <div class="estimate" id="prep-estimate"></div>
+        <div id="prep-list"></div>
+        <button type="button" class="primary go btn" id="start-day" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Démarrer la journée</button>
+        <button type="button" class="skip-btn btn" id="prep-cancel">Annuler</button>
+      </div>
+
+      <details class="box" id="warn-box"><summary id="warn-sum">À vérifier</summary><div id="warn-list"></div></details>
+      <details class="box" id="redo-box"><summary id="redo-sum">À reprendre</summary><div id="redo-list"></div></details>
+      <details class="box" id="days-box"><summary id="days-sum">Journées</summary><div id="days-list"></div></details>
+      <details class="box" id="rest-box"><summary id="rest-sum">Arrêts restants</summary><div id="rest-list"></div></details>
+    </div>
+  </section>
+
+  <section id="run" hidden aria-labelledby="run-title">
+    <div class="run-top">
+      <strong id="run-title">Journée</strong>
+      <button type="button" class="icon-btn" id="run-exit" aria-label="Revenir à la tournée (la journée reste en cours)"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
+    </div>
+    <div class="run-count" id="run-count"></div>
+    <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
+
+    <div id="run-current">
+      <div class="card now">
+        <div class="label" id="now-label">Prochain arrêt</div>
+        <h2 id="now-name"></h2>
+        <div class="commune" id="now-commune"></div>
+        <div class="leg" id="now-leg"></div>
+        <div id="now-pos"></div>
+        <div id="now-lines"></div>
+        <div id="now-sisters"></div>
+        <button type="button" class="done-btn btn" id="now-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Arrêt terminé</button>
+        <p class="hint" id="now-done-hint"></p>
+        <button type="button" class="skip-btn btn" id="now-skip"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg>Passer pour l'instant</button>
+      </div>
+    </div>
+    <div class="card finish" id="run-finish" hidden>
+      <h2 id="finish-title">Arrêts du jour terminés</h2>
+      <p id="finish-summary"></p>
+      <div id="depot-actions"></div>
+    </div>
+    <button type="button" class="secondary btn" id="end-day" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Fin de journée (retour au dépôt)</button>
+
+    <h3 class="run-section" id="next-title">Ensuite</h3>
+    <ul class="mini" id="run-next"></ul>
+    <h3 class="run-section" id="near-title" hidden>À proximité (prévus un autre jour)</h3>
+    <ul class="mini" id="run-near"></ul>
+    <h3 class="run-section" id="done-title">Faits aujourd'hui</h3>
+    <ul class="mini" id="run-done"></ul>
+  </section>
+</main>
+
+<footer>
+  <div id="liste"></div>
+  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM (© OpenStreetMap)</div>
+  <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
+</footer>
+
+<div id="toasts" role="region" aria-label="Notifications">
+  <div class="toast" id="toast" hidden><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button><button type="button" class="close" id="toast-close" aria-label="Fermer la notification"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+</div>
+<p class="visually-hidden" aria-live="polite" id="announce"></p>
+
+<dialog id="dlg-name" aria-labelledby="dlg-name-title">
+  <form method="dialog">
+    <h1 id="dlg-name-title">Nouvelle liste</h1>
+    <label class="visually-hidden" for="dlg-name-input">Nom de la liste</label>
+    <input type="text" id="dlg-name-input" maxlength="60" autocomplete="off" placeholder="ex. Lundi — Bouc-Bel-Air" autofocus>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Valider</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
+  <form method="dialog">
+    <h1 id="dlg-delete-title">Supprimer la liste ?</h1>
+    <p id="dlg-delete-text"></p>
+    <div class="dlg-actions">
+      <button value="delete" class="del">Supprimer</button>
+      <button value="cancel" autofocus>Garder</button>
+    </div>
+  </form>
+</dialog>
+
+
+<dialog id="dlg-import" aria-labelledby="dlg-import-title">
+  <form method="dialog">
+    <h1 id="dlg-import-title">Importer le bon de commande</h1>
+    <label class="field">Nom de la tournée<input type="text" id="import-name" maxlength="60" autocomplete="off"></label>
+    <ul class="sum-list" id="import-summary"></ul>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Créer la tournée</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-task" aria-labelledby="dlg-task-title">
+  <form method="dialog">
+    <h1 id="dlg-task-title">Ajouter une tâche</h1>
+    <p id="dlg-task-where"></p>
+    <label class="field">Quai / mobilier<select id="task-quai"></select></label>
+    <label class="field">Prestation<select id="task-presta"></select></label>
+    <label class="field">Quantité<input type="number" id="task-qty" min="1" max="20" step="1" value="1" inputmode="numeric"></label>
+    <label class="field">Précision (facultatif)<input type="text" id="task-note" maxlength="120" autocomplete="off"></label>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Ajouter</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-depot" aria-labelledby="dlg-depot-title">
+  <form method="dialog">
+    <h1 id="dlg-depot-title">Position du dépôt</h1>
+    <p>Chaque journée part du dépôt et y revient. Le plus simple : appuie sur « Ma position » quand tu es au dépôt.</p>
+    <label class="field">Nom<input type="text" id="depot-name" maxlength="60" autocomplete="off"></label>
+    <label class="field">Coordonnées (latitude, longitude)<input type="text" id="depot-coords" autocomplete="off" inputmode="decimal" placeholder="43.1000, 5.8830"></label>
+    <p class="hint" id="depot-msg"></p>
+    <div class="dlg-actions">
+      <button value="here" type="button" id="depot-here">Ma position</button>
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-endday" aria-labelledby="dlg-endday-title">
+  <form method="dialog">
+    <h1 id="dlg-endday-title">Terminer la journée ?</h1>
+    <p id="dlg-endday-text"></p>
+    <div class="dlg-actions">
+      <button value="cancel" autofocus>Continuer la journée</button>
+      <button value="end" class="ok">Terminer</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const MAX_GROUPS = 40;
+
+// ---------------------------------------------------------------- journal (Google Sheets)
+const LOG_URL = "";   // URL de l'application Web Apps Script ; vide = journal désactivé
+const SESSION_ID = Math.random().toString(36).slice(2, 10);
+const DEVICE_ID = (() => {
+  try {
+    let id = localStorage.getItem("ra3_device");
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)).slice(0, 8); localStorage.setItem("ra3_device", id); }
+    return id;
+  } catch { return "inconnu"; }
+})();
+
+function deviceInfo() {
+  const ua = navigator.userAgent;
+  let appareil = "Ordinateur", systeme = "", navig = "Autre";
+  let m;
+  if ((m = ua.match(/iPhone OS (\d+)_(\d+)/))) { appareil = "iPhone"; systeme = `iOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/iPad.*OS (\d+)_(\d+)/))) { appareil = "iPad"; systeme = `iPadOS ${m[1]}.${m[2]}`; }
+  else if ((m = ua.match(/Android ([\d.]+)/))) {
+    systeme = `Android ${m[1]}`;
+    const mod = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);
+    appareil = mod && mod[1] !== "K" ? mod[1] : "Android";
+  }
+  else if (/Windows/.test(ua)) systeme = "Windows";
+  else if (/Mac OS X/.test(ua)) systeme = "macOS";
+  if (/CriOS|Chrome\//.test(ua) && !/Edg/.test(ua)) navig = "Chrome";
+  else if (/FxiOS|Firefox\//.test(ua)) navig = "Firefox";
+  else if (/Edg/.test(ua)) navig = "Edge";
+  else if (/Safari\//.test(ua)) navig = "Safari";
+  return {
+    appareil, systeme, navigateur: navig,
+    ecran: `${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`,
+    langue: navigator.language || "",
+    ecran_accueil: (navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? "oui" : "non",
+    user_agent: ua,
+  };
+}
+const DEVICE = deviceInfo();
+let DATA_VERSION = "";
+
+// Android/Chrome : modèle exact du téléphone quand le navigateur l'expose
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+  navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(v => {
+    if (v.model) DEVICE.appareil = v.model;
+    if (v.platform === "Android" && v.platformVersion) DEVICE.systeme = "Android " + v.platformVersion.split(".")[0];
+  }).catch(() => {});
+}
+
+function log(evenement, data = {}) {
+  if (!LOG_URL) return;
+  const body = JSON.stringify({
+    evenement, horodatage_client: new Date().toISOString(),
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v3",
+    hors_ligne: navigator.onLine ? "non" : "oui",
+    ...DEVICE, ...data,
+  });
+  try {
+    fetch(LOG_URL, { method: "POST", mode: "no-cors", keepalive: true,
+                     headers: { "Content-Type": "text/plain;charset=utf-8" }, body }).catch(() => {});
+  } catch {}
+}
+
+// Une recherche est journalisée quand on arrête de taper (1,5 s), pas à chaque lettre.
+let pendingSearch = null, searchTimer = null, lastLogged = "";
+function queueSearchLog(entry) {
+  pendingSearch = entry;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(flushSearchLog, 1500);
+}
+function flushSearchLog() {
+  clearTimeout(searchTimer);
+  if (pendingSearch && pendingSearch.recherche !== lastLogged) {
+    log("recherche", pendingSearch);
+    lastLogged = pendingSearch.recherche;
+  }
+  pendingSearch = null;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSearchLog(); });
+
+const ABBR = {
+  st:"saint", ste:"sainte", sts:"saints", av:"avenue", ave:"avenue", bd:"boulevard", bld:"boulevard",
+  bvd:"boulevard", che:"chemin", chem:"chemin", rte:"route", pl:"place", gal:"general", gl:"general",
+  dr:"docteur", pdt:"president", mal:"marechal", cdt:"commandant", res:"residence", lot:"lotissement",
+  za:"zone activite", zi:"zone industrielle", zac:"zone activite", nd:"notre dame", ctre:"centre",
+  cial:"commercial", ccial:"centre commercial", hdv:"hotel de ville", fg:"faubourg", imp:"impasse"
+};
+
+function norm(s) {
+  return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim()
+    .split(" ").filter(Boolean).map(t => ABBR[t] || t).join(" ");
+}
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  // Damerau-Levenshtein restreint : une inversion de 2 lettres compte pour 1 faute
+  let prev2 = null, prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) cur[j] = Math.min(cur[j], prev2[j-2] + 1);
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+
+let GROUPS = [];   // [{name, commune, insee, nameN, nameT, comT, quais:[...]}]
+
+function buildIndex(data) {
+  const F = Object.fromEntries(data.fields.map((f, i) => [f, i]));
+  const map = new Map();
+  for (const r of data.stops) {
+    const key = norm(r[F.name]) + "|" + r[F.insee];
+    let g = map.get(key);
+    if (!g) {
+      const nameN = norm(r[F.name]);
+      g = { name: r[F.name], commune: r[F.commune], insee: r[F.insee], nameN,
+            nameT: nameN.split(" "), comT: norm(r[F.commune]).split(" ").filter(Boolean),
+            quais: [], tad: new Set(), networks: new Set() };
+      map.set(key, g);
+    }
+    const code = String(r[F.code] || ""), id = String(r[F.id] || "");
+    const codes = [...new Set([...code.split(" "), ...id.split(" ").filter(i => !i.startsWith("OSM-")).join(" ").replace(/\D+/g, " ").split(" ").filter(t => t.length >= 4)].filter(Boolean))];
+    g.quais.push({ lat: r[F.lat], lon: r[F.lon], lines: r[F.lines], codes });
+    for (const l of String(r[F.tad] || "").split(", ")) if (l) g.tad.add(l);
+    for (const n of (r[F.networks] || "").split(", ")) if (n) g.networks.add(n);
+  }
+  GROUPS = [...map.values()];
+}
+
+// Score d'un token de requête contre une liste de tokens ; 0 = pas de correspondance.
+function tokScore(qt, toks, fuzzy) {
+  let best = 0;
+  for (const t of toks) {
+    if (t === qt) return 3;
+    if (t.startsWith(qt)) best = Math.max(best, 2);
+    else if (fuzzy && qt.length >= 4) {
+      const max = qt.length >= 7 ? 2 : 1;
+      const cmp = t.length > qt.length ? t.slice(0, qt.length) : t;  // tolère aussi les préfixes
+      if (lev(qt, cmp, max) <= max) best = Math.max(best, 1);
+    }
+  }
+  return best;
+}
+
+function search(q, fuzzy) {
+  const qN = norm(q);
+  if (!qN) return [];
+  // Recherche par code (ex. code mobilier de la feuille de tournée) : correspondance exacte
+  if (/^\d{3,}$/.test(qN)) {
+    const hit = p => p.codes.includes(qN);
+    const byCode = GROUPS.filter(g => g.quais.some(hit));
+    if (byCode.length) return byCode;
+  }
+  const qT = qN.split(" ");
+  const res = [];
+  for (const g of GROUPS) {
+    let score = 0, ok = true;
+    for (const qt of qT) {
+      const sn = tokScore(qt, g.nameT, fuzzy);
+      const sc = tokScore(qt, g.comT, fuzzy);
+      if (!sn && !sc) { ok = false; break; }
+      score += sn ? sn + 1 : sc;          // le nom de l'arrêt pèse plus que la commune
+    }
+    if (!ok) continue;
+    if (g.nameN === qN) score += 10;
+    else if (g.nameN.startsWith(qN)) score += 5;
+    res.push([score, g]);
+  }
+  res.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name, "fr"));
+  return res.map(x => x[1]);
+}
+
+
+// ================================================================ V3 : tournées sur plusieurs jours, tâches par quai
+// Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
+// la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
+// d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
+const APP_VERSION = "3.0.0";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const qEl = $("search-input"), clearEl = $("clear"), statusEl = $("status");
+const fmtInt = n => n.toLocaleString("fr-FR");
+const fmtMo = b => (b / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Mo";
+const fmtKm = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km`;
+const fmtMin = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+const fmtHour = d => `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
+const fmtDay = iso => new Date(iso).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
+const nowISO = () => new Date().toISOString();
+const plural = (n, one, many) => `${n} ${n > 1 ? (many || one + "s") : one}`;
+let UIDN = 0;
+const uid = () => Date.now().toString(36) + (UIDN++).toString(36) + Math.random().toString(36).slice(2, 5);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Communes écrites en capitales sur les bons (« FOS-SUR-MER ») → « Fos-sur-Mer »
+const SMALL_WORDS = new Set(["sur", "de", "du", "des", "les", "la", "le", "en", "lès", "et", "d", "l", "aux", "au"]);
+function prettyCommune(s) {
+  s = String(s || "").trim();
+  if (!s || s !== s.toUpperCase()) return s;
+  let first = true;
+  return s.toLowerCase().replace(/[^\s'-]+/g, w => {
+    const keep = !first && SMALL_WORDS.has(w); first = false;
+    return keep ? w : w[0].toUpperCase() + w.slice(1);
+  });
+}
+
+// ---------------------------------------------------------------- en-tête fixe : hauteur réelle
+const headerEl = $("top");
+const setHeaderH = () => document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
+if ("ResizeObserver" in window) new ResizeObserver(setHeaderH).observe(headerEl);
+setHeaderH();
+
+// ---------------------------------------------------------------- notifications
+let toastTimer;
+function announce(text) { const a = $("announce"); a.textContent = ""; requestAnimationFrame(() => { a.textContent = text; }); }
+function toast(msg, btnLabel, onBtn, ms = 3500) {
+  $("toast-msg").textContent = msg;
+  const b = $("toast-btn");
+  b.hidden = !btnLabel; b.textContent = btnLabel || "";
+  b.onclick = onBtn ? () => { hideToast(); onBtn(); } : null;
+  $("toast").hidden = false;
+  announce(msg + (btnLabel ? ". Action disponible." : ""));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { if (!$("toast").contains(document.activeElement)) hideToast(); }, btnLabel ? 6000 : ms);
+}
+function hideToast() { $("toast").hidden = true; }
+$("toast-close").addEventListener("click", hideToast);
+
+function setStatus(text) {
+  statusEl.textContent = text;
+  if (!navigator.onLine) statusEl.insertAdjacentHTML("beforeend", '<span class="off">Hors ligne</span>');
+}
+function idleStatus() {
+  if (currentView === "run") return;
+  if (currentView === "tour") {
+    const t = curTour();
+    setStatus(t ? `${t.name} · ${plural(remainingSites(t).length, "arrêt restant", "arrêts restants")}` : "Aucune tournée : importe un bon de commande");
+    return;
+  }
+  if (!GROUPS.length) return;
+  if (norm(qEl.value)) return;
+  setStatus(`${fmtInt(GROUPS.length)} arrêts dans la liste`);
+}
+
+// ---------------------------------------------------------------- liste d'arrêts (téléchargée une fois, gardée dans le téléphone)
+const DATA_CACHE = "arrets-v3-data";
+const V2_DATA_CACHE = "arrets-v2-data";      // lu seulement, jamais créé ni modifié
+const DATA_URL = "stops.json", META_URL = "stops-meta.json";
+const CHECK_EVERY_MS = 6 * 3600 * 1000;
+let DATA_STORED = false, SW_READY = false, JUST_UPDATED = false, lastCheck = 0, busy = false, LOCAL_VERSION = "";
+let netReadyResolve;
+const NET_READY = new Promise(r => { netReadyResolve = r; });
+
+async function openCache() { try { return await caches.open(DATA_CACHE); } catch { return null; } }
+async function readLocal() {
+  const c = await openCache();
+  if (c) {
+    const r = await c.match(DATA_URL);
+    if (r) { try { return await r.json(); } catch {} }
+  }
+  // Téléphone qui a déjà ouvert la V2 dans le même navigateur : même fichier, pas besoin de le retélécharger
+  try {
+    if (c && await caches.has(V2_DATA_CACHE)) {
+      const c2 = await caches.open(V2_DATA_CACHE);
+      const r2 = await c2.match(new URL("../v2/stops.json", location.href).href);
+      if (r2) {
+        const text = await r2.text();
+        const data = JSON.parse(text);
+        await c.put(DATA_URL, new Response(text, { headers: { "Content-Type": "application/json" } }));
+        return data;
+      }
+    }
+  } catch {}
+  return null;
+}
+async function fetchMeta() {
+  const r = await fetch(`${META_URL}?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function showProgress(label, got, total) {
+  $("dl").hidden = false;
+  const bar = $("dl-bar");
+  if (total) {
+    const ratio = Math.min(got / total, 1);
+    bar.value = ratio;
+    $("dl-label").textContent = `${label}… ${Math.round(ratio * 100)} % (${fmtMo(got)} / ${fmtMo(total)})`;
+  } else {
+    bar.removeAttribute("value");
+    $("dl-label").textContent = `${label}… ${fmtMo(got)}`;
+  }
+}
+function hideProgress() { $("dl").hidden = true; }
+
+async function download(meta, label) {
+  const url = meta ? `${DATA_URL}?v=${meta.version}` : `${DATA_URL}?t=${Date.now()}`;
+  const total = (meta && meta.bytes) || 0;
+  showProgress(label, 0, total);
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  let text;
+  if (r.body && r.body.getReader) {
+    const reader = r.body.getReader(); const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      showProgress(label, got, total);
+    }
+    text = await new Blob(chunks).text();
+  } else text = await r.text();
+  const data = JSON.parse(text);
+  const c = await openCache();
+  if (c) { try { await c.put(DATA_URL, new Response(text, { headers: { "Content-Type": "application/json" } })); DATA_STORED = true; } catch {} }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  return data;
+}
+
+function applyData(data, isUpdate) {
+  DATA_VERSION = data.generated;
+  buildIndex(data);     // regroupements pour la recherche (comme la V2)
+  buildNet(data);       // quais un par un, pour rapprocher le bon de commande du réseau
+  qEl.disabled = false;
+  if (isUpdate) { JUST_UPDATED = true; if (norm(qEl.value)) run(); }
+  idleStatus(); updateFooter();
+  netReadyResolve();
+  if (currentView === "run") renderRun();
+}
+
+async function checkForUpdate(hasLocal) {
+  if (busy || !navigator.onLine) return;
+  busy = true; lastCheck = Date.now();
+  try {
+    let meta = null;
+    try { meta = await fetchMeta(); } catch {}
+    if (hasLocal && (!meta || meta.version === LOCAL_VERSION)) return;
+    const label = hasLocal ? "Mise à jour de la liste" : "Téléchargement de la liste des arrêts";
+    const data = await download(meta, label);
+    LOCAL_VERSION = data.version || "";
+    applyData(data, hasLocal);
+    if (currentView === "search") setStatus(hasLocal ? "Liste mise à jour" : `Liste téléchargée — ${fmtInt(GROUPS.length)} arrêts`);
+    setTimeout(idleStatus, 4000);
+  } catch (e) {
+    if (!hasLocal) {
+      setStatus("Échec du téléchargement de la liste. Vérifie ta connexion.");
+      toast("La liste n'a pas pu être téléchargée.", "Réessayer", () => checkForUpdate(false));
+    }
+  } finally { hideProgress(); busy = false; }
+}
+
+async function start() {
+  const local = await readLocal();
+  if (local) {
+    DATA_STORED = true; LOCAL_VERSION = local.version || "";
+    applyData(local, false);
+    log("ouverture");
+    checkForUpdate(true);
+  } else if (navigator.onLine) {
+    setStatus("Première ouverture : la liste est téléchargée une seule fois, puis gardée dans le téléphone.");
+    await checkForUpdate(false);
+    if (GROUPS.length) log("ouverture");
+  } else {
+    setStatus("Hors ligne : ouvre l'application une première fois avec du réseau pour télécharger la liste.");
+  }
+}
+
+window.addEventListener("online", () => { idleStatus(); if (!GROUPS.length) checkForUpdate(false); });
+window.addEventListener("offline", idleStatus);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && GROUPS.length && Date.now() - lastCheck > CHECK_EVERY_MS) checkForUpdate(true);
+});
+
+function updateFooter() {
+  if (!GROUPS.length) { $("liste").textContent = ""; return; }
+  $("liste").textContent = `Liste du ${frDate(DATA_VERSION)} · ${fmtInt(GROUPS.length)} arrêts` +
+    (JUST_UPDATED ? " · mise à jour" : "") + (DATA_STORED && SW_READY ? " · disponible hors ligne" : "");
+}
+
+// ---------------------------------------------------------------- service worker (portée /v3/ uniquement)
+if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.ready.then(() => { SW_READY = true; updateFooter(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController) toast("Nouvelle version de l'application disponible.", "Recharger", () => location.reload());
+  });
+}
+
+// ---------------------------------------------------------------- installation (Android / Chrome)
+let deferredInstall;
+const supportsWebInstall = typeof Navigator !== "undefined" && typeof Navigator.prototype.install === "function";
+if (supportsWebInstall) $("install").hidden = false;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (!supportsWebInstall) $("install").hidden = false; });
+$("install").addEventListener("click", async () => {
+  const btn = $("install");
+  if (btn.getAttribute("aria-disabled") === "true") return;
+  btn.setAttribute("aria-disabled", "true");
+  try {
+    if (supportsWebInstall) { await navigator.install(); btn.hidden = true; }
+    else if (deferredInstall) { const ev = deferredInstall; deferredInstall = undefined; await ev.prompt(); await ev.userChoice; if (!deferredInstall) btn.hidden = true; }
+  } catch (err) { if (err.name !== "AbortError") console.error(err); }
+  finally { btn.removeAttribute("aria-disabled"); }
+});
+window.addEventListener("appinstalled", () => { $("install").hidden = true; log("installation"); });
+
+// ---------------------------------------------------------------- quais du réseau (pour rapprocher le bon de commande)
+let NET = [], NET_CODE = new Map(), NET_GRID = new Map();
+const CELL_LAT = 0.002, CELL_LON = 0.0028;                 // cellules d'environ 220 m
+const cellOf = (lat, lon) => [Math.floor(lat / CELL_LAT), Math.floor(lon / CELL_LON)];
+
+function codeTokens(code, id) {
+  const out = new Set();
+  for (const t of String(code || "").split(/\s+/)) {
+    if (!t) continue;
+    out.add(t.toUpperCase());
+    const head = t.split(/[-:]/)[0];
+    if (head.length >= 3) out.add(head.toUpperCase());
+  }
+  for (const t of String(id || "").split(/\s+/)) {
+    if (!t || t.startsWith("OSM-")) continue;
+    for (const d of t.replace(/\D+/g, " ").split(" ")) if (d.length >= 4 && d.length <= 6) out.add(d);
+  }
+  return [...out];
+}
+
+function buildNet(data) {
+  const F = Object.fromEntries(data.fields.map((f, i) => [f, i]));
+  NET = []; NET_CODE = new Map(); NET_GRID = new Map();
+  for (const r of data.stops) {
+    const lat = Number(r[F.lat]), lon = Number(r[F.lon]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const q = { name: r[F.name], nameN: normX(r[F.name]), commune: r[F.commune] || "", lat, lon,
+                codes: codeTokens(r[F.code], r[F.id]), lines: r[F.lines] || "" };
+    const i = NET.push(q) - 1;
+    for (const c of q.codes) { let a = NET_CODE.get(c); if (!a) NET_CODE.set(c, a = []); a.push(i); }
+    const k = cellOf(lat, lon).join(","); let g = NET_GRID.get(k); if (!g) NET_GRID.set(k, g = []); g.push(i);
+  }
+}
+
+function haversine(a, b) {
+  const R = 6371000, toR = x => x * Math.PI / 180;
+  const dLat = toR(b.lat - a.lat), dLon = toR(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const dist = haversine;
+
+// Quais du réseau à moins de `radius` mètres (≤ 400 m), du plus proche au plus loin
+function nearNet(p, radius) {
+  const res = [];
+  if (!NET.length || p.lat == null) return res;
+  const [ci, cj] = cellOf(p.lat, p.lon), r = Math.ceil(radius / 200);
+  for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+    const g = NET_GRID.get(`${ci + a},${cj + b}`);
+    if (!g) continue;
+    for (const i of g) { const q = NET[i], d = dist(p, q); if (d <= radius) res.push({ q, d }); }
+  }
+  return res.sort((x, y) => x.d - y.d);
+}
+
+// ---------------------------------------------------------------- noms : normalisation et ressemblance
+const ABBR_BDC = { gpe: "groupe", grpe: "groupe", scol: "scolaire", sco: "scolaire" };
+const normX = s => norm(s).split(" ").filter(Boolean).map(t => ABBR_BDC[t] || t).join(" ");
+const baseName = n => n.replace(/\s*\bquai\b(\s+\w+)?\s*$/, "").trim() || n;   // « gare routiere quai 10 » → « gare routiere »
+const GENERIC = new Set(("chemin avenue route boulevard place rue allee impasse groupe scolaire ecole centre commercial " +
+  "gare routiere quai saint sainte hotel ville stade residence lotissement zone parking college lycee mairie annexe pont " +
+  "les des de du la le et aux au sur en").split(" "));
+const sigTokens = n => n.split(" ").filter(t => t.length >= 3 && !GENERIC.has(t));
+function nameSim(a, b) {        // a et b déjà normalisés (normX)
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))) return true;
+  const ta = sigTokens(a), tb = sigTokens(b);
+  for (const x of ta) for (const y of tb) {
+    if (x === y) return true;
+    if (Math.min(x.length, y.length) >= 5 && (x.startsWith(y) || y.startsWith(x))) return true;   // Palouquin / Palouquins
+  }
+  return false;
+}
+const sameCommune = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+
+// ---------------------------------------------------------------- coordonnées : virgule ou point, X/Y inversés, degrés-minutes-secondes
+function parseCoord(s) {
+  s = String(s ?? "").trim();
+  if (!s) return null;
+  const dms = s.match(/^(-?\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['’′]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["”″]|''))?\s*([NSEOW])?$/i);
+  if (dms) {
+    const n = x => x ? parseFloat(x.replace(",", ".")) : 0;
+    let v = Math.abs(n(dms[1])) + n(dms[2]) / 60 + n(dms[3]) / 3600;
+    if (dms[1].startsWith("-") || /[SOW]/i.test(dms[4] || "")) v = -v;
+    return v;
+  }
+  const t = s.replace(/\s/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+  return parseFloat(t);
+}
+function parseLatLon(x, y) {
+  const a = parseCoord(x), b = parseCoord(y);
+  if (a == null || b == null) return null;
+  const isLat = v => v >= 40 && v <= 52, isLon = v => v >= -6 && v <= 11;
+  if (isLat(b) && isLon(a)) return { lat: b, lon: a };     // X = longitude, Y = latitude (normal)
+  if (isLat(a) && isLon(b)) return { lat: a, lon: b };     // colonnes inversées sur la feuille
+  return null;
+}
+function parseLatLonText(s) {     // saisie libre : « 43.1, 5.883 » · « 43,1 ; 5,883 » · « 43.1 5.883 »
+  s = String(s || "").trim();
+  let parts;
+  if (s.includes(";")) parts = s.split(";");
+  else if (/,\s/.test(s)) parts = s.split(/,\s+/);
+  else if ((s.match(/,/g) || []).length === 1 && (s.match(/\./g) || []).length >= 1) parts = s.split(",");
+  else parts = s.split(/\s+/);
+  if (parts.length !== 2) return null;
+  return parseLatLon(parts[1], parts[0]);
+}
+
+// ---------------------------------------------------------------- lecture du fichier CSV (Excel : « ; », UTF-8 ou Windows-1252)
+async function readFileText(file) {
+  const buf = await file.arrayBuffer();
+  const u8 = new Uint8Array(buf.slice(0, 4));
+  if (u8[0] === 0x50 && u8[1] === 0x4B) throw new Error("C'est un fichier Excel (.xlsx). Dans Excel ou Numbers : Exporter → CSV (séparateur point-virgule), puis importe ce fichier.");
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf).replace(/^﻿/, ""); }
+  catch { return new TextDecoder("windows-1252").decode(buf); }
+}
+
+function parseCSV(text) {
+  const nl = text.indexOf("\n");
+  const first = nl >= 0 ? text.slice(0, nl) : text;
+  const sep = [";", "\t", ","].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
+      else field += c;
+    } else if (c === '"' && field === "") quoted = true;
+    else if (c === sep) { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); field = ""; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v).trim() !== ""));
+}
+
+function mapHeader(row) {
+  const m = { presta: [] };
+  row.forEach((cell, col) => {
+    const raw = String(cell || "").trim(), n = norm(raw);
+    if (!raw) return;
+    const pm = raw.match(/^(\d+(?:\.\d+)+)\s+(.+)$/);           // « 5.14 Plexi poteau »
+    if (pm) { m.presta.push({ col, c: pm[1], label: pm[2].trim() }); return; }
+    const set = k => { if (m[k] == null) m[k] = col; };
+    if (n.includes("observ")) return n.includes("metropole") ? set("obsM") : set("obsU");
+    if (/^verif/.test(n)) return set("verif");
+    if (/^note/.test(n)) return set("note");
+    if (n === "page") return set("page");
+    if (["ligne", "n", "no", "numero", "num"].includes(n)) return set("ligne");
+    if (n.includes("code")) return set("code");
+    if (n.includes("commune") || n === "ville") return set("commune");
+    if (/(^| )x( |$)/.test(n) || n.includes("longitude") || n === "lon" || n === "lng") return set("x");
+    if (/(^| )y( |$)/.test(n) || n.includes("latitude") || n === "lat") return set("y");
+    if (n.startsWith("type") || n.includes("mobilier")) return set("type");
+    if (n.startsWith("nom") || n.includes("arret") || n === "libelle") return set("name");
+  });
+  return m;
+}
+
+function parseQty(v) {
+  const t = String(v ?? "").trim();
+  if (!t) return 0;
+  const n = parseInt(t, 10);
+  if (Number.isFinite(n)) return Math.max(0, Math.min(n, 30));
+  return 1;                          // case cochée d'une croix
+}
+
+function parseBDC(rows) {
+  let h = -1, map = null;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const m = mapHeader(rows[i]);
+    if (m.name != null && (m.code != null || m.commune != null)) { h = i; map = m; break; }
+  }
+  if (h < 0) throw new Error("Colonnes non reconnues : il faut au moins « Nom de l'arrêt » et « Code » ou « Commune » sur la ligne d'en-tête.");
+  const lines = [];
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const get = k => map[k] != null ? String(r[map[k]] ?? "").trim() : "";
+    const name = get("name"), code = get("code"), commune = get("commune");
+    if ([name, code, commune].some(v => /^total\b/i.test(v))) continue;     // ligne TOTAL du bon
+    if (!name && !code) continue;
+    const tasks = [];
+    for (const p of map.presta) {
+      const qty = parseQty(r[p.col]);
+      if (qty) tasks.push({ c: p.c, label: p.label, qty, done: Array(qty).fill(false) });
+    }
+    const page = get("page"), no = get("ligne");
+    lines.push({
+      id: uid(), n: lines.length + 1,
+      ref: page && no ? `p${page} l.${no}` : no ? `l.${no}` : `l.${lines.length + 1}`,
+      code: code.toUpperCase(), commune, name: name || `Code ${code}`, x: get("x"), y: get("y"), type: get("type"),
+      tasks, obsU: get("obsU"), obsM: get("obsM"), verif: get("verif"), note: get("note"),
+      lat: null, lon: null, pos: null, alt: null, net: null, flags: [],
+      status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null,
+    });
+  }
+  if (!lines.length) throw new Error("Aucune ligne d'arrêt trouvée sous les en-têtes.");
+  return { presta: map.presta.map(p => ({ c: p.c, label: p.label })), lines };
+}
+
+// ---------------------------------------------------------------- position de chaque ligne + rapprochement avec le réseau
+const netRef = (q, d) => ({ code: q.codes[0] || "", name: q.name, commune: q.commune, lat: q.lat, lon: q.lon, d: Math.round(d) });
+
+function resolveLine(L) {
+  L.nameN = normX(L.name);
+  L.flags = [];
+  const sheet = parseLatLon(L.x, L.y);
+  const byCode = L.code && NET.length ? (NET_CODE.get(L.code) || []).map(i => NET[i]) : [];
+  let best = null, bestD = Infinity;
+  for (const q of byCode) {
+    const d = sheet ? dist(sheet, q) : (nameSim(L.nameN, q.nameN) ? 0 : 1);
+    if (d < bestD) { bestD = d; best = q; }
+  }
+  if (sheet) {
+    L.lat = sheet.lat; L.lon = sheet.lon; L.pos = "feuille";
+    if (L.code && NET.length && !byCode.length) L.flags.push({ k: "code_absent", t: `Code ${L.code} absent des données réseau (position de la feuille utilisée).` });
+    if (best) {
+      L.net = netRef(best, bestD);
+      L.net.code = L.code;
+      if (bestD > 150) {
+        const where = `« ${best.name} » (${prettyCommune(best.commune) || "commune ?"})`;
+        const plausible = nearNet(sheet, 40).some(x => nameSim(L.nameN, x.q.nameN));
+        if (nameSim(L.nameN, best.nameN) && !plausible) {
+          L.lat = best.lat; L.lon = best.lon; L.pos = "reseau"; L.alt = { lat: sheet.lat, lon: sheet.lon, src: "feuille" };
+          L.flags.push({ k: "pos_reseau", t: `Les coordonnées de la feuille tombent à ${fmtKm(bestD)} du quai ${L.code} ${where} : position du réseau retenue.` });
+        } else {
+          L.alt = { lat: best.lat, lon: best.lon, src: "reseau" };
+          L.flags.push({ k: "code_loin", t: `Le code ${L.code} correspond dans le réseau à ${where}, à ${fmtKm(bestD)} des coordonnées de la feuille : position de la feuille retenue.` });
+        }
+      }
+    } else if (!L.code) {
+      const hit = nearNet(sheet, 40).find(x => nameSim(L.nameN, x.q.nameN));
+      if (hit) L.net = netRef(hit.q, hit.d);
+    }
+  } else if (best) {
+    L.lat = best.lat; L.lon = best.lon; L.pos = "reseau";
+    L.net = netRef(best, 0); L.net.code = L.code;
+    L.flags.push({ k: "pos_code", t: `Pas de coordonnées sur la feuille : position du quai ${L.code} « ${best.name} » (réseau).` });
+  } else {
+    const cands = NET.filter(q => nameSim(L.nameN, q.nameN) && sameCommune(L.commune, q.commune));
+    const spread = cands.length ? Math.max(...cands.map(q => dist(q, cands[0]))) : Infinity;
+    if (cands.length && spread <= 250) {
+      L.lat = cands.reduce((s, q) => s + q.lat, 0) / cands.length;
+      L.lon = cands.reduce((s, q) => s + q.lon, 0) / cands.length;
+      L.pos = "nom"; L.net = netRef(cands[0], dist(L, cands[0]));
+      L.flags.push({ k: "pos_nom", t: `Pas de coordonnées${L.code ? "" : " ni de code"} sur la feuille : position déduite du nom (${plural(cands.length, "quai")} « ${cands[0].name} » à ${prettyCommune(cands[0].commune)}).` });
+    } else {
+      L.lat = L.lon = null; L.pos = null;
+      L.flags.push({ k: "sans_pos", block: true, t: cands.length
+        ? `Position introuvable : ${cands.length} arrêts « ${cands[0].name} » possibles, trop éloignés pour choisir. Place-la sur place avec « Ma position ».`
+        : "Position introuvable (ni coordonnées, ni code reconnu). Place-la sur place avec « Ma position »." });
+    }
+  }
+  if (!L.tasks.length && !L.manual) L.flags.push({ k: "vide", t: "Aucune prestation cochée sur la feuille." });
+}
+
+const taskSig = L => L.tasks.map(t => `${t.c}x${t.qty}`).sort().join(",");
+function flagDuplicates(lines) {
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const a = lines[i], b = lines[j];
+    if (a.lat == null || b.lat == null || !a.tasks.length) continue;
+    if (dist(a, b) > 10 || taskSig(a) !== taskSig(b)) continue;
+    if (a.code && b.code && a.code !== b.code) continue;          // deux quais distincts avec le même travail : normal
+    if (!nameSim(a.nameN, b.nameN)) continue;
+    a.flags.push({ k: "doublon", t: `Doublon possible avec ${b.ref} (même position, mêmes prestations).` });
+    b.flags.push({ k: "doublon", t: `Doublon possible avec ${a.ref} (même position, mêmes prestations).` });
+  }
+}
+
+// ---------------------------------------------------------------- arrêts à visiter : lignes proches regroupées (quais, mobiliers d'un même arrêt)
+function makeSite(lines) {
+  const pos = lines.filter(l => l.lat != null);
+  const byBase = new Map();
+  for (const l of lines) { const k = baseName(l.nameN || normX(l.name)); if (!byBase.has(k)) byBase.set(k, l.name.replace(/\s*\bquai\b(\s+\w+)?\s*$/i, "").trim() || l.name); }
+  const names = [...byBase.values()];
+  const communes = [...new Set(lines.map(l => prettyCommune(l.commune)).filter(Boolean))];
+  return {
+    id: uid(), name: names.slice(0, 3).join(" / "), commune: communes.join(" / "),
+    lat: pos.length ? pos.reduce((s, l) => s + l.lat, 0) / pos.length : null,
+    lon: pos.length ? pos.reduce((s, l) => s + l.lon, 0) / pos.length : null,
+    lineIds: lines.map(l => l.id), done: false, doneAt: null, day: null,
+  };
+}
+function sameSite(a, b) {
+  const d = dist(a, b);
+  return d <= 40 || (d <= 150 && baseName(a.nameN) === baseName(b.nameN));
+}
+function groupSites(lines) {
+  const pos = lines.filter(l => l.lat != null);
+  const parent = new Map(pos.map(l => [l.id, l.id]));
+  const find = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+    if (sameSite(pos[i], pos[j])) { const a = find(pos[i].id), b = find(pos[j].id); if (a !== b) parent.set(b, a); }
+  }
+  const groups = new Map();
+  for (const l of pos) { const r = find(l.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(l); }
+  const sites = [...groups.values()].map(makeSite);
+  for (const l of lines) if (l.lat == null) sites.push(makeSite([l]));
+  for (const s of sites) for (const id of s.lineIds) lines.find(l => l.id === id).site = s.id;
+  return sites;
+}
+
+// ---------------------------------------------------------------- tournées (enregistrées dans le téléphone, clés « ra3_* »)
+const STORE_KEY = "ra3_tours", DEPOT_KEY = "ra3_depot", MX_PREFIX = "ra3_mx_";
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (s && Array.isArray(s.tours)) return s;
+  } catch {}
+  return { current: null, tours: [] };
+}
+let STORE = loadStore();
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STORE)); }
+  catch { toast("Impossible d'enregistrer sur ce téléphone (stockage plein ?)."); }
+  updateTourCount();
+}
+const curTour = () => STORE.tours.find(t => t.id === STORE.current) || STORE.tours[0] || null;
+const siteById = (t, id) => t.sites.find(s => s.id === id);
+const lineById = (t, id) => t.lines.find(l => l.id === id);
+const linesOf = (t, s) => s.lineIds.map(id => lineById(t, id)).filter(Boolean);
+const curDay = t => (t && t.days.find(d => !d.ended)) || null;
+const remainingSites = t => t ? t.sites.filter(s => !s.done && s.lineIds.length) : [];
+const plannable = t => remainingSites(t).filter(s => s.lat != null);
+const unitsOf = L => L.tasks.reduce((n, x) => n + x.qty, 0);
+const isRedo = L => (L.status === "partiel" || L.status === "non_fait") && L.motif !== "deja_fait";
+function newTour(name, extra = {}) {
+  return { id: uid(), v: 3, name, created: nowISO(), source: "", presta: [], lines: [], sites: [], days: [], plan: null,
+           cfg: { dayH: 8, stopMin: 15, paceDays: 0 }, ...extra };
+}
+function updateTourCount() { const t = curTour(); $("tour-count").textContent = t ? remainingSites(t).length : 0; }
+
+const isTreated = L => !!(L.status && L.doneAt);       // statut donné et arrêt validé
+function tourStats(t) {
+  const r = { total: t.lines.length, treated: 0, fait: 0, partiel: 0, nonFait: 0, redo: 0, added: 0 };
+  for (const L of t.lines) {
+    if (L.added) r.added++;
+    if (!isTreated(L)) continue;
+    r.treated++;
+    if (L.status === "fait" || L.motif === "deja_fait") r.fait++;
+    else if (L.status === "partiel") r.partiel++;
+    else if (L.status === "non_fait") r.nonFait++;
+    if (isRedo(L)) r.redo++;
+  }
+  return r;
+}
+function siteSummary(t, s) {
+  const lines = linesOf(t, s);
+  const tasks = lines.flatMap(l => l.tasks.map(x => x.c + (x.qty > 1 ? " ×" + x.qty : "")));
+  return `${plural(lines.length, "ligne")}${tasks.length ? " · " + tasks.join(", ") : ""}`;
+}
+
+// ---------------------------------------------------------------- dépôt (départ et retour de chaque journée)
+const DEFAULT_DEPOT = { name: "La Seyne-sur-Mer (centre-ville)", lat: 43.1, lon: 5.883, isDefault: true };
+function getDepot() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DEPOT_KEY) || "null");
+    if (d && Number.isFinite(d.lat) && Number.isFinite(d.lon)) return d;
+  } catch {}
+  return DEFAULT_DEPOT;
+}
+function setDepot(d) { try { localStorage.setItem(DEPOT_KEY, JSON.stringify(d)); } catch {} }
+
+// ---------------------------------------------------------------- temps de trajet : matrice OSRM calculée une fois, gardée dans le téléphone
+const OSRM_URL = "https://router.project-osrm.org";
+let OSRM_GAP = 1100;          // serveur de démonstration OSRM : 1 requête par seconde au plus
+const OSRM_BLOCK = 50;        // au-delà de 100 points, la matrice est demandée par blocs de 50 × 50
+const pkey = p => `${Number(p.lat).toFixed(5)},${Number(p.lon).toFixed(5)}`;
+function timeoutSignal(ms) {
+  if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal;
+}
+function estLeg(a, b) {       // secours sans réseau : vol d'oiseau × 1,3, vitesse selon la distance
+  const d = haversine(a, b) * 1.3;
+  const v = d < 3000 ? 30 : d < 20000 ? 50 : 75;
+  return { d, t: d / (v / 3.6) };
+}
+
+let MX = null;
+function getMX(t) {
+  if (MX && MX.tourId === t.id) return MX;
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(MX_PREFIX + t.id) || "null"); } catch {}
+  MX = o && Array.isArray(o.keys)
+    ? { tourId: t.id, keys: o.keys, idx: new Map(o.keys.map((k, i) => [k, i])), dur: o.dur, dist: o.dist, approx: !!o.approx, at: o.at }
+    : { tourId: t.id, keys: [], idx: new Map(), dur: [], dist: [], approx: false, at: null };
+  return MX;
+}
+function storeMX(t, keys, dur, dst, approx) {
+  const o = { keys, dur: dur.map(r => r.map(v => Math.round(v))), dist: dst.map(r => r.map(v => Math.round(v))), approx, at: nowISO() };
+  try { localStorage.setItem(MX_PREFIX + t.id, JSON.stringify(o)); } catch {}
+  MX = { tourId: t.id, keys, idx: new Map(keys.map((k, i) => [k, i])), dur: o.dur, dist: o.dist, approx, at: o.at };
+}
+function leg(t, a, b) {
+  const M = getMX(t), i = M.idx.get(pkey(a)), j = M.idx.get(pkey(b));
+  if (i != null && j != null) return { t: M.dur[i][j], d: M.dist[i][j], est: M.approx };
+  return { ...estLeg(a, b), est: true };
+}
+function costMatrix(t, pts) {  // secondes ; paires absentes de la matrice → estimation
+  const M = getMX(t), ix = pts.map(p => M.idx.get(pkey(p)));
+  let est = M.approx;
+  const dur = pts.map((a, i) => pts.map((b, j) => {
+    if (ix[i] != null && ix[j] != null) return M.dur[ix[i]][ix[j]];
+    if (pkey(a) === pkey(b)) return 0;
+    est = true; return estLeg(a, b).t;
+  }));
+  return { dur, est };
+}
+function matrixPoints(t) {
+  const seen = new Set();
+  return [getDepot(), ...t.sites.filter(s => s.lat != null)].filter(p => { const k = pkey(p); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+const matrixMissing = t => { const M = getMX(t); return matrixPoints(t).some(p => !M.idx.has(pkey(p))); };
+
+async function fetchMatrix(pts, onProgress) {
+  const n = pts.length;
+  const dur = Array.from({ length: n }, () => new Array(n).fill(0));
+  const dst = Array.from({ length: n }, () => new Array(n).fill(0));
+  const B = n <= 100 ? n : OSRM_BLOCK;
+  const blocks = [];
+  for (let i = 0; i < n; i += B) blocks.push(Array.from({ length: Math.min(B, n - i) }, (_, k) => i + k));
+  const jobs = [];
+  for (const I of blocks) for (const J of blocks) jobs.push([I, J]);
+  let approx = false, fails = 0;
+  for (let k = 0; k < jobs.length; k++) {
+    const [I, J] = jobs[k], same = I === J, idx = same ? I : [...I, ...J];
+    let body = null;
+    if (navigator.onLine && fails < 2) {
+      const coords = idx.map(i => `${Number(pts[i].lon).toFixed(6)},${Number(pts[i].lat).toFixed(6)}`).join(";");
+      const src = I.map((_, a) => a).join(";");
+      const dests = (same ? I.map((_, a) => a) : J.map((_, b) => I.length + b)).join(";");
+      const url = `${OSRM_URL}/table/v1/driving/${coords}?annotations=duration,distance&sources=${src}&destinations=${dests}`;
+      for (let attempt = 0; attempt < 3 && !body; attempt++) {
+        if (k > 0 || attempt > 0) await sleep(attempt ? OSRM_GAP * 2 * attempt : OSRM_GAP);
+        try {
+          const r = await fetch(url, { signal: timeoutSignal(25000) });
+          if (r.status === 429) continue;
+          if (!r.ok) break;
+          const j = await r.json();
+          if (j.code === "Ok") body = j; else break;
+        } catch {}
+      }
+      if (!body) fails++;
+    }
+    if (!body) approx = true;
+    I.forEach((gi, a) => J.forEach((gj, b) => {
+      if (gi === gj) return;
+      let tt = body && body.durations[a] ? body.durations[a][b] : null;
+      let dd = body && body.distances && body.distances[a] ? body.distances[a][b] : null;
+      if (tt == null || dd == null) {           // point non routable ou bloc non calculé
+        const e = estLeg(pts[gi], pts[gj]), f = body ? 2 : 1;
+        if (tt == null) tt = e.t * f;
+        if (dd == null) dd = e.d * f;
+      }
+      dur[gi][gj] = tt; dst[gi][gj] = dd;
+    }));
+    if (onProgress) onProgress((k + 1) / jobs.length);
+  }
+  return { dur, dist: dst, approx };
+}
+
+// ---------------------------------------------------------------- ordre de passage : plus proche voisin + 2-opt + déplacement de segments
+// m : matrice carrée, 0 = départ (dépôt), dernier = arrivée (dépôt) ; renvoie l'ordre des points intermédiaires
+function twoOptFixed(path, m) {
+  const sym = (a, b) => (m[a][b] + m[b][a]) / 2;
+  for (let pass = 0; pass < 60; pass++) {
+    let improved = false;
+    for (let i = 1; i < path.length - 2; i++) {
+      for (let k = i + 1; k < path.length - 1; k++) {
+        const a = path[i - 1], b = path[i], c = path[k], d = path[k + 1];
+        if (sym(a, c) + sym(b, d) + 1e-6 < sym(a, b) + sym(c, d)) {
+          const seg = path.slice(i, k + 1).reverse();
+          path.splice(i, seg.length, ...seg);
+          improved = true;
+        }
+      }
+    }
+    if (!improved) break;
+  }
+  return path;
+}
+function orOpt(path, m) {
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let len = 1; len <= 3; len++) {
+      for (let s = 1; s + len <= path.length - 1; s++) {
+        const e = s + len - 1, prev = path[s - 1], next = path[e + 1], first = path[s], last = path[e];
+        const gain = m[prev][first] + m[last][next] - m[prev][next];
+        let bestJ = -1, best = gain - 1e-6;
+        for (let j = 1; j < path.length; j++) {
+          if (j >= s && j <= e + 1) continue;
+          const a = path[j - 1], b = path[j];
+          const c = m[a][first] + m[last][b] - m[a][b];
+          if (c < best) { best = c; bestJ = j; }
+        }
+        if (bestJ >= 0) {
+          const seg = path.splice(s, len);
+          path.splice(bestJ > e ? bestJ - len : bestJ, 0, ...seg);
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return path;
+}
+function solveLoop(m) {
+  const end = m.length - 1, path = [0], left = new Set();
+  for (let k = 1; k < end; k++) left.add(k);
+  while (left.size) {
+    const last = path[path.length - 1]; let best = -1, bd = Infinity;
+    for (const k of left) if (m[last][k] < bd) { bd = m[last][k]; best = k; }
+    path.push(best); left.delete(best);
+  }
+  path.push(end);
+  twoOptFixed(path, m); orOpt(path, m); twoOptFixed(path, m);
+  return path.slice(1, -1);
+}
+// Découpage du grand circuit en journées (algorithme « split » de Beasley) : chaque journée part du dépôt
+// et y revient, ne dépasse pas la durée prévue, et la somme des journées est la plus courte possible.
+function splitDays(seq, m, budget, service) {
+  const n = seq.length, end = m.length - 1;
+  const V = new Array(n + 1).fill(Infinity), P = new Array(n + 1).fill(0);
+  V[0] = 0;
+  for (let i = 0; i < n; i++) {
+    if (!Number.isFinite(V[i])) continue;
+    let load = 0;
+    for (let j = i; j < n; j++) {
+      load += (j === i ? m[0][seq[j]] : m[seq[j - 1]][seq[j]]) + service;
+      const cost = load + m[seq[j]][end];
+      if (cost > budget && j > i) break;
+      if (V[i] + cost < V[j + 1]) { V[j + 1] = V[i] + cost; P[j + 1] = i; }
+    }
+  }
+  const days = [];
+  for (let j = n; j > 0; j = P[j]) days.unshift(seq.slice(P[j], j));
+  return days;
+}
+
+function orderDay(t, sites) {
+  if (sites.length < 2) return sites.slice();
+  const depot = getDepot();
+  const { dur } = costMatrix(t, [depot, ...sites, depot]);
+  return solveLoop(dur).map(k => sites[k - 1]);
+}
+function dayStats(t, sites) {
+  const depot = getDepot();
+  let travel = 0, km = 0, est = false, prev = depot;
+  for (const s of [...sites, depot]) { const l = leg(t, prev, s); travel += l.t; km += l.d; est = est || l.est; prev = s; }
+  const service = sites.length * t.cfg.stopMin * 60;
+  return { travel, km, service, total: travel + service, est };
+}
+
+const planSig = t => [pkey(getDepot()), t.cfg.dayH, t.cfg.stopMin, getMX(t).at || "",
+  plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
+function currentPlan(t) {
+  const sig = planSig(t);
+  if (t.plan && t.plan.sig === sig) return t.plan;
+  const sites = plannable(t), depot = getDepot();
+  if (!sites.length) { t.plan = { sig, at: nowISO(), order: [], days: [], est: false }; return t.plan; }
+  const { dur, est } = costMatrix(t, [depot, ...sites, depot]);
+  const order = solveLoop(dur);                                     // indices 1..n
+  const days = splitDays(order, dur, t.cfg.dayH * 3600, t.cfg.stopMin * 60);
+  t.plan = { sig, at: nowISO(), order: order.map(k => sites[k - 1].id), days: days.map(d => d.map(k => sites[k - 1].id)), est };
+  return t.plan;
+}
+
+// ---------------------------------------------------------------- carte « Itinéraire » de l'onglet Tournées
+function renderPlanCard(t) {
+  const depot = getDepot(), day = curDay(t);
+  $("depot-label").textContent = depot.isDefault ? `${depot.name} — position à préciser` : depot.name;
+  if (document.activeElement !== $("day-hours")) $("day-hours").value = t.cfg.dayH;
+  if (document.activeElement !== $("stop-min")) $("stop-min").value = t.cfg.stopMin;
+  const measured = t.days.filter(d => d.paceMin);
+  $("pace-hint").textContent = measured.length
+    ? `Rythme mesuré sur ${plural(measured.length, "journée")} : ${t.cfg.stopMin} min par arrêt (trajets déduits). Tu peux le corriger.`
+    : "Le temps sur place sera mesuré à la fin de chaque journée et remplacera cette valeur.";
+  const sites = plannable(t), missing = matrixMissing(t), M = getMX(t);
+  $("plan-btn").disabled = !sites.length;
+  $("plan-btn").innerHTML = `${ic("route")}${!missing && M.at && !M.approx ? "Recalculer les temps de trajet" : "Calculer l'itinéraire de toute la tournée"}`;
+  $("prep-btn").hidden = !!day || !sites.length;
+  const out = $("plan-result");
+  if (!sites.length) { out.innerHTML = ""; return; }
+  const plan = currentPlan(t);
+  const byId = new Map(t.sites.map(s => [s.id, s]));
+  const stats = plan.days.map(d => dayStats(t, d.map(id => byId.get(id))));
+  const route = stats.reduce((a, s) => a + s.travel, 0), km = stats.reduce((a, s) => a + s.km, 0);
+  const est = plan.est || missing;
+  out.innerHTML = `<div class="estimate${est ? " warn" : ""}">
+      <strong>≈ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")}</strong> · ${fmtMin(route)} de route au total (${fmtKm(km)}), dépôt compris.
+      ${est ? "<br>Temps de trajet estimés à vol d'oiseau : appuie sur « Calculer l'itinéraire » avec du réseau pour les temps réels." : ""}
+      ${depot.isDefault ? "<br>Dépôt à préciser : aller-retour calculés depuis le centre de La Seyne-sur-Mer." : ""}
+    </div>
+    <ul class="mini">${plan.days.map((d, i) => {
+      const communes = [...new Set(d.map(id => byId.get(id).commune.split(" / ")[0]))];
+      return `<li><span class="n">J${i + 1 + t.days.filter(x => x.ended).length}</span><span class="txt">${plural(d.length, "arrêt")} · ≈ ${fmtMin(stats[i].total)}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></li>`;
+    }).join("")}</ul>`;
+}
+
+function showPlanProgress(ratio, n) {
+  $("plan-progress").hidden = false;
+  $("plan-progress-label").textContent = `Calcul des temps de trajet par la route (${n} points)… ${Math.round(ratio * 100)} %`;
+  $("plan-bar").value = ratio;
+}
+async function refreshMatrix(t) {
+  const pts = matrixPoints(t);
+  const btn = $("plan-btn");
+  btn.disabled = true;
+  showPlanProgress(0, pts.length);
+  try {
+    const m = await fetchMatrix(pts, r => showPlanProgress(r, pts.length));
+    storeMX(t, pts.map(pkey), m.dur, m.dist, m.approx);
+    t.plan = null; saveStore();
+    log("itineraire", { action: m.approx ? "approx" : "osrm", nb_resultats: pts.length });
+    toast(m.approx ? "Pas de réponse du serveur d'itinéraires : temps estimés à vol d'oiseau." : "Temps de trajet calculés par la route.");
+    return !m.approx;
+  } finally { $("plan-progress").hidden = true; btn.disabled = false; }
+}
+
+// ---------------------------------------------------------------- préparation de la journée : proposition + choix de l'utilisateur
+let PREP = null;    // { tourId, sel:Set }
+async function openPrep() {
+  const t = curTour();
+  if (!t || curDay(t)) return;
+  if (matrixMissing(t) && navigator.onLine) await refreshMatrix(t);
+  const plan = currentPlan(t);
+  PREP = { tourId: t.id, sel: new Set(plan.days[0] || []) };
+  renderPrep();
+  $("prep-card").scrollIntoView({ block: "start" });
+}
+function renderPrep() {
+  const t = curTour(), card = $("prep-card");
+  if (!PREP || !t || PREP.tourId !== t.id || curDay(t)) { card.hidden = true; PREP = null; return; }
+  card.hidden = false;
+  const plan = currentPlan(t), all = plannable(t), byId = new Map(all.map(s => [s.id, s]));
+  for (const id of [...PREP.sel]) if (!byId.has(id)) PREP.sel.delete(id);
+  const chosen = orderDay(t, [...PREP.sel].map(id => byId.get(id)));
+  PREP.order = chosen.map(s => s.id);
+  const others = plan.order.map(id => byId.get(id)).filter(s => s && !PREP.sel.has(s.id));
+  const st = dayStats(t, chosen), over = st.total - t.cfg.dayH * 3600;
+  const est = $("prep-estimate");
+  est.className = "estimate" + (over > 0 ? " warn" : "");
+  est.innerHTML = chosen.length
+    ? `<strong>${plural(chosen.length, "arrêt")} · ≈ ${fmtMin(st.total)}</strong> (route ${fmtMin(st.travel)} · ${fmtKm(st.km)}, sur place ${fmtMin(st.service)}).<br>
+       Retour au dépôt vers ${fmtHour(new Date(Date.now() + st.total * 1000))} en partant maintenant.${over > 0 ? ` <strong>Dépasse la journée de ${fmtMin(over)}.</strong>` : ""}${st.est ? " Trajets estimés." : ""}`
+    : "Aucun arrêt coché.";
+  const focusId = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.prep : null;
+  const row = (s, i, on) => `<div class="site-row"><label>
+      <input type="checkbox" data-prep="${esc(s.id)}"${on ? " checked" : ""}>
+      <span class="txt">${on ? `<b>${i + 1}.</b> ` : ""}${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span></label></div>`;
+  $("prep-list").innerHTML =
+    (chosen.length ? `<div class="day-head">Aujourd'hui, dans l'ordre</div>${chosen.map((s, i) => row(s, i, true)).join("")}` : "") +
+    (others.length ? `<div class="day-head">Autres arrêts restants (ordre du circuit)</div>${others.map(s => row(s, 0, false)).join("")}` : "");
+  $("start-day").disabled = !chosen.length;
+  if (focusId) { const el = $("prep-list").querySelector(`[data-prep="${CSS.escape(focusId)}"]`); if (el) el.focus(); }
+}
+
+// ---------------------------------------------------------------- journée en cours (écran type « course acceptée »)
+const STATUS = [["fait", "Fait"], ["partiel", "Partiel"], ["non_fait", "Non fait"]];
+const MOTIFS = [["piece", "Pièce manquante"], ["inaccessible", "Inaccessible"], ["deja_fait", "Déjà fait"], ["travaux", "Travaux en cours"], ["autre", "Autre"]];
+const STATUS_TXT = Object.fromEntries(STATUS), MOTIF_TXT = Object.fromEntries(MOTIFS);
+let RUN_ENDED_DAY = null;       // numéro de la journée qui vient d'être terminée (écran de fin)
+let SISTERS = [];               // autres quais affichés pour l'arrêt en cours
+
+const daySites = (t, day) => day.order.map(id => siteById(t, id)).filter(Boolean);
+const currentSite = (t, day) => daySites(t, day).find(s => !s.done) || null;
+function runDay(t) {
+  if (!t) return null;
+  return curDay(t) || (RUN_ENDED_DAY != null ? t.days.find(d => d.n === RUN_ENDED_DAY) : null) || null;
+}
+function openRun() { RUN_ENDED_DAY = null; selectView("run"); }
+
+function lineStatusText(L) {
+  if (!L.status) return "sans statut";
+  return STATUS_TXT[L.status] + (L.motif && L.status !== "fait" ? ` (${MOTIF_TXT[L.motif].toLowerCase()})` : "");
+}
+const siteStatusSummary = (t, s) => linesOf(t, s).map(lineStatusText).join(", ");
+
+function navItem(p, name, commune, codes) {
+  return { name, commune, codes: codes || "", lat: +Number(p.lat).toFixed(6), lon: +Number(p.lon).toFixed(6) };
+}
+
+function renderRun() {
+  const t = curTour(), day = runDay(t);
+  if (!t || !day) { selectView("tour"); return; }
+  const sites = daySites(t, day);
+  const doneToday = sites.filter(s => s.done && s.day === day.n);
+  const cur = day.ended ? null : currentSite(t, day);
+  const stt = tourStats(t);
+  $("run-title").textContent = `${t.name} · jour ${day.n}`;
+  $("run-count").textContent = `${doneToday.length} / ${plural(sites.length, "arrêt")} aujourd'hui · tournée : ${stt.treated} / ${plural(stt.total, "ligne")}`;
+  $("run-prog").value = sites.length ? doneToday.length / sites.length : 0;
+  setStatus(day.ended ? `Journée ${day.n} terminée` : `Journée en cours · ${doneToday.length} / ${sites.length}`);
+  $("run-current").hidden = !cur;
+  $("run-finish").hidden = !!cur;
+  $("end-day").hidden = !!day.ended;
+  if (cur) renderCurrent(t, day, cur, sites, doneToday);
+  else renderFinish(t, day, sites, doneToday);
+
+  const upcoming = sites.filter(s => !s.done && s !== cur);
+  $("run-next").innerHTML = upcoming.map(s => `<li data-site="${esc(s.id)}"><span class="n">${sites.indexOf(s) + 1}</span>
+      <span class="txt">${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span>
+      ${day.ended ? "" : `<button type="button" data-now aria-label="Faire ${esc(s.name)} maintenant">Maintenant</button>`}</li>`).join("");
+  $("next-title").hidden = !upcoming.length;
+  $("next-title").textContent = day.ended ? "Reportés à une prochaine journée" : "Ensuite";
+
+  const doneList = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n).reverse();
+  $("run-done").innerHTML = doneList.map(s => `<li class="is-done" data-site="${esc(s.id)}"><span class="n">${ic("check")}</span>
+      <span class="txt">${esc(s.name)}<small>${esc(siteStatusSummary(t, s))}</small></span>
+      ${day.ended ? "" : `<button type="button" data-undo aria-label="Rétablir ${esc(s.name)}">Rétablir</button>`}</li>`).join("");
+  $("done-title").hidden = !doneList.length;
+
+  // Arrêts restants proches de l'arrêt en cours, prévus un autre jour
+  let near = [];
+  if (cur && cur.lat != null) {
+    const inDay = new Set(day.order);
+    near = plannable(t).filter(s => !inDay.has(s.id)).map(s => ({ s, d: dist(cur, s) }))
+      .filter(x => x.d <= 3000).sort((a, b) => a.d - b.d).slice(0, 5);
+  }
+  $("run-near").innerHTML = near.map(({ s, d }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("pin")}</span>
+      <span class="txt">${esc(s.name)}<small>à ${fmtKm(d)} · ${esc(siteSummary(t, s))}</small></span>
+      <button type="button" data-addday aria-label="Ajouter ${esc(s.name)} à aujourd'hui">Ajouter</button></li>`).join("");
+  $("near-title").hidden = !near.length;
+}
+
+function altHtml(lines) {
+  return lines.filter(L => L.alt && L.lat != null).map(L => {
+    const d = dist(L, L.alt), other = L.alt.src === "reseau" ? `position du quai ${L.code} dans le réseau` : "position indiquée sur la feuille";
+    const ll = `${L.alt.lat.toFixed(6)},${L.alt.lon.toFixed(6)}`;
+    return `<p class="pos-warn">${esc(L.name)} : la ${other} est à ${fmtKm(d)}. Si le mobilier n'est pas ici :
+      <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a> ·
+      <a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a></p>`;
+  }).join("");
+}
+
+function renderCurrent(t, day, s, sites, doneToday) {
+  $("now-label").textContent = `Arrêt ${doneToday.length + 1} sur ${sites.length}`;
+  $("now-name").textContent = s.name;
+  const lines = linesOf(t, s);
+  const codes = [...new Set(lines.map(l => l.code).filter(Boolean))].join(" / ");
+  $("now-commune").textContent = (s.commune || "Commune inconnue") + (codes ? ` · code ${codes}` : "");
+  const prevId = [...day.done].reverse().find(id => { const p = siteById(t, id); return p && p.done && p.lat != null; });
+  const prev = prevId ? siteById(t, prevId) : null;
+  if (s.lat != null) {
+    const l = leg(t, prev || getDepot(), s);
+    $("now-leg").innerHTML = `${ic("route")}<span>${l.est ? "≈ " : ""}${fmtKm(l.d)} · ${fmtMin(l.t)} depuis ${prev ? "l'arrêt précédent" : "le dépôt"}</span>`;
+    $("now-pos").innerHTML = actionsHtml(navItem(s, s.name, s.commune, codes), "nav") + altHtml(lines);
+  } else {
+    $("now-leg").innerHTML = "";
+    $("now-pos").innerHTML = `<p class="pos-warn">Position inconnue pour cet arrêt. Une fois sur place :
+      <button type="button" class="linkish" data-here="${esc(s.id)}">Placer l'arrêt à ma position</button></p>`;
+  }
+  $("now-lines").innerHTML = lines.map(lineCardHtml).join("") +
+    `<button type="button" class="linkish" data-addtask>${ic("plus")} Ajouter une tâche imprévue sur cet arrêt</button>`;
+  SISTERS = sistersOf(t, s);
+  $("now-sisters").innerHTML = SISTERS.length ? `<h3 class="run-section">Autres quais de l'arrêt</h3>` + SISTERS.map((q, i) =>
+    `<div class="sister"><span class="grow">${esc(q.name)}${q.code ? ` · quai ${esc(q.code)}` : ""}<small>à ${fmtKm(q.d)}${q.lines ? " · lignes " + esc(q.lines) : ""}</small></span>
+      <button type="button" data-sister="${i}">Ajouter une tâche</button></div>`).join("") : "";
+  updateDoneBtn(t, s);
+}
+
+function lineCardHtml(L) {
+  const meta = [L.type, L.code ? `code ${L.code}` : "sans code", L.added ? "ajoutée sur place" : (L.manual ? "ajouté depuis la recherche" : `bon ${L.ref}`)].filter(Boolean).join(" · ");
+  const tasks = L.tasks.length ? L.tasks.map((x, ti) => Array.from({ length: x.qty }, (_, u) => {
+    const id = `u-${L.id}-${ti}-${u}`;
+    return `<div class="task"><input type="checkbox" id="${esc(id)}" data-l="${esc(L.id)}" data-t="${ti}" data-u="${u}"${x.done[u] ? " checked" : ""}>
+      <label for="${esc(id)}">${x.c && x.c !== "+" ? esc(x.c) + " " : ""}${esc(x.label)}${x.note ? ` — ${esc(x.note)}` : ""}${x.qty > 1 ? ` <span class="qty">(${u + 1}/${x.qty})</span>` : ""}</label></div>`;
+  }).join("")).join("") : `<p class="hint">Aucune prestation sur le bon pour ce mobilier.</p>`;
+  const obs = [L.obsM && `Observation Métropole : ${L.obsM}`, L.obsU && `Observation Urbanéo : ${L.obsU}`, L.note && `Note : ${L.note}`]
+    .filter(Boolean).map(o => `<p class="line-meta obs">${esc(o)}</p>`).join("");
+  const motifShown = L.status === "partiel" || L.status === "non_fait";
+  return `<div class="line-card${L.status ? " closed" : ""}" data-line="${esc(L.id)}">
+    <h3>${esc(L.name)}</h3>
+    <div class="line-meta">${esc(meta)}</div>${obs}
+    ${tasks}
+    <fieldset class="seg"><legend>Statut de la ligne</legend>
+      ${STATUS.map(([v, lab]) => `<label><input type="radio" name="st-${esc(L.id)}" value="${v}" data-st="${esc(L.id)}"${L.status === v ? " checked" : ""}><span>${lab}</span></label>`).join("")}
+    </fieldset>
+    <fieldset class="seg chips motifs"${motifShown ? "" : " hidden"}><legend>Motif</legend>
+      ${MOTIFS.map(([v, lab]) => `<label><input type="radio" name="m-${esc(L.id)}" value="${v}" data-motif="${esc(L.id)}"${L.motif === v ? " checked" : ""}><span>${lab}</span></label>`).join("")}
+    </fieldset>
+    <label class="visually-hidden" for="c-${esc(L.id)}">Commentaire pour ${esc(L.name)}</label>
+    <textarea id="c-${esc(L.id)}" rows="1" data-comment="${esc(L.id)}" placeholder="Commentaire (facultatif)">${esc(L.comment)}</textarea>
+  </div>`;
+}
+
+// Cases cochées → statut proposé (toutes = fait, une partie = partiel) ; un choix fait à la main n'est pas écrasé,
+// sauf quand toutes les cases sont cochées.
+function autoStatus(L) {
+  const units = unitsOf(L), done = L.tasks.reduce((n, x) => n + x.done.filter(Boolean).length, 0);
+  if (units && done === units) { L.status = "fait"; L.statusAuto = true; L.motif = null; return; }
+  if (!L.status || L.statusAuto) { L.status = done ? "partiel" : null; L.statusAuto = !!done; }
+}
+function setLineStatus(L, v) {
+  L.status = v; L.statusAuto = false;
+  if (v === "fait") { L.motif = null; for (const x of L.tasks) x.done.fill(true); }
+}
+function syncLine(L) {
+  const card = $("now-lines").querySelector(`.line-card[data-line="${CSS.escape(L.id)}"]`);
+  if (!card) return;
+  card.classList.toggle("closed", !!L.status);
+  card.querySelectorAll("input[data-st]").forEach(r => { r.checked = r.value === L.status; });
+  card.querySelectorAll("input[data-u]").forEach(c => { c.checked = !!L.tasks[+c.dataset.t].done[+c.dataset.u]; });
+  card.querySelector(".motifs").hidden = !(L.status === "partiel" || L.status === "non_fait");
+  if (L.status === "fait") card.querySelectorAll("input[data-motif]").forEach(r => { r.checked = false; });
+}
+function updateDoneBtn(t, s) {
+  const missing = linesOf(t, s).filter(l => !l.status).length;
+  $("now-done").disabled = missing > 0;
+  $("now-done-hint").textContent = missing ? `Donne un statut à chaque ligne pour valider l'arrêt (${plural(missing, "ligne")} sans statut).` : "";
+}
+
+let commentTimer;
+$("now-lines").addEventListener("change", e => {
+  const t = curTour(), el = e.target;
+  if (!t) return;
+  let L = null;
+  if (el.matches("input[data-u]")) {
+    L = lineById(t, el.dataset.l);
+    L.tasks[+el.dataset.t].done[+el.dataset.u] = el.checked;
+    autoStatus(L);
+  } else if (el.matches("input[data-st]")) {
+    L = lineById(t, el.dataset.st);
+    setLineStatus(L, el.value);
+  } else if (el.matches("input[data-motif]")) {
+    L = lineById(t, el.dataset.motif);
+    L.motif = el.value;
+  }
+  if (!L) return;
+  syncLine(L); saveStore();
+  const s = siteById(t, L.site);
+  if (s) updateDoneBtn(t, s);
+});
+$("now-lines").addEventListener("input", e => {
+  if (!e.target.matches("textarea[data-comment]")) return;
+  const t = curTour(), L = t && lineById(t, e.target.dataset.comment);
+  if (!L) return;
+  L.comment = e.target.value;
+  clearTimeout(commentTimer); commentTimer = setTimeout(saveStore, 400);
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { clearTimeout(commentTimer); saveStore(); } });
+
+function completeSite(t, day, s) {
+  s.done = true; s.doneAt = nowISO(); s.day = day.n;
+  for (const L of linesOf(t, s)) L.doneAt = s.doneAt;
+  day.done = day.done.filter(id => id !== s.id); day.done.push(s.id);
+  saveStore();
+}
+function undoSite(t, day, id) {
+  const s = siteById(t, id);
+  if (!s) return;
+  s.done = false; s.doneAt = null; s.day = null;
+  for (const L of linesOf(t, s)) L.doneAt = null;
+  day.done = day.done.filter(x => x !== id);
+  saveStore(); renderRun();
+}
+
+$("now-done").addEventListener("click", () => {
+  const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
+  if (!s) return;
+  if (linesOf(t, s).some(l => !l.status)) return;
+  completeSite(t, day, s);
+  log("arret_fait", { arret: s.name, commune: s.commune, nb_resultats: s.lineIds.length });
+  const next = currentSite(t, day);
+  renderRun();
+  toast(`« ${s.name} » terminé.` + (next ? ` Suivant : ${next.name}` : " C'était le dernier arrêt prévu."), "Annuler", () => undoSite(t, day, s.id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("now-skip").addEventListener("click", () => {
+  const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
+  if (!s) return;
+  const before = day.order.slice();
+  day.order = [...day.order.filter(id => id !== s.id), s.id];
+  saveStore(); renderRun();
+  toast(`« ${s.name} » passé : il est remis en fin de journée.`, "Annuler", () => { day.order = before; saveStore(); renderRun(); });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("run").addEventListener("click", async e => {
+  const t = curTour(), day = runDay(t);
+  if (!t || !day) return;
+  const li = e.target.closest("li[data-site]");
+  if (li && e.target.closest("[data-undo]")) { undoSite(t, day, li.dataset.site); announce("Arrêt rétabli"); return; }
+  if (li && e.target.closest("[data-now]")) {
+    const cur = currentSite(t, day), id = li.dataset.site;
+    const rest = day.order.filter(x => x !== id), at = cur ? rest.indexOf(cur.id) : rest.length;
+    rest.splice(at < 0 ? rest.length : at, 0, id);
+    day.order = rest; saveStore(); renderRun();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  if (li && e.target.closest("[data-addday]")) {
+    const cur = currentSite(t, day), id = li.dataset.site;
+    const at = cur ? day.order.indexOf(cur.id) + 1 : day.order.length;
+    day.order.splice(at, 0, id); saveStore(); renderRun();
+    toast(`Ajouté à aujourd'hui, juste après l'arrêt en cours.`);
+    return;
+  }
+  const sis = e.target.closest("[data-sister]");
+  if (sis) { openTaskDialog(t, currentSite(t, day), { quai: SISTERS[+sis.dataset.sister] }); return; }
+  if (e.target.closest("[data-addtask]")) { openTaskDialog(t, currentSite(t, day), null); return; }
+  const here = e.target.closest("[data-here]");
+  if (here) { await placeSiteHere(t, siteById(t, here.dataset.here)); return; }
+  if (e.target.closest("[data-back]")) { RUN_ENDED_DAY = null; selectView("tour"); return; }
+  if (e.target.closest("a[data-action], .coords")) onCardClick(e);
+});
+
+async function placeSiteHere(t, s) {
+  if (!s) return;
+  const p = await getPosition();
+  if (!p) { toast("Position indisponible : autorise la localisation pour cette application."); return; }
+  s.lat = p.lat; s.lon = p.lon;
+  for (const L of linesOf(t, s)) {
+    L.lat = p.lat; L.lon = p.lon; L.pos = "manuel";
+    L.flags = L.flags.filter(f => f.k !== "sans_pos");
+    L.flags.push({ k: "pos_manuel", t: `Position enregistrée sur place le ${fmtDay(nowISO())}.` });
+  }
+  t.plan = null; saveStore();
+  if (currentView === "run") renderRun(); else renderTour();
+  toast(`Position de « ${s.name} » enregistrée.`);
+}
+function getPosition() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+      () => resolve(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
+}
+
+function renderFinish(t, day, sites, doneToday) {
+  const depot = getDepot(), left = sites.length - doneToday.length;
+  if (day.ended) {
+    const dur = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
+    $("finish-title").textContent = `Journée ${day.n} terminée`;
+    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt terminé", "arrêts terminés")} sur ${sites.length}` +
+      (left ? `, ${plural(left, "reporté")} à une prochaine journée` : "") + `. Durée ${fmtMin(dur)}.` +
+      (day.paceMin ? ` Rythme mesuré : ${day.paceMin} min par arrêt (trajets déduits).` : "");
+  } else {
+    $("finish-title").textContent = "Arrêts du jour terminés";
+    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt terminé", "arrêts terminés")}. Appuie sur « Fin de journée » pour enregistrer ton rythme et préparer la suivante.`;
+  }
+  $("depot-actions").innerHTML = `<p class="line-meta">Retour au dépôt : ${esc(depot.name)}</p>` +
+    actionsHtml(navItem(depot, "Dépôt", depot.name, ""), "nav") +
+    (day.ended ? `<button type="button" class="secondary btn" data-back style="inline-size:100%;margin-top:10px">${ic("exit")}Revenir à la tournée</button>` : "");
+}
+
+function askDialog(d, okValue) {
+  return new Promise(resolve => {
+    d.returnValue = "";
+    d.addEventListener("close", () => { const ok = d.returnValue === okValue; d.returnValue = ""; resolve(ok); }, { once: true });
+    d.showModal();
+  });
+}
+
+$("end-day").addEventListener("click", async () => {
+  const t = curTour(), day = curDay(t);
+  if (!day) return;
+  const sites = daySites(t, day), done = sites.filter(s => s.done && s.day === day.n).length, left = sites.length - done;
+  $("dlg-endday-text").textContent = `${plural(done, "arrêt terminé", "arrêts terminés")} sur ${sites.length}.` +
+    (left ? ` ${left > 1 ? `Les ${left} autres retournent` : "L'autre retourne"} dans la tournée et ${left > 1 ? "seront reproposés" : "sera reproposé"} à la prochaine journée.` : "");
+  if (!await askDialog($("dlg-endday"), "end")) return;
+  endDay(t, day);
+});
+
+function endDay(t, day) {
+  day.ended = nowISO();
+  const done = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n);
+  day.nDone = done.length;
+  if (done.length >= 3) {
+    const elapsed = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
+    let travel = 0, prev = getDepot();
+    for (const s of done) { if (s.lat == null) continue; travel += leg(t, prev, s).t; prev = s; }
+    const per = (elapsed - travel) / done.length / 60;
+    if (per >= 3 && per <= 90) day.paceMin = Math.round(per);
+  }
+  const measured = t.days.filter(d => d.paceMin && d.nDone);
+  if (measured.length) {
+    const w = measured.reduce((a, d) => a + d.nDone, 0);
+    t.cfg.stopMin = Math.round(measured.reduce((a, d) => a + d.paceMin * d.nDone, 0) / w);
+    t.cfg.paceDays = measured.length;
+  }
+  t.plan = null;
+  RUN_ENDED_DAY = day.n;
+  saveStore(); renderRun();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  log("journee_terminee", { nb_resultats: done.length, arret: `${t.name} · jour ${day.n}` });
+}
+
+// ---------------------------------------------------------------- autres quais d'un arrêt + tâche ajoutée sur place
+function sistersOf(t, s) {
+  if (!s || s.lat == null || !NET.length) return [];
+  const lines = linesOf(t, s);
+  const names = lines.map(l => l.nameN || normX(l.name));
+  const codes = new Set(lines.flatMap(l => [l.code, l.net && l.net.code].filter(Boolean)));
+  const res = [];
+  for (const { q, d } of nearNet(s, 150)) {
+    if (!names.some(n => nameSim(n, q.nameN))) continue;
+    if (q.codes.some(c => codes.has(c))) continue;
+    if (lines.some(l => l.lat != null && dist(l, q) < 12)) continue;
+    if (res.some(r => dist(r, q) < 12)) continue;
+    res.push({ name: q.name, commune: q.commune, lat: q.lat, lon: q.lon, code: q.codes[0] || "", lines: q.lines, d });
+    if (res.length >= 6) break;
+  }
+  return res;
+}
+
+function prestaCatalog(t) {
+  const seen = new Map();
+  for (const p of [...(t.presta || []), ...STORE.tours.flatMap(x => x.presta || [])]) {
+    const k = `${p.c} ${p.label}`;
+    if (!seen.has(k)) seen.set(k, p);
+  }
+  return [...seen.values()];
+}
+
+let TASK_CTX = null;
+function openTaskDialog(t, s, target) {
+  if (!s) return;
+  const lines = linesOf(t, s), sis = sistersOf(t, s);
+  const opts = [
+    ...lines.map(L => ({ label: `${L.name}${L.code ? " · " + L.code : ""}${L.type ? " · " + L.type : ""}`, line: L })),
+    ...sis.map(q => ({ label: `${q.name}${q.code ? " · quai " + q.code : ""} (à ${fmtKm(q.d)})`, quai: q })),
+  ];
+  let sel = 0;
+  if (target && target.quai) {
+    const i = opts.findIndex(o => o.quai && pkey(o.quai) === pkey(target.quai));
+    if (i >= 0) sel = i; else { opts.push({ label: `${target.quai.name}${target.quai.code ? " · quai " + target.quai.code : ""}`, quai: target.quai }); sel = opts.length - 1; }
+  }
+  const cat = prestaCatalog(t);
+  TASK_CTX = { tourId: t.id, siteId: s.id, opts, cat };
+  $("dlg-task-where").textContent = `Arrêt : ${s.name}${s.commune ? " · " + s.commune : ""}`;
+  $("task-quai").innerHTML = opts.map((o, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(o.label)}</option>`).join("");
+  $("task-presta").innerHTML = cat.map((p, i) => `<option value="${i}">${esc(p.c)} ${esc(p.label)}</option>`).join("") +
+    `<option value="autre">Autre (préciser ci-dessous)</option>`;
+  $("task-qty").value = 1; $("task-note").value = "";
+  const d = $("dlg-task");
+  d.returnValue = "";
+  d.addEventListener("close", () => { if (d.returnValue === "ok") addTaskFromDialog(); d.returnValue = ""; }, { once: true });
+  d.showModal();
+}
+$("dlg-task").querySelector("form").addEventListener("submit", e => {
+  const note = $("task-note").value.trim();
+  if ($("task-presta").value === "autre" && !note && e.submitter && e.submitter.value === "ok") {
+    e.preventDefault();
+    $("task-note").setCustomValidity("Décris la tâche à faire.");
+    $("task-note").reportValidity();
+  }
+});
+$("task-note").addEventListener("input", () => $("task-note").setCustomValidity(""));
+
+function addTaskFromDialog() {
+  const ctx = TASK_CTX; TASK_CTX = null;
+  const t = curTour();
+  if (!ctx || !t || t.id !== ctx.tourId) return;
+  const s = siteById(t, ctx.siteId), o = ctx.opts[+$("task-quai").value];
+  if (!s || !o) return;
+  const pv = $("task-presta").value, note = $("task-note").value.trim();
+  const p = pv === "autre" ? null : ctx.cat[+pv];
+  if (!p && !note) { toast("Tâche non ajoutée : décris-la dans « Précision »."); return; }
+  const qty = Math.max(1, Math.min(20, parseInt($("task-qty").value, 10) || 1));
+  const task = { c: p ? p.c : "+", label: p ? p.label : note, note: p ? note : "", qty, done: Array(qty).fill(false), added: nowISO() };
+  let L = o.line;
+  if (!L) {
+    const q = o.quai;
+    L = linesOf(t, s).find(x => x.added && ((q.code && x.code === q.code) || dist(x, q) < 12));
+    if (!L) {
+      L = { id: uid(), n: t.lines.length + 1, ref: "ajout", added: true, code: (q.code || "").toUpperCase(), commune: s.commune,
+            name: q.name, nameN: normX(q.name), x: "", y: "", type: "", tasks: [], obsU: "", obsM: "", verif: "", note: "",
+            lat: q.lat, lon: q.lon, pos: "reseau", alt: null, net: { code: q.code, name: q.name, commune: q.commune, lat: q.lat, lon: q.lon, d: 0 },
+            flags: [], status: null, statusAuto: false, motif: null, comment: "", hist: [], site: s.id, addedAt: nowISO() };
+      t.lines.push(L); s.lineIds.push(L.id);
+    }
+  }
+  L.tasks.push(task);
+  if (L.status === "fait") { L.status = null; L.statusAuto = false; }
+  autoStatus(L);
+  saveStore(); renderRun();
+  toast(`Tâche ajoutée : ${L.name}${L.code ? " · " + L.code : ""}.`);
+  log("tache_ajoutee", { arret: L.name, code: L.code, action: task.c });
+}
+
+// ---------------------------------------------------------------- import du bon de commande
+async function importFile(file) {
+  let parsed;
+  try {
+    parsed = parseBDC(parseCSV(await readFileText(file)));
+  } catch (err) {
+    toast(err.message || "Fichier illisible.", null, null, 9000);
+    return;
+  }
+  if (!NET.length && busy) {                   // liste des arrêts encore en téléchargement
+    setStatus("Attente de la liste des arrêts pour placer les lignes…");
+    await Promise.race([NET_READY, sleep(60000)]);
+  }
+  for (const L of parsed.lines) resolveLine(L);
+  flagDuplicates(parsed.lines);
+  const sites = groupSites(parsed.lines);
+  const lines = parsed.lines;
+  const units = lines.reduce((n, L) => n + unitsOf(L), 0);
+  const pos = { feuille: 0, reseau: 0, nom: 0 };
+  for (const L of lines) if (L.pos) pos[L.pos] = (pos[L.pos] || 0) + 1;
+  const noPos = lines.filter(L => L.lat == null).length;
+  const toCheck = lines.filter(L => L.flags.some(f => f.k !== "vide")).length;
+  const communes = new Set(lines.map(L => norm(L.commune)).filter(Boolean)).size;
+  $("import-summary").innerHTML = [
+    `${plural(lines.length, "ligne")} dans ${plural(communes, "commune")}, ${plural(units, "unité")} de prestation`,
+    `${plural(sites.length, "arrêt")} à visiter (les lignes d'un même arrêt sont regroupées)`,
+    `Positions : ${pos.feuille} depuis la feuille, ${pos.reseau} depuis le code du réseau, ${pos.nom} depuis le nom`,
+    noPos ? `<strong>${plural(noPos, "ligne")} sans position</strong> : à placer sur place` : "",
+    toCheck ? `${plural(toCheck, "ligne")} à vérifier (détail dans la tournée)` : "",
+    NET.length ? "" : "<strong>Liste des arrêts non chargée</strong> : seules les coordonnées de la feuille sont utilisées",
+  ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
+  $("import-name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 60) || "Bon de commande";
+  if (!await askDialog($("dlg-import"), "ok")) { idleStatus(); return; }
+  const t = newTour($("import-name").value.trim() || "Bon de commande", { source: file.name, presta: parsed.presta, lines, sites });
+  STORE.tours.push(t); STORE.current = t.id; PREP = null;
+  saveStore(); renderTour(); idleStatus();
+  toast(`Tournée « ${t.name} » créée : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}.`);
+  log("import", { arret: t.name, nb_resultats: lines.length });
+}
+$("import-btn").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) importFile(f);
+});
+
+// ---------------------------------------------------------------- choix de la tournée (plusieurs bons possibles)
+function askName(title, value) {
+  return new Promise(resolve => {
+    const d = $("dlg-name"), input = $("dlg-name-input");
+    $("dlg-name-title").textContent = title;
+    input.value = value || "";
+    d.returnValue = "";
+    d.addEventListener("close", () => { const v = d.returnValue === "ok" ? input.value.trim() : ""; d.returnValue = ""; resolve(v || null); }, { once: true });
+    d.showModal();
+    input.select();
+  });
+}
+function askDelete(text) {
+  $("dlg-delete-text").textContent = text;
+  return askDialog($("dlg-delete"), "delete");
+}
+function renderListSelect() {
+  const sel = $("list-select");
+  sel.innerHTML = STORE.tours.length
+    ? STORE.tours.map(t => { const st = tourStats(t); return `<option value="${esc(t.id)}"${t === curTour() ? " selected" : ""}>${esc(t.name)} (${st.treated}/${st.total})${curDay(t) ? " — journée en cours" : ""}</option>`; }).join("")
+    : `<option value="">Aucune tournée</option>`;
+  sel.disabled = !STORE.tours.length;
+  $("list-rename").disabled = $("list-delete").disabled = !STORE.tours.length;
+}
+$("list-select").addEventListener("change", e => { STORE.current = e.target.value; PREP = null; saveStore(); renderTour(); idleStatus(); });
+$("list-new").addEventListener("click", async () => {
+  const name = await askName("Nouvelle tournée vide", `Tournée ${STORE.tours.length + 1}`);
+  if (!name) return;
+  const t = newTour(name);
+  STORE.tours.push(t); STORE.current = t.id; PREP = null; saveStore(); renderTour(); idleStatus();
+  toast(`Tournée « ${name} » créée. Ajoute des arrêts depuis l'onglet Recherche.`);
+});
+$("list-rename").addEventListener("click", async () => {
+  const t = curTour(); if (!t) return;
+  const name = await askName("Renommer la tournée", t.name);
+  if (!name) return;
+  t.name = name; saveStore(); renderTour(); idleStatus();
+});
+$("list-delete").addEventListener("click", async () => {
+  const t = curTour(); if (!t) return;
+  const ok = await askDelete(`« ${t.name} » (${plural(t.lines.length, "ligne")}, statuts et journées) sera supprimée de ce téléphone.`);
+  if (!ok) return;
+  STORE.tours = STORE.tours.filter(x => x.id !== t.id);
+  try { localStorage.removeItem(MX_PREFIX + t.id); } catch {}
+  if (MX && MX.tourId === t.id) MX = null;
+  STORE.current = STORE.tours[0] ? STORE.tours[0].id : null; PREP = null;
+  saveStore(); renderTour(); idleStatus();
+  toast(`Tournée « ${t.name} » supprimée.`);
+});
+
+// ---------------------------------------------------------------- dépôt, durée de journée, temps par arrêt
+$("depot-edit").addEventListener("click", async () => {
+  const d = getDepot();
+  $("depot-name").value = d.isDefault ? "Dépôt Urbanéo, La Seyne-sur-Mer" : d.name;
+  $("depot-coords").value = `${d.lat.toFixed(6)}, ${d.lon.toFixed(6)}`;
+  $("depot-msg").textContent = d.isDefault ? "Position actuelle : centre-ville de La Seyne-sur-Mer (à remplacer)." : "";
+  if (!await askDialog($("dlg-depot"), "ok")) return;
+  const p = parseLatLonText($("depot-coords").value);
+  if (!p) { toast("Coordonnées non reconnues. Exemple : 43.1000, 5.8830"); return; }
+  setDepot({ name: $("depot-name").value.trim() || "Dépôt", lat: p.lat, lon: p.lon });
+  const t = curTour(); if (t) t.plan = null;
+  saveStore(); renderTour();
+  toast("Dépôt enregistré. Recalcule l'itinéraire pour les temps aller-retour réels.");
+});
+$("depot-here").addEventListener("click", async () => {
+  $("depot-msg").textContent = "Localisation…";
+  const p = await getPosition();
+  if (!p) { $("depot-msg").textContent = "Position indisponible : autorise la localisation."; return; }
+  $("depot-coords").value = `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
+  $("depot-msg").textContent = `Position trouvée (précision ${Math.round(p.acc || 0)} m).`;
+});
+function onCfg(id, key, min, max) {
+  $(id).addEventListener("change", e => {
+    const t = curTour(); if (!t) return;
+    const v = parseFloat(String(e.target.value).replace(",", "."));
+    if (!Number.isFinite(v)) { e.target.value = t.cfg[key]; return; }
+    t.cfg[key] = Math.max(min, Math.min(max, v));
+    e.target.value = t.cfg[key];
+    saveStore(); renderPlanCard(t); renderPrep();
+  });
+}
+onCfg("day-hours", "dayH", 2, 14);
+onCfg("stop-min", "stopMin", 2, 90);
+$("plan-btn").addEventListener("click", async () => {
+  const t = curTour(); if (!t) return;
+  if (!navigator.onLine) toast("Hors ligne : temps estimés à vol d'oiseau.");
+  await refreshMatrix(t);
+  renderTour();
+});
+$("prep-btn").addEventListener("click", openPrep);
+$("prep-cancel").addEventListener("click", () => { PREP = null; renderPrep(); });
+$("prep-list").addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.prep;
+  if (!id || !PREP) return;
+  if (e.target.checked) PREP.sel.add(id); else PREP.sel.delete(id);
+  renderPrep();
+});
+$("start-day").addEventListener("click", () => {
+  const t = curTour();
+  if (!t || !PREP || !PREP.order || !PREP.order.length || curDay(t)) return;
+  t.days.push({ n: t.days.length + 1, date: nowISO().slice(0, 10), started: nowISO(), ended: null, order: PREP.order.slice(), done: [] });
+  PREP = null; saveStore();
+  log("journee_demarree", { arret: t.name, nb_resultats: t.days[t.days.length - 1].order.length });
+  openRun();
+});
+$("resume-day").addEventListener("click", openRun);
+$("run-exit").addEventListener("click", () => {
+  RUN_ENDED_DAY = null; selectView("tour");
+  const t = curTour();
+  if (curDay(t)) toast("Journée en pause : reprends-la depuis l'onglet Tournées.");
+});
+
+// ---------------------------------------------------------------- onglet Tournées
+function flagRowHtml(t, L) {
+  const s = siteById(t, L.site), flags = L.flags.filter(f => f.k !== "pos_manuel");
+  const acts = [];
+  if (L.lat == null) acts.push(`<button type="button" class="linkish" data-fix="here" data-line="${esc(L.id)}">Placer à ma position (sur place)</button>`);
+  if (L.alt) acts.push(`<button type="button" class="linkish" data-fix="swap" data-line="${esc(L.id)}">Utiliser plutôt la ${L.alt.src === "reseau" ? "position du réseau" : "position de la feuille"}</button>`);
+  const maps = [L.lat != null && ["position retenue", L], L.alt && ["autre position", L.alt]].filter(Boolean)
+    .map(([lab, p]) => `<a href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}" target="_blank" rel="noopener">${lab}</a>`).join(" · ");
+  return `<div class="warn-item"><strong>${esc(L.name)}</strong>
+      <span class="line-meta">${esc(prettyCommune(L.commune))} · ${L.code ? "code " + esc(L.code) : "sans code"} · bon ${esc(L.ref)}${s && s.done ? " · arrêt fait" : ""}</span>
+      ${flags.map(f => `<span class="flag">${esc(f.t)}</span>`).join("")}
+      ${maps ? `<span class="line-meta">Voir sur la carte : ${maps}</span>` : ""}
+      ${acts.join("")}</div>`;
+}
+
+function renderTour() {
+  renderListSelect();
+  const t = curTour();
+  updateTourCount();
+  $("tour-empty").hidden = !!(t && t.lines.length);
+  $("tour-empty").textContent = t ? "Tournée vide. Importe un bon de commande (CSV) ou ajoute des arrêts depuis l'onglet Recherche."
+                                  : "Aucune tournée. Importe un bon de commande (CSV) : chaque ligne devient une tâche à cocher sur place.";
+  $("tour-body").hidden = !(t && t.lines.length);
+  if (!t || !t.lines.length) { $("prep-card").hidden = true; return; }
+
+  const st = tourStats(t), rest = remainingSites(t), day = curDay(t);
+  $("tour-title").textContent = t.name;
+  const ended = t.days.filter(d => d.ended).length;
+  $("tour-days").textContent = day ? `jour ${day.n} en cours` : ended ? `${plural(ended, "journée faite", "journées faites")}` : "pas encore commencée";
+  $("st-sites").textContent = rest.length;
+  $("st-lines").textContent = `${st.treated}/${st.total}`;
+  $("st-redo").textContent = st.redo;
+  $("tour-prog").value = st.total ? st.treated / st.total : 0;
+  $("tour-prog-txt").textContent = `${plural(st.treated, "ligne traitée", "lignes traitées")} sur ${st.total}` +
+    (st.treated ? ` : ${st.fait} faite${st.fait > 1 ? "s" : ""}, ${st.partiel} partielle${st.partiel > 1 ? "s" : ""}, ${st.nonFait} non faite${st.nonFait > 1 ? "s" : ""}` : "") +
+    (st.added ? ` · dont ${plural(st.added, "ligne ajoutée", "lignes ajoutées")} sur place` : "") + ".";
+  $("resume-day").hidden = !day;
+  renderPlanCard(t);
+  renderPrep();
+
+  // À vérifier
+  const flagged = t.lines.filter(L => L.flags.some(f => f.k !== "pos_manuel"));
+  const blocking = flagged.filter(L => L.lat == null).length;
+  $("warn-box").hidden = !flagged.length;
+  $("warn-sum").textContent = `À vérifier (${flagged.length})${blocking ? ` · ${blocking} sans position` : ""}`;
+  $("warn-list").innerHTML = flagged.sort((a, b) => (b.lat == null) - (a.lat == null) || a.n - b.n).map(L => flagRowHtml(t, L)).join("");
+
+  // À reprendre
+  const redo = t.lines.filter(L => isTreated(L) && isRedo(L));
+  $("redo-box").hidden = !redo.length;
+  $("redo-sum").textContent = `À reprendre (${redo.length})`;
+  $("redo-list").innerHTML = redo.map(L => `<div class="warn-item"><strong>${esc(L.name)}</strong>
+      <span class="line-meta">${esc(prettyCommune(L.commune))}${L.code ? " · code " + esc(L.code) : ""} · ${esc(lineStatusText(L))}</span>
+      ${L.comment ? `<span class="flag">« ${esc(L.comment)} »</span>` : ""}
+      <button type="button" class="linkish" data-redo="${esc(L.id)}">Remettre dans la tournée</button></div>`).join("");
+
+  // Journées
+  $("days-box").hidden = !t.days.length;
+  $("days-sum").textContent = `Journées (${t.days.length})`;
+  $("days-list").innerHTML = `<ul class="mini">${t.days.map(d => {
+    const n = d.ended ? (d.nDone || 0) : d.done.length;
+    const dur = d.ended ? ` · ${fmtMin((Date.parse(d.ended) - Date.parse(d.started)) / 1000)}` : "";
+    return `<li><span class="n">J${d.n}</span><span class="txt">${esc(fmtDay(d.started))}${d.ended ? "" : " · en cours"}
+      <small>${plural(n, "arrêt fait", "arrêts faits")} sur ${d.order.length}${dur}${d.paceMin ? ` · ${d.paceMin} min/arrêt` : ""}</small></span></li>`;
+  }).join("")}</ul>`;
+
+  // Arrêts restants (ordre du circuit)
+  const plan = plannable(t).length ? currentPlan(t) : { order: [] };
+  const rank = new Map(plan.order.map((id, i) => [id, i]));
+  const restSorted = rest.slice().sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e9) - (rank.has(b.id) ? rank.get(b.id) : 1e9) || a.name.localeCompare(b.name, "fr"));
+  $("rest-sum").textContent = `Arrêts restants (${rest.length})`;
+  $("rest-list").innerHTML = `<ul class="mini">${restSorted.map((s, i) => `<li><span class="n">${i + 1}</span><span class="txt">${esc(s.name)}
+      <small>${esc(s.commune)} · ${esc(siteSummary(t, s))}${s.lat == null ? " · position manquante" : ""}</small></span></li>`).join("")}</ul>`;
+}
+
+$("panel-tour").addEventListener("click", async e => {
+  const t = curTour(); if (!t) return;
+  const fix = e.target.closest("[data-fix]");
+  if (fix) {
+    const L = lineById(t, fix.dataset.line); if (!L) return;
+    if (fix.dataset.fix === "swap" && L.alt) {
+      const cur = { lat: L.lat, lon: L.lon, src: L.pos === "reseau" ? "reseau" : "feuille" };
+      L.lat = L.alt.lat; L.lon = L.alt.lon; L.pos = L.alt.src; L.alt = cur;
+      const s = siteById(t, L.site), ls = linesOf(t, s).filter(x => x.lat != null);
+      s.lat = ls.reduce((a, x) => a + x.lat, 0) / ls.length; s.lon = ls.reduce((a, x) => a + x.lon, 0) / ls.length;
+      L.flags = L.flags.filter(f => f.k !== "choix");
+      L.flags.push({ k: "choix", t: `Position changée à la main : ${L.pos === "reseau" ? "réseau" : "feuille"}.` });
+      t.plan = null; saveStore(); renderTour();
+      toast("Position modifiée. Recalcule l'itinéraire pour mettre à jour les temps de trajet.");
+    } else if (fix.dataset.fix === "here") {
+      await placeSiteHere(t, siteById(t, L.site));
+    }
+    return;
+  }
+  const redo = e.target.closest("[data-redo]");
+  if (redo) {
+    const L = lineById(t, redo.dataset.redo); if (!L) return;
+    L.hist.push({ at: nowISO(), status: L.status, motif: L.motif, comment: L.comment });
+    L.status = null; L.statusAuto = false; L.motif = null; L.doneAt = null;
+    const s = siteById(t, L.site);
+    if (s) { s.done = false; s.doneAt = null; s.day = null; }
+    saveStore(); renderTour();
+    toast(`« ${L.name} » remis dans la tournée.`);
+  }
+});
+
+// ---------------------------------------------------------------- arrêt ajouté depuis la recherche
+const quaiKey = (name, lat, lon) => `${norm(name)}|${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
+const manualLine = (t, key) => t && t.lines.find(L => L.manual && L.key === key);
+const inCurrent = key => !!manualLine(curTour(), key);
+function toggleStop(item) {
+  let t = curTour();
+  if (!t) { t = newTour("Ma tournée"); STORE.tours.push(t); STORE.current = t.id; }
+  const ex = manualLine(t, item.key);
+  if (ex) {
+    if (ex.status) { toast("Cet arrêt a déjà un statut : il reste dans la tournée."); return; }
+    const s = siteById(t, ex.site);
+    t.lines = t.lines.filter(L => L !== ex);
+    if (s) { s.lineIds = s.lineIds.filter(id => id !== ex.id); if (!s.lineIds.length) t.sites = t.sites.filter(x => x !== s); }
+    for (const d of t.days) { d.order = d.order.filter(id => siteById(t, id)); d.done = d.done.filter(id => siteById(t, id)); }
+    toast(`Retiré de « ${t.name} » : ${item.name}`);
+    log("tournee", { action: "retrait", arret: item.name, commune: item.commune, code: item.codes });
+  } else {
+    const L = { id: uid(), n: t.lines.length + 1, ref: "recherche", manual: true, key: item.key, code: String(item.codes || "").split(" / ")[0] || "",
+                commune: item.commune || "", name: item.name, nameN: normX(item.name), x: "", y: "", type: "", tasks: [], obsU: "", obsM: "",
+                verif: "", note: "", lat: item.lat, lon: item.lon, pos: "reseau", alt: null, net: null, flags: [],
+                status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null, addedAt: nowISO() };
+    t.lines.push(L);
+    let s = t.sites.find(x => !x.done && x.lat != null && linesOf(t, x).some(o => o.lat != null && sameSite(o, L)));
+    if (s) s.lineIds.push(L.id);
+    else { s = makeSite([L]); t.sites.push(s); }
+    L.site = s.id;
+    const day = curDay(t);
+    if (day && !day.order.includes(s.id)) {
+      const cur = currentSite(t, day), at = cur ? day.order.indexOf(cur.id) + 1 : day.order.length;
+      day.order.splice(at, 0, s.id);
+      toast(`Ajouté à la journée en cours, après l'arrêt en cours : ${item.name}`);
+    } else toast(`Ajouté à « ${t.name} » : ${item.name}`);
+    log("tournee", { action: "ajout", arret: item.name, commune: item.commune, code: item.codes });
+  }
+  t.plan = null; saveStore();
+}
+
+// ---------------------------------------------------------------- affichage d'un arrêt : coordonnées + navigation
+function actionsHtml(it, mode = "view") {
+  const ll = `${it.lat},${it.lon}`;
+  const logData = esc(JSON.stringify({ arret: it.name, commune: it.commune, code: it.codes }));
+  const gm = mode === "nav"
+    ? `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`
+    : `https://www.google.com/maps/search/?api=1&query=${ll}`;
+  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">
+      ${ic("pin")}<span>${ll}</span><span class="tip">${ic("copy")}<span>Copier</span></span></button>
+    <div class="actions">
+      <a class="gm" data-action="google_maps" data-log="${logData}" href="${gm}" target="_blank" rel="noopener">${ic("nav")}Google Maps</a>
+      <a class="wz" data-action="waze" data-log="${logData}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">${ic("nav")}Waze</a>
+    </div>`;
+}
+const copyTimers = new WeakMap();
+async function copyCoords(b) {
+  const tip = b.querySelector(".tip");
+  clearTimeout(copyTimers.get(b));
+  let ok = true;
+  try { await navigator.clipboard.writeText(b.dataset.ll); } catch { ok = false; }
+  b.toggleAttribute("data-copied", ok);
+  tip.innerHTML = ok ? `${ic("check")}<span>Copié</span>` : "<span>Copie impossible</span>";
+  announce(ok ? "Coordonnées copiées" : "Copie impossible");
+  copyTimers.set(b, setTimeout(() => { b.removeAttribute("data-copied"); tip.innerHTML = `${ic("copy")}<span>Copier</span>`; }, 2000));
+}
+
+// ---------------------------------------------------------------- vues : Recherche / Tournées / Journée en cours
+let currentView = "search";
+function selectView(name) {
+  currentView = name;
+  const tabView = name === "run" ? "tour" : name;
+  for (const [id, panel] of [["tab-search", "panel-search"], ["tab-tour", "panel-tour"]]) {
+    const on = id === "tab-" + tabView;
+    $(id).setAttribute("aria-selected", on ? "true" : "false");
+    $(id).toggleAttribute("focusgroupstart", on);
+    $(panel).hidden = !on || name === "run";
+  }
+  $("run").hidden = name !== "run";
+  $("tabs").hidden = name === "run";
+  $("search-bar").hidden = name !== "search";
+  if (name === "tour") renderTour();
+  if (name === "run") renderRun();
+  if (name === "search") run();
+  idleStatus();
+  window.scrollTo(0, 0);
+}
+$("tab-search").addEventListener("click", () => selectView("search"));
+$("tab-tour").addEventListener("click", () => selectView("tour"));
+$("tabs").addEventListener("keydown", e => {
+  if ("focusGroup" in HTMLElement.prototype) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = currentView === "search" ? "tour" : "search";
+  selectView(next); $("tab-" + next).focus();
+});
+
+// Entrée dans un champ d'une boîte de dialogue = bouton principal (et pas « Annuler », premier bouton du formulaire)
+for (const d of document.querySelectorAll("dialog")) {
+  d.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing || !e.target.matches("input")) return;
+    const form = d.querySelector("form"), ok = form && form.querySelector("button.ok");
+    if (!ok) return;
+    e.preventDefault();
+    if (form.requestSubmit) form.requestSubmit(ok); else ok.click();
+  });
+}
+
+// ---------------------------------------------------------------- résultats de recherche
+function tourBtnInner(item) {
+  const t = curTour(), name = esc(t ? t.name : "Ma tournée");
+  return inCurrent(item.key) ? `${ic("check")}<span>Dans « ${name} » (retirer)</span>` : `${ic("plus")}<span>Ajouter à « ${name} »</span>`;
+}
+function tourBtnHtml(item) {
+  return `<button type="button" class="tour-btn btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inCurrent(item.key)}">${tourBtnInner(item)}</button>`;
+}
+function render(groups, fuzzy, codeQ) {
+  const el = $("results");
+  if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
+  const shown = groups.slice(0, MAX_GROUPS);
+  el.innerHTML = (fuzzy ? '<div class="empty" style="padding:4px">Résultats approchés (orthographe corrigée)</div>' : "") +
+    shown.map(g => `
+    <div class="card">
+      <div class="title">${esc(g.name)}</div>
+      <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " · " + esc(g.insee.slice(0,2)) : ""}</div>
+      <div class="badges">
+        ${g.tad.size ? `<span class="b tad">Sur appel : ${esc([...g.tad].join(", "))}</span>` : ""}
+        ${[...g.networks].map(n => `<span class="b${n === "OpenStreetMap" ? " osm" : n === "Ajout manuel" ? " man" : ""}">${esc(n)}</span>`).join("")}
+      </div>
+      ${g.quais.map((p, i) => {
+        const item = { key: quaiKey(g.name, p.lat, p.lon), name: g.name, commune: g.commune, insee: g.insee,
+                       lat: p.lat, lon: p.lon, codes: p.codes.join(" / "), lines: p.lines || "" };
+        const m = codeQ && p.codes.includes(codeQ);
+        return `<div class="quai${m ? " match" : ""}">
+          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
+          ${actionsHtml(item)}
+          ${tourBtnHtml(item)}
+        </div>`;
+      }).join("")}
+    </div>`).join("") +
+    (groups.length > MAX_GROUPS ? `<div class="empty">${groups.length - MAX_GROUPS} autres résultats — précise ta recherche (ex. ajoute la commune).</div>` : "");
+}
+function run() {
+  if (!GROUPS.length || currentView !== "search") return;
+  const q = qEl.value;
+  if (!norm(q)) { $("results").innerHTML = ""; idleStatus(); return; }
+  let r = search(q, false), fuzzy = false;
+  if (!r.length) { r = search(q, true); fuzzy = r.length > 0; }
+  setStatus(`${r.length} résultat${r.length > 1 ? "s" : ""}`);
+  const qN = norm(q), isCode = /^\d{3,}$/.test(qN);
+  render(r, fuzzy, isCode ? qN : "");
+  queueSearchLog({ recherche: q.trim(), mode: isCode ? "code" : "nom", nb_resultats: r.length, approche: fuzzy ? "oui" : "non" });
+}
+function onCardClick(e) {
+  const a = e.target.closest("a[data-action]");
+  if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
+  const tb = e.target.closest("[data-tour]");
+  if (tb) {
+    const item = JSON.parse(tb.dataset.tour);
+    toggleStop(item);
+    for (const b of $("results").querySelectorAll("[data-tour]")) {
+      const it = JSON.parse(b.dataset.tour);
+      b.setAttribute("aria-pressed", inCurrent(it.key)); b.innerHTML = tourBtnInner(it);
+    }
+    return;
+  }
+  const b = e.target.closest(".coords");
+  if (!b) return;
+  flushSearchLog();
+  log("action", { action: "copier_coordonnees", recherche: qEl.value.trim(), ...JSON.parse(b.dataset.log) });
+  copyCoords(b);
+}
+$("results").addEventListener("click", onCardClick);
+
+let timer;
+qEl.addEventListener("input", () => { clearEl.hidden = qEl.value.length === 0; clearTimeout(timer); timer = setTimeout(run, 120); });
+qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });
+clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clearEl.hidden = true; run(); qEl.focus(); });
+
+// ---------------------------------------------------------------- démarrage
+updateTourCount();
+if (curTour() && curDay(curTour())) openRun();          // journée en cours : on la reprend directement
+else if (curTour()) selectView("tour");
+start().then(() => { if (currentView === "tour") renderTour(); });
+</script>
+</body>
+</html>

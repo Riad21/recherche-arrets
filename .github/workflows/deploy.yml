@@ -48,6 +48,12 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp -r v2/. site/v2/
           cp logo-urbaneo.png site/v2/ 2>/dev/null || true
+      - name: Générer la V3 (tournées sur plusieurs jours, même liste d'arrêts que la V2)
+        run: |
+          mkdir -p site/v3
+          cp -r v3/. site/v3/
+          cp site/v2/stops.json site/v2/stops-meta.json site/v3/
+          cp logo-urbaneo.png site/v3/ 2>/dev/null || true
       - name: Tester la V2 (WebKit = moteur d'iOS, Chromium = Android)
         continue-on-error: true
         timeout-minutes: 12
@@ -62,6 +68,21 @@ jobs:
           echo '## Tests V2' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat tests-out/sortie.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Tester la V3 (WebKit = moteur d'iOS, Chromium = Android)
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          mkdir -p tests-out/v3
+          pip install -q playwright
+          timeout 300 python -m playwright install --with-deps webkit chromium > tests-out/v3/installation.txt 2>&1 || echo "installation incomplète"
+          rm -rf /tmp/testsite3 && cp -r site /tmp/testsite3
+          nohup python tests/slow_server.py /tmp/testsite3 8769 > /dev/null 2>&1 &
+          sleep 2
+          timeout 420 python -u tests/test_v3.py http://127.0.0.1:8769/v3/ tests-out/v3 tous 2>&1 | tee tests-out/v3/sortie.txt || true
+          echo '## Tests V3' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat tests-out/v3/sortie.txt >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Archiver les données dans le dépôt (dossier data/)
         run: |

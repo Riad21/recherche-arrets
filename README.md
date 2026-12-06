@@ -31,3 +31,20 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Données : GTFS RTCM + Mistral + Zou! (limités au 13, 83 et Pertuis) + OSM 13/83/Pertuis, archivées dans `data/v2/`
 - Tests : `tests/test_v2.py` (Playwright, WebKit = iOS et Chromium = Android) lancés à chaque publication, résultats dans `data/tests/`
 - Modifier `v2/index.html` → augmenter `VERSION` dans `v2/sw.js` pour forcer la mise à jour sur les téléphones
+
+## V3 — tournées sur plusieurs jours à partir d'un bon de commande
+
+- `v3/index.html` : import d'un bon de commande en CSV (séparateur `;`, UTF-8 ou Windows-1252), fait **dans le
+  téléphone** : le fichier n'est envoyé nulle part et aucun bon de commande n'est mis dans ce dépôt
+- Colonnes reconnues : code, commune, nom de l'arrêt, X/Y (virgule ou point, colonnes inversées, degrés-minutes-secondes),
+  type de mobilier, observations ; chaque colonne « `5.14 Plexi poteau` » (numéro + libellé) devient une prestation ;
+  la ligne TOTAL est ignorée
+- Rapprochement avec la liste des arrêts (même fichier que la V2) : position par le code quand la feuille n'en a pas,
+  alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
+- Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases), statut par ligne
+  (fait / partiel / non fait), motif, commentaire ; « autres quais » de l'arrêt (réseau, < 150 m) avec ajout de tâche
+- Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
+  grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
+  (algorithme « split ») selon la durée de journée et le temps moyen par arrêt ; ce temps est mesuré à chaque fin de journée
+- Stockage séparé de la V1/V2 : localStorage `ra3_*`, caches `arrets-v3-*`, service worker limité à `/v3/`
+- Tests : `tests/test_v3.py` (bon de commande synthétique, OSRM simulé), résultats dans `data/tests/v3/`
