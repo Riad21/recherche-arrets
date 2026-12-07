@@ -252,7 +252,7 @@
  {
   "test": "android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
   "ok": true,
-  "detail": "6 arrêts, 3 trajet(s), 4 tuile(s)"
+  "detail": "6 arrêts, 4 trajet(s), 4 tuile(s)"
  },
  {
   "test": "android : carte en plein écran (arrêt touché → nom et tâches)",
@@ -292,7 +292,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 03 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position)",
@@ -306,8 +306,8 @@
  },
  {
   "test": "android : grand texte : l'écran de la journée suit le réglage et ne déborde pas",
-  "ok": false,
-  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": [\"texte coupé #coords « 43.525539,4.962468Copier »\"]}"
+  "ok": true,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": []}"
  },
  {
   "test": "android : carte de la journée en plein écran",
@@ -432,12 +432,12 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_mx_mxduh4ywl4hj, ra3_tours, ra3_device, ra3_guide"
+  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_mx_mxdura7yluyo, ra3_osrm, ra3_tours, ra3_device, ra3_guide"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.5.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.5.1"
  },
  {
   "test": "android : hors ligne, journée et liste disponibles",
@@ -671,8 +671,8 @@
  },
  {
   "test": "ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
-  "ok": false,
-  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": [\"#tab-search « Recherche » 244–394\"]}"
+  "ok": true,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": []}"
  },
  {
   "test": "ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)",
@@ -762,7 +762,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 04 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position)",
@@ -776,8 +776,8 @@
  },
  {
   "test": "ios : grand texte : l'écran de la journée suit le réglage et ne déborde pas",
-  "ok": false,
-  "detail": "{\"ratio\": 1.5, \"over\": 1, \"bad\": [\"texte coupé #coords « 43.525539,4.962468Copier »\"]}"
+  "ok": true,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": []}"
  },
  {
   "test": "ios : carte de la journée en plein écran",
@@ -902,12 +902,12 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_depot, ra3_trajets, ra3_mx_mxduhi3olpwl, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_mx_mxdurnkcl480, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.5.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.5.1"
  },
  {
   "test": "ios : hors ligne, journée et liste disponibles",

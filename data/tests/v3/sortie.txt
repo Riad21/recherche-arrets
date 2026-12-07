@@ -49,7 +49,7 @@
   ✓ android : coût du choix affiché (jours et route, par rapport à Auto) — Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto).
   ✓ android : choix de la ville gardé après rechargement
   ✓ android : « Auto » rétablit l'ordre automatique
-  ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 3 trajet(s), 4 tuile(s)
+  ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 4 trajet(s), 4 tuile(s)
   ✓ android : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | Remplacement plexi ×2
   ✓ android : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement) — [[23, 140, 44, 259, 117], [148, 264, 44, 259, 117], [272, 389, 44, 259, 117]]
   ✓ android : heure de retour du jour modifiable — 3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h.
@@ -57,10 +57,10 @@
   ✓ android : arrêts du jour ajoutés / retirés à la main
   ✓ android : premier arrêt choisi par le technicien
   ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 03 (pause non comptée) · fin prévue 9 h
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h
   ✓ android : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position) — {"encours": ["1. Foin de Craux (en cours)"], "trajet": true, "depot": 1, "position": 1}
   ✓ android : prestations en mots dans « Ensuite » — 2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte
-  ✗ android : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": ["texte coupé #coords « 43.525539,4.962468Copier »"]}
+  ✓ android : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
   ✓ android : carte de la journée en plein écran
   ✓ android : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ android : tâche ajoutée sur l'autre quai (2 cases à cocher)
@@ -85,8 +85,8 @@
   ✓ android : ligne « non faite » dans « À refaire » — 1
   ✓ android : journée 1 enregistrée
   ✓ android : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 13 sur 16
-  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_mx_mxduh4ywl4hj, ra3_tours, ra3_device, ra3_guide
-  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.0
+  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_mx_mxdura7yluyo, ra3_osrm, ra3_tours, ra3_device, ra3_guide
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.1
   ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ android : aucun emoji dans l'interface
@@ -134,7 +134,7 @@
   ✓ ios : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
   ✓ ios : journée proposée (part du bon) — 6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36
   ✓ ios : prestations écrites en mots dans la liste (pas de codes) — Pose affiche · Nettoyage vitre · Remplacement plexi
-  ✗ ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": ["#tab-search « Recherche » 244–394"]}
+  ✓ ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
   ✓ ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide) — [3, 1]
   ✓ ios : chaque journée prend le plus d'arrêts possible — [6, 3]
   ✓ ios : « Auto » essaie chaque ville de départ et garde la plus courte
@@ -152,10 +152,10 @@
   ✓ ios : arrêts du jour ajoutés / retirés à la main
   ✓ ios : premier arrêt choisi par le technicien
   ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 04 (pause non comptée) · fin prévue 9 h
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h
   ✓ ios : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position) — {"encours": ["1. Foin de Craux (en cours)"], "trajet": true, "depot": 1, "position": 1}
   ✓ ios : prestations en mots dans « Ensuite » — 2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte
-  ✗ ios : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 1, "bad": ["texte coupé #coords « 43.525539,4.962468Copier »"]}
+  ✓ ios : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
   ✓ ios : carte de la journée en plein écran
   ✓ ios : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ ios : tâche ajoutée sur l'autre quai (2 cases à cocher)
@@ -180,8 +180,8 @@
   ✓ ios : ligne « non faite » dans « À refaire » — 1
   ✓ ios : journée 1 enregistrée
   ✓ ios : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 13 sur 16
-  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_depot, ra3_trajets, ra3_mx_mxduhi3olpwl, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device
-  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.0
+  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_mx_mxdurnkcl480, ra3_horaires, ra3_device
+  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.1
   ✓ ios : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ ios : aucun emoji dans l'interface
@@ -189,4 +189,4 @@
   ✓ ios : contraste du texte suffisant (WCAG AA, 9 écrans)
   ✓ ios : aucune erreur JavaScript
 
-185/188 vérifications réussies
+188/188 vérifications réussies

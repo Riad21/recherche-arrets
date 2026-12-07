@@ -14,13 +14,13 @@
   ✓ android : arrêt validé (1 / 3)
   ✓ android : tournée reprise après fermeture de l'app
   ✓ android : arrêt passé gardé dans « Ensuite »
-  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 22:30.
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 22:38.
   ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
   ✓ android : hors ligne — listes conservées
   ✓ android : aucune erreur JavaScript
 == webkit (iPhone 13 Pro)
-  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 51 % (0,8 Mo / 1,6 Mo)
+  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,6 Mo)
   ✓ ios : liste disponible hors ligne — Liste du 07/12/2026 · 9 608 arrêts · disponible hors ligne
   ✓ ios : recherche par nom
   ✓ ios : recherche par code
@@ -35,7 +35,7 @@
   ✓ ios : arrêt validé (1 / 3)
   ✓ ios : tournée reprise après fermeture de l'app
   ✓ ios : arrêt passé gardé dans « Ensuite »
-  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 22:31.
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 22:38.
   ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
   ✓ ios : hors ligne — listes conservées
