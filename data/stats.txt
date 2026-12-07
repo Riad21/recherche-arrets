@@ -32,7 +32,19 @@ Sources GTFS…
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : rectangle autour du 13
-  ✓ Overpass https://overpass-api.de/api/interpreter
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
+  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter (essai 1) : HTTP Error 504: Gateway Timeout
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 2) : HTTP Error 502: Bad Gateway
+  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 2) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 2) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter (essai 2) : HTTP Error 504: Gateway Time-out
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 3) : HTTP Error 502: Bad Gateway
+  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 3) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 3) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter (essai 3) : HTTP Error 504: Gateway Time-out
+  ⚠ OSM indisponible : réutilisation de la dernière sauvegarde (data/osm_snapshot.json)
   ✓ OpenStreetMap : 21196 arrêts lus, 3865 absents des données officielles ajoutés
 Communes…
   ↓ communes_13.geojson
@@ -43,7 +55,7 @@ Communes…
   ↓ communes_05.geojson
   ↓ communes_06.geojson
 
-14156 arrêts écrits dans site/stops.json (version 803fc3ebfadc)
+14156 arrêts écrits dans site/stops.json (version a2e7e17dc350)
   sans commune trouvée : 53
   repérés « sur appel » : 291
   non desservis (aucun horaire) : 73

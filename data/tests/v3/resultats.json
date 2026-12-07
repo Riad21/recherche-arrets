@@ -207,7 +207,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : autre quai proposé (31902)",
@@ -292,7 +292,7 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxcg8k8ol5kh, ra3_device"
+  "detail": "ra3_mx_mxdf183oli0r, ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device"
  },
  {
   "test": "android : caches propres à la V3",
@@ -527,7 +527,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : autre quai proposé (31902)",
@@ -612,7 +612,7 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_mx_mxcg8tkcl2yo, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_mx_mxdf1hebl27c, ra3_trajets, ra3_depot, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",

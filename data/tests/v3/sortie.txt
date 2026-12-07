@@ -40,7 +40,7 @@
   ✓ android : arrêts du jour ajoutés / retirés à la main
   ✓ android : premier arrêt choisi par le technicien
   ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h
   ✓ android : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ android : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ android : pas de choix de statut à faire sur l'écran d'arrêt
@@ -57,7 +57,7 @@
   ✓ android : progression du bon mise à jour — 3/12
   ✓ android : ligne « non faite » dans « À refaire » — 1
   ✓ android : journée 1 enregistrée
-  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxcg8k8ol5kh, ra3_device
+  ✓ android : clés de stockage propres à la V3 — ra3_mx_mxdf183oli0r, ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device
   ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.3.0
   ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
@@ -105,7 +105,7 @@
   ✓ ios : arrêts du jour ajoutés / retirés à la main
   ✓ ios : premier arrêt choisi par le technicien
   ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 31 (pause non comptée) · fin prévue 9 h
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h
   ✓ ios : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ ios : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ ios : pas de choix de statut à faire sur l'écran d'arrêt
@@ -122,7 +122,7 @@
   ✓ ios : progression du bon mise à jour — 3/12
   ✓ ios : ligne « non faite » dans « À refaire » — 1
   ✓ ios : journée 1 enregistrée
-  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_mx_mxcg8tkcl2yo, ra3_horaires, ra3_device
+  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxdf1hebl27c, ra3_trajets, ra3_depot, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device
   ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.3.0
   ✓ ios : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
