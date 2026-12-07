@@ -60,7 +60,7 @@
   .author { font-size:calc(12rem / 17); color:#cfe0ee; }
 
   .tabs { display:flex; gap:4px; margin:0 0 8px; }
-  [role="tab"] { position:relative; flex:1; border:0; background:none; color:#cfe0ee; padding:6px 4px; font-weight:600; }
+  [role="tab"] { position:relative; flex:1; border:0; background:none; color:#cfe0ee; padding:6px 4px; font-weight:600; font-size:min(1rem, 20px); }
   [role="tab"][aria-selected="true"] { color:#fff; }
   [role="tab"][aria-selected="true"]::after { content:""; position:absolute; inset:auto 12% 0; border-block-end:3px solid #fff; border-radius:2px; }
   .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:calc(13rem / 17); }
@@ -107,6 +107,8 @@
   .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:var(--ok-bg); border-radius:0; padding-bottom:8px; }
   .lines { font-size:calc(13rem / 17); color:var(--mute); margin-bottom:6px; }
   .coords { display:flex; align-items:center; gap:8px; font-family:ui-monospace,Menlo,monospace; font-size:calc(14rem / 17); background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
+  .coords { flex-wrap:wrap; }
+  .coords > span:not(.tip) { min-inline-size:0; overflow-wrap:anywhere; }
   .coords .tip { margin-left:auto; font-family:system-ui,-apple-system,sans-serif; font-size:calc(13rem / 17); color:var(--mute); display:inline-flex; align-items:center; gap:4px; }
   .coords[data-copied] .tip { color:var(--ok); }
   .actions { display:flex; gap:8px; margin-top:8px; }
@@ -322,7 +324,7 @@
   .map-box.tall { block-size:240px; margin-bottom:6px; }
   .map-box .map, .map-full { inline-size:100%; block-size:100%; background:#e8eef4; }
   .map-open { position:absolute; z-index:1001; top:8px; right:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
-              background:#fff; color:var(--ink); font-weight:600; font-size:calc(14rem / 17); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+              background:#fff; color:var(--ink); font-weight:600; font-size:min(calc(14rem / 17), 18px); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
   /* Leaflet charge sa feuille de style après celle-ci : sélecteurs un cran plus précis pour garder la main */
   :is(.map, .map-full).leaflet-container { font:inherit; }
   :is(.map, .map-full).leaflet-container .leaflet-control-attribution { font-size:10px; line-height:1.4; }
@@ -378,7 +380,7 @@
   .help-btn:focus-visible { outline:3px solid #8cc4ec; outline-offset:2px; }
   .cancel-day { display:block; margin:10px auto 0; color:var(--danger); }
   .map-locate { position:absolute; z-index:1001; top:8px; left:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
-                background:#fff; color:var(--ink); font-weight:600; font-size:calc(14rem / 17); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+                background:#fff; color:var(--ink); font-weight:600; font-size:min(calc(14rem / 17), 18px); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
   .leaflet-marker-icon.map-pin.cur { background:var(--ok); box-shadow:0 0 0 4px rgb(21 128 61 / .3), 0 1px 3px rgb(0 0 0 / .45); }
   .lg.cur { background:var(--ok); inline-size:16px; block-size:16px; }
   .lg.me { background:#2563eb; }
@@ -945,7 +947,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.5.0";
+const APP_VERSION = "3.5.1";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
