@@ -14,6 +14,8 @@ données (rien d'écrit pour la V1 / V2), absence d'emoji.
 V3.3 : journées remplies dans l'ordre, « Commencer par » une ville (gardé après rechargement), cartes (Leaflet
 chargé à la demande, tuiles et trajets servis par tests/server_v3.py, plein écran, carte du bon par journée),
 champs d'heure sans chevauchement, « Premier arrêt » dans « Modifier la journée », carte hors ligne.
+V3.4 : « Travaux du bon » (totaux par prestation, vitres additionnées, reste à faire, carte d'une prestation),
+contrôle de la ligne TOTAL, remarques regroupées, coût du choix de ville, « Auto » qui essaie chaque ville de départ.
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -104,6 +106,8 @@ def run(p, engine):
     page.wait_for_selector("#dlg-import[open]")
     summary = page.inner_text("#import-summary")
     check(f"{tag} : résumé d'import", "11 lignes" in summary and "arrêt" in summary, summary.replace("\n", " | "))
+    check(f"{tag} : import : gros postes et écart avec la ligne TOTAL", "Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4" in summary
+          and "1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes" in summary and "4.5 Pose affiche : 5 annoncés, 4 sur les lignes" in summary)
     page.screenshot(path=str(OUT / f"{engine}_1_import.png"))
     page.click("#dlg-import button.ok")
     page.wait_for_selector("#today-card:not([hidden])")
@@ -131,6 +135,39 @@ def run(p, engine):
     page.click("#warn-sum")
     check(f"{tag} : liste « À vérifier » affichée", page.locator("#warn-list .warn-item").count() >= 8)
     page.screenshot(path=str(OUT / f"{engine}_2_bon.png"), full_page=True)
+
+    # 2c. Travaux du bon : quantités par prestation, remarques, carte d'une prestation
+    page.click("#works-box summary")
+    wk = page.evaluate("""() => ({ titre: document.getElementById('works-title').textContent, tete: document.getElementById('works-head').textContent,
+        lignes: [...document.querySelectorAll('#works-list .work-row')].map(b => b.innerText.replace(/\\s+/g, ' ').trim()),
+        texte: document.getElementById('works-list').textContent })""")
+    check(f"{tag} : « Travaux du bon » : total de chaque prestation", wk["titre"] == "Travaux du bon (16 unités)"
+          and wk["tete"] == "Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4"
+          and [x.split(" · ")[0] for x in wk["lignes"][:3]] == ["Nettoyage vitre 1.1", "Remplacement plexi 2.3", "Pose affiche 4.5"], " | ".join(wk["lignes"]))
+    check(f"{tag} : remarques de la feuille et écart TOTAL dans la carte", "affiche manquante" in wk["texte"] and "1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes" in wk["texte"])
+    grp = page.evaluate("""() => {
+        const L = (label, qty, site) => ({ site, tasks: [{ c: "7.1", label, qty, done: Array(qty).fill(false) }] });
+        const g = workRows([L("AB vitre de fond pleine", 3, "a"), L("AB vitre retour", 1, "b"), L("Plexi poteau", 2, "c"),
+                            L("Pose de sérigraphies", 4, "d"), L("Changement connecteurs spécifique Nem Flex led 3", 1, "e")]);
+        return { abris: g.get("Abris").map(r => `${r.label} ${r.qty} ${r.detail || ""}`.trim()), poteaux: g.get("Poteaux").map(r => r.label),
+                 seri: g.get("Sérigraphies").map(r => r.label), autres: g.get("Autres").map(r => r.label),
+                 court: shortLabel("Changement de la tête entière sur poteau (500*500)", "Poteaux"), ch: workGroup("AB fond de CH PVC"),
+                 hut: workGroup("Changement vitre face arrière ou latérale HUT") };
+    }""")
+    check(f"{tag} : rangement poteaux / abris / sérigraphies, vitres additionnées", grp == {"abris": ["Vitres 4 Fond pleine 3 · Retour 1"], "poteaux": ["Plexi poteau"],
+          "seri": ["Pose de sérigraphies"], "autres": ["Changement connecteurs spécifique Nem Flex led 3"], "court": "Tête entière", "ch": "Abris", "hut": "Abris"}, json.dumps(grp, ensure_ascii=False))
+    want = page.evaluate("""() => { const w = WORKS.find(x => x.label === 'Remplacement plexi'), byId = new Map(curTour().sites.map(s => [s.id, s]));
+        return [...w.sites].filter(([id, n]) => n > 0 && byId.get(id) && byId.get(id).lat != null && !byId.get(id).done).map(([, n]) => String(n)).sort(); }""")
+    page.locator("#works-list .work-row", has_text="Remplacement plexi").click()
+    page.wait_for_selector("#dlg-map[open]")
+    page.wait_for_function(f"document.querySelectorAll('#map-full .map-pin').length === {len(want)}", timeout=10000)
+    got = sorted(page.eval_on_selector_all("#map-full .map-pin", "els => els.map(e => e.textContent)"))
+    check(f"{tag} : toucher une prestation : ses arrêts sur la carte (chiffre = quantité)", got == want and page.inner_text("#dlg-map-title") == "Remplacement plexi",
+          f"{len(got)} arrêts · {' '.join(got)}")
+    page.screenshot(path=str(OUT / f"{engine}_2c_travaux_carte.png"))
+    page.click("#map-close")
+    page.wait_for_function("!document.getElementById('dlg-map').open")
+    page.locator("#works-box").screenshot(path=str(OUT / f"{engine}_2c_travaux.png"))
 
     # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
     hdr = page.evaluate("""() => {
@@ -215,6 +252,9 @@ def run(p, engine):
         return { jours: p.days.map(d => d.length), plein: p.days.slice(0, -1).every((d, i) => cost([...d, p.days[i + 1][0]]) > p.budgets[i]) };
     }""")
     check(f"{tag} : chaque journée prend le plus d'arrêts possible", full["plein"] and len(full["jours"]) >= 2, str(full["jours"]))
+    ms = page.evaluate("""() => { const t = curTour(), a = computePlan(t, 0, null);
+        return [...cityCounts(t).keys()].every(c => { const p = computePlan(t, 0, c); return a.days.length < p.days.length || (a.days.length === p.days.length && a.drive <= p.drive + 1); }); }""")
+    check(f"{tag} : « Auto » essaie chaque ville de départ et garde la plus courte", ms)
 
     # 7b. « Commencer par » une ville : ses arrêts passent en premier dans tout le bon, choix gardé
     chips = page.eval_on_selector_all("#city-row .chip", "els => els.map(e => e.dataset.city)")
@@ -227,6 +267,8 @@ def run(p, engine):
     k = oc["bon"].count("Miramas")
     check(f"{tag} : Miramas choisi : ses arrêts passent en premier (bon et journée)", k >= 2 and oc["bon"][:k] == ["Miramas"] * k and oc["jour"][:k] == ["Miramas"] * k,
           " > ".join(oc["jour"]))
+    cost = page.inner_text("#city-cost")
+    check(f"{tag} : coût du choix affiché (jours et route, par rapport à Auto)", cost.startswith("Miramas d'abord :") and "sur tout le bon (par rapport à Auto)." in cost, cost)
     page.screenshot(path=str(OUT / f"{engine}_3a_ville.png"), full_page=True)
     page.reload()
     page.wait_for_selector("#today-card:not([hidden])")
@@ -396,6 +438,8 @@ def run(p, engine):
     check(f"{tag} : progression du bon mise à jour", page.inner_text("#st-lines") == f"{treated}/12", page.inner_text("#st-lines"))
     check(f"{tag} : ligne « non faite » dans « À refaire »", page.inner_text("#st-redo") == "1", page.inner_text("#st-redo"))
     check(f"{tag} : journée 1 enregistrée", "J1" in page.text_content("#days-list"))
+    wt = page.text_content("#works-title")
+    check(f"{tag} : « Travaux du bon » : reste à faire après la journée", wt.startswith("Travaux du bon : reste ") and wt.endswith(" sur 16"), wt)
 
     # 13. Isolement : rien d'écrit pour la V1 / V2
     keys = page.evaluate("Object.keys(localStorage)")

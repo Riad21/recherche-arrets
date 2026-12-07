@@ -46,7 +46,15 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   les arrêts les plus proches), « Bon » (calendrier prévu avec sa carte, à vérifier, à refaire, journées, réglages repliés)
   et « Recherche »
 - « Commencer par » : la ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
-  choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto »
+  choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto ». Sous les villes,
+  le coût du choix par rapport à « Auto » (journées, minutes de route sur tout le bon). « Auto » essaie la boucle la plus
+  courte et chaque ville en premier, et garde le moins de journées puis le moins de route (idée « et si… ? » reprise
+  d'OptiGuide, sans modèle de langage : on relance l'optimisation et on compare)
+- « Travaux du bon » (onglet Bon, et gros postes dès l'import) : quantité de chaque prestation de la feuille, rangée par
+  poteaux / abris / sérigraphies / autres d'après le libellé, vitres additionnées avec le détail par type, reste à faire
+  pendant la tournée ; toucher une ligne ouvre la carte de ses arrêts (chiffre = quantité restante). Remarques de la
+  Métropole et d'Urbanéo regroupées quand le texte est identique. Ligne TOTAL de la feuille contrôlée (total de page ou
+  général) : un écart est signalé à l'import et dans la carte
 - Les temps de trajet se calculent tout seuls (import, changement de dépôt, retour du réseau) ; plus de bouton à toucher
 - Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases) puis « Terminé ».
   Statut déduit : tout coché = fait ; sinon « Qu'est-ce qui bloque ? » demande un motif (et un commentaire) seulement

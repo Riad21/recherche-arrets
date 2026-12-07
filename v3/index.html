@@ -345,6 +345,21 @@
   .map-full { flex:1 1 auto; min-block-size:0; }
   .map-dlg .map-legend { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
   .leaflet-container .leaflet-popup-content { font-size:14px; line-height:1.4; margin:10px 14px; }
+  .map-bar h1 { overflow-wrap:anywhere; }
+  .city-cost { margin:0 0 2px; }
+
+  /* ---- Travaux du bon : quantités par prestation ---- */
+  details.box > summary small { display:block; margin-top:2px; font-weight:400; font-size:13px; line-height:1.35; color:var(--mute); }
+  .w-group { margin:12px 0 2px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--mute); }
+  .works { list-style:none; margin:0; padding:0; }
+  .works li + li { border-top:1px solid var(--line); }
+  .work-row { display:flex; align-items:center; gap:10px; inline-size:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; padding:8px 2px; }
+  .w-txt { flex:1; min-inline-size:0; font-size:15px; }
+  .w-txt small { display:block; font-size:12.5px; line-height:1.35; color:var(--mute); }
+  .w-n { flex:none; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .w-n.ok { font-size:14px; color:var(--ok); }
+  .w-x { flex:none; font-size:14px; font-weight:600; color:var(--mute); }
+  .w-more { display:block; margin:2px 0 0; text-align:left; font-size:14px; }
 </style>
 </head>
 <body>
@@ -422,6 +437,7 @@
       <div class="cities" id="today-cities" role="group" aria-labelledby="cities-label" hidden>
         <p class="cities-label" id="cities-label">Commencer par</p>
         <div class="chip-row" id="city-row"></div>
+        <p class="hint city-cost" id="city-cost" hidden></p>
       </div>
       <div class="map-box" id="today-map-box" hidden>
         <div class="map" id="today-map"></div>
@@ -482,6 +498,8 @@
         <p class="hint" id="tour-prog-txt"></p>
         <button type="button" class="secondary btn wide" id="export-btn"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Envoyer le compte rendu (CSV)</button>
       </div>
+
+      <details class="box" id="works-box" hidden><summary><span id="works-title">Travaux du bon</span><small id="works-head"></small></summary><div id="works-list"></div></details>
 
       <div class="card" id="plan-card">
         <h3 class="card-h">Calendrier prévu</h3>
@@ -662,7 +680,7 @@
   </div>
   <div class="chip-row map-days" id="map-days" role="group" aria-label="Journée à afficher" hidden></div>
   <div class="map-full" id="map-full"></div>
-  <p class="map-legend" id="map-legend" hidden><span><i class="lg pin"></i>Journée choisie (dans l'ordre)</span><span><i class="lg rest"></i>Autres arrêts à faire</span><span><i class="lg done"></i>Faits</span></p>
+  <p class="map-legend" id="map-legend" hidden></p>
 </dialog>
 
 <dialog id="dlg-endday" aria-labelledby="dlg-endday-title">
@@ -861,7 +879,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.3.0";
+const APP_VERSION = "3.4.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1268,12 +1286,20 @@ function parseBDC(rows) {
     if (m.name != null && (m.code != null || m.commune != null)) { h = i; map = m; break; }
   }
   if (h < 0) throw new Error("Colonnes non reconnues : il faut au moins « Nom de l'arrêt » et « Code » ou « Commune » sur la ligne d'en-tête.");
-  const lines = [];
+  const lines = [], totals = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i];
     const get = k => map[k] != null ? String(r[map[k]] ?? "").trim() : "";
     const name = get("name"), code = get("code"), commune = get("commune");
-    if ([name, code, commune].some(v => /^total\b/i.test(v))) continue;     // ligne TOTAL du bon
+    if ([name, code, commune, String(r[0] ?? "").trim()].some(v => /^total\b/i.test(v))) {      // ligne TOTAL : gardée pour contrôler les sommes
+      const q = {};
+      for (const p of map.presta) {
+        const n = parseInt(String(r[p.col] ?? "").replace(/\s/g, ""), 10);
+        if (Number.isFinite(n)) q[prestaKey(p)] = n;
+      }
+      if (Object.keys(q).length) totals.push({ at: lines.length, q });
+      continue;
+    }
     if (!name && !code) continue;
     const tasks = [];
     for (const p of map.presta) {
@@ -1291,7 +1317,32 @@ function parseBDC(rows) {
     });
   }
   if (!lines.length) throw new Error("Aucune ligne d'arrêt trouvée sous les en-têtes.");
-  return { presta: map.presta.map(p => ({ c: p.c, label: p.label })), lines };
+  return { presta: map.presta.map(p => ({ c: p.c, label: p.label })), lines, totals };
+}
+// Deux prestations peuvent partager un numéro (ex. « 7.1 AB vitre de fond pleine » et « 7.1 AB vitre retour »)
+const prestaKey = p => `${p.c}|${p.label}`;
+// Contrôle des lignes TOTAL : chacune doit égaler la somme des lignes depuis le TOTAL précédent (total de page)
+// ou depuis le début (total général) ; sinon l'écart est signalé avec la somme la plus proche.
+function checkTotals(lines, totals) {
+  const sum = (from, to) => {
+    const m = {};
+    for (const L of lines.slice(from, to)) for (const k of L.tasks) m[prestaKey(k)] = (m[prestaKey(k)] || 0) + k.qty;
+    return m;
+  };
+  const gaps = [];
+  let prev = 0;
+  for (const T of totals || []) {
+    const page = sum(prev, T.at), all = sum(0, T.at);
+    for (const [key, want] of Object.entries(T.q)) {
+      const a = page[key] || 0, b = all[key] || 0;
+      if (want !== a && want !== b) {
+        const [c, ...rest] = key.split("|");
+        gaps.push({ c, label: rest.join("|"), want, got: Math.abs(want - a) <= Math.abs(want - b) ? a : b });
+      }
+    }
+    prev = T.at;
+  }
+  return gaps;
 }
 
 // ---------------------------------------------------------------- position de chaque ligne + rapprochement avec le réseau
@@ -1751,8 +1802,8 @@ function loopOrder(t, start, sites, end) {    // ordre le plus court : start →
   return solveLoop(dur).map(k => sites[k - 1]);
 }
 // Grand circuit : la ville choisie d'abord (on en sort par l'arrêt le plus proche du reste), puis le reste au plus court
-function planOrder(t, sites) {
-  const depot = getDepot(), city = startCity(t);
+function planOrder(t, sites, city) {
+  const depot = getDepot();
   const inCity = city ? sites.filter(s => cityOf(s) === city) : [];
   if (!inCity.length || inCity.length === sites.length) return loopOrder(t, depot, sites, depot);
   const rest = sites.filter(s => cityOf(s) !== city);
@@ -1763,7 +1814,16 @@ function planOrder(t, sites) {
 function orderDay(t, sites, firstId) {     // ordre du jour : premier arrêt imposé si choisi, sinon la ville choisie d'abord
   const first = firstId ? sites.find(s => s.id === firstId) : null;
   if (first) return [first, ...orderFrom(t, first, sites.filter(s => s !== first))];
-  return planOrder(t, sites);
+  return planOrder(t, sites, startCity(t));
+}
+// Grands circuits candidats, gardés en mémoire tant que les arrêts restants, le dépôt et la matrice ne changent pas
+let ORDERS = { sig: "", m: new Map() };
+function giantOrder(t, sites, city) {
+  const sig = [t.id, pkey(getDepot()), getMX(t).at || "", sites.map(s => s.id).join(",")].join("|");
+  if (ORDERS.sig !== sig) ORDERS = { sig, m: new Map() };
+  const k = city || "";
+  if (!ORDERS.m.has(k)) ORDERS.m.set(k, planOrder(t, sites, city));
+  return ORDERS.m.get(k);
 }
 function orderFrom(t, start, sites) {         // depuis un arrêt donné, puis retour au dépôt
   if (start.lat == null) return sites.slice();
@@ -1777,20 +1837,47 @@ function dayStats(t, sites) {
   return { travel, km, service, total: travel + service, est };
 }
 
-function computePlan(t, firstBudget) {
+// Plan du bon. Ville choisie : elle d'abord. Auto : la boucle la plus courte et chaque ville en premier sont essayées
+// (idée « et si… ? » d'OptiGuide : on relance l'optimisation et on compare), on garde le moins de journées puis le moins de route.
+function computePlan(t, firstBudget, cityArg) {
   const sites = plannable(t), depot = getDepot();
   if (!sites.length) return { order: [], days: [], dates: [], est: false };
   const cal = planDays(t, sites.length);
   if (firstBudget) cal[0] = { ...cal[0], budget: firstBudget };
-  const order = planOrder(t, sites);
-  const { dur, est } = costMatrix(t, [depot, ...order, depot]);
-  const segs = splitDays(order.map((_, i) => i + 1), dur, cal.map(c => c.budget), t.cfg.stopMin * 60);
+  const budgets = cal.map(c => c.budget), svc = t.cfg.stopMin * 60;
+  const city = cityArg !== undefined ? cityArg : startCity(t);
+  let best = null;
+  for (const c of city ? [city] : [null, ...cityCounts(t).keys()]) {
+    const order = giantOrder(t, sites, c);
+    const { dur, est } = costMatrix(t, [depot, ...order, depot]);
+    const segs = splitDays(order.map((_, i) => i + 1), dur, budgets, svc), end = dur.length - 1;
+    let drive = 0;
+    for (const d of segs) { drive += dur[0][d[0]] + dur[d[d.length - 1]][end]; for (let i = 1; i < d.length; i++) drive += dur[d[i - 1]][d[i]]; }
+    if (!best || segs.length < best.segs.length || (segs.length === best.segs.length && drive < best.drive - 60)) best = { order, segs, drive, est, from: c };
+  }
+  const { order, segs, drive, est, from } = best;
   return { order: order.map(s => s.id), days: segs.map(d => d.map(k => order[k - 1].id)),
-           dates: segs.map((_, i) => cal[i].date.toISOString()), budgets: segs.map((_, i) => cal[i].budget), est };
+           dates: segs.map((_, i) => cal[i].date.toISOString()), budgets: segs.map((_, i) => cal[i].budget), est, drive, from };
 }
-const planSig = t => {
+// Ordre automatique (pour comparer avec la ville choisie), en mémoire
+let AUTO_PLAN = { sig: "", plan: null };
+function autoPlan(t) {
+  const sig = t.id + "|" + planSig(t, "");
+  if (AUTO_PLAN.sig !== sig) AUTO_PLAN = { sig, plan: computePlan(t, 0, null) };
+  return AUTO_PLAN.plan;
+}
+function cityCostText(t) {      // « Miramas d'abord : même nombre de jours, +12 min de route sur tout le bon »
+  const city = startCity(t);
+  if (!city) return "";
+  const mine = currentPlan(t), auto = autoPlan(t);
+  const dd = mine.days.length - auto.days.length, dm = Math.round((mine.drive - auto.drive) / 60);
+  const days = dd > 0 ? `${plural(dd, "jour")} de plus` : dd < 0 ? `${plural(-dd, "jour")} de moins` : "même nombre de jours";
+  const route = Math.abs(dm) < 3 ? "presque autant de route" : dm > 0 ? `+${fmtMin(dm * 60)} de route` : `${fmtMin(-dm * 60)} de route en moins`;
+  return `${city} d'abord : ${days}, ${route} sur tout le bon (par rapport à Auto).`;
+}
+const planSig = (t, city = startCity(t) || "") => {
   const h = hoursOf(new Date());
-  return [pkey(getDepot()), t.cfg.stopMin, startCity(t) || "", getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
+  return [pkey(getDepot()), t.cfg.stopMin, city, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
     h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
 };
 function currentPlan(t) {
@@ -1960,6 +2047,9 @@ function renderCities(t) {      // « Commencer par » : Auto + les villes qui o
     names.map(c => `<button type="button" class="chip" data-city="${esc(c)}" aria-pressed="${c === city}" aria-label="${esc(c)}, ${plural(counts.get(c), "arrêt")}">${esc(c)} <span class="k">${counts.get(c)}</span></button>`).join("");
   const on = row.querySelector('[aria-pressed="true"]');
   if (on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, on.offsetLeft - 12);
+  const cost = $("city-cost");
+  cost.textContent = city && names.length > 1 ? cityCostText(t) : "";
+  cost.hidden = !cost.textContent;
 }
 
 function renderEditor(t, d, sites, tm) {
@@ -2658,12 +2748,17 @@ async function drawPlanMap(t, plan) {
 }
 
 // ---------------------------------------------------------------- carte en plein écran (zoom, arrêts touchables)
-let FULL_MODE = "day";
+let FULL_MODE = "day", FULL_SET = null;
+const LEGEND_PLAN = '<span><i class="lg pin"></i>Journée choisie (dans l\'ordre)</span><span><i class="lg rest"></i>Autres arrêts à faire</span><span><i class="lg done"></i>Faits</span>';
+function openSetMap(title, sites, qty) {     // arrêts d'une prestation ou d'une remarque (« Travaux du bon »)
+  FULL_SET = { title, sites, qty };
+  openMap("set");
+}
 async function openMap(mode) {
   const t = curTour();
   if (!t) return;
   FULL_MODE = mode;
-  $("dlg-map-title").textContent = mode === "plan" ? "Carte du bon" : "Carte de la journée";
+  $("dlg-map-title").textContent = mode === "plan" ? "Carte du bon" : mode === "set" ? FULL_SET.title : "Carte de la journée";
   const dlg = $("dlg-map");
   if (!dlg.open) dlg.showModal();
   let Lf;
@@ -2688,6 +2783,27 @@ function drawFullMap(refit) {
     const days = $("map-days");
     days.hidden = plan.days.length < 2;
     days.innerHTML = plan.days.map((d, i) => `<button type="button" class="chip" data-day="${i}" aria-pressed="${i === PLAN_HL}">J${i + 1}<span class="k">${esc(fmtDay(plan.dates[i]))}</span></button>`).join("");
+    $("map-legend").innerHTML = LEGEND_PLAN;
+    $("map-legend").hidden = false;
+  } else if (FULL_MODE === "set" && FULL_SET) {
+    // la prestation choisie : à faire (épingle, chiffre = quantité restante), faite (gris), autres arrêts (petits points)
+    const byId = new Map(t.sites.map(s => [s.id, s])), todo = [], done = [];
+    for (const [sid, n] of FULL_SET.sites) {
+      const s = byId.get(sid);
+      if (s && s.lat != null) (n > 0 && !s.done ? todo : done).push([s, n]);
+    }
+    for (const s of t.sites) if (s.lat != null && !FULL_SET.sites.has(s.id))
+      Lf.circleMarker(ll(s), { radius: 3.5, color: "#fff", weight: 1, fillColor: MAP_COLORS.done, fillOpacity: 1, className: "map-dot other", interactive: false }).addTo(M.group);
+    for (const [s] of done)
+      Lf.circleMarker(ll(s), { radius: 5.5, color: "#fff", weight: 1.5, fillColor: MAP_COLORS.rest, fillOpacity: 1, className: "map-dot done" }).bindPopup(popupHtml(t, s, 0)).addTo(M.group);
+    for (const [s, n] of todo)
+      Lf.marker(ll(s), { icon: Lf.divIcon({ className: "map-pin", html: FULL_SET.qty ? String(n) : "", iconSize: [28, 28] }), title: s.name, keyboard: true })
+        .bindPopup(popupHtml(t, s, 0)).addTo(M.group);
+    const depot = getDepot();
+    Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [28, 28] }), title: depot.name, keyboard: false, interactive: false }).addTo(M.group);
+    fitPts = (todo.length ? todo : done).map(x => x[0]);
+    $("map-days").hidden = true;
+    $("map-legend").innerHTML = `<span><i class="lg pin"></i>${todo.length} à faire${FULL_SET.qty ? " (chiffre = quantité)" : ""}</span><span><i class="lg rest"></i>${done.length} fait${done.length > 1 ? "s" : ""}</span><span><i class="lg done"></i>Autres arrêts</span>`;
     $("map-legend").hidden = false;
   } else {
     const d = !curDay(t) && plannable(t).length ? ensureDraft(t) : null;
@@ -2714,6 +2830,124 @@ for (const [id, mode] of [["today-map-box", "day"], ["plan-map-frame", "plan"]])
   $(id).addEventListener("click", e => { if (!e.target.closest("a")) openMap(mode); });
 }
 
+// ---------------------------------------------------------------- travaux du bon : combien de plexis, de vitres, de sérigraphies…
+// Quantités de la feuille par prestation, rangées par mobilier d'après le libellé (poteaux, abris, sérigraphies, autres),
+// vitres additionnées avec le détail par type, reste à faire pendant la tournée. Toucher une ligne ouvre la carte de ses
+// arrêts (chiffre = quantité restante). Les remarques de la feuille sont regroupées quand le texte est identique.
+const plainTxt = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const WORK_GROUPS = [["Poteaux", /poteau/], ["Abris", /(^|[^a-z])(ab|abri|abris|hut)([^a-z]|$)|cadre horaire/], ["Sérigraphies", /serigraph/]];
+const workGroup = label => { const n = plainTxt(label); for (const [g, re] of WORK_GROUPS) if (re.test(n)) return g; return "Autres"; };
+const isVitre = label => { const n = plainTxt(label); return /vitre/.test(n) && !/nettoy|lavage/.test(n); };
+const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function shortLabel(label, group) {         // « Changement de la tête entière sur poteau (500*500) » → « Tête entière »
+  let s = label.replace(/^(AB|Changement(\s+de\s+la|\s+des|\s+de|\s+du)?)\s+/i, "").replace(/\s*\([^)]*\)\s*/g, " ");
+  if (group === "Poteaux") s = s.replace(/\s+(de\s+|sur\s+)?poteau\b/i, "");
+  if (group === "vitre") s = s.replace(/^vitres?\s+(de\s+)?/i, "");
+  return capFirst(s.trim()) || label;
+}
+function worksOf(lines) {
+  const m = new Map();
+  for (const L of lines) for (const k of L.tasks) {
+    if (k.added) continue;                                        // ajouts sur place : comptés à part
+    const key = prestaKey(k);
+    let w = m.get(key);
+    if (!w) m.set(key, w = { key, c: k.c, label: k.label, group: workGroup(k.label), qty: 0, done: 0, sites: new Map() });
+    const d = k.done.filter(Boolean).length, sid = L.site || L.id;
+    w.qty += k.qty; w.done += d;
+    w.sites.set(sid, (w.sites.get(sid) || 0) + k.qty - d);     // reste par arrêt, pour la carte
+  }
+  return [...m.values()];
+}
+function workRows(lines) {                  // Map groupe → lignes (plus grosse quantité d'abord)
+  const items = worksOf(lines), vit = items.filter(w => isVitre(w.label)).sort((a, b) => b.qty - a.qty);
+  const groups = new Map(["Poteaux", "Abris", "Sérigraphies", "Autres"].map(g => [g, []]));
+  for (const w of items) if (!(vit.length > 1 && vit.includes(w))) groups.get(w.group).push(w);
+  if (vit.length > 1) {
+    const sites = new Map();
+    for (const w of vit) for (const [k, n] of w.sites) sites.set(k, (sites.get(k) || 0) + n);
+    groups.get(vit[0].group).push({ key: "vitres", label: "Vitres", c: [...new Set(vit.map(w => w.c))].join(", "),
+      detail: vit.map(w => `${shortLabel(w.label, "vitre")} ${w.qty}`).join(" · "),
+      qty: vit.reduce((a, w) => a + w.qty, 0), done: vit.reduce((a, w) => a + w.done, 0), sites });
+  }
+  for (const arr of groups.values()) arr.sort((a, b) => b.qty - a.qty || a.label.localeCompare(b.label, "fr"));
+  return groups;
+}
+function worksHeadline(lines, remaining) {  // les gros postes : « Fond de cadre poteau 155 · … · Vitres 12 »
+  const rows = [...workRows(lines).values()].flat().map(r => ({ r, n: remaining ? r.qty - r.done : r.qty })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+  const top = rows.slice(0, 4), v = rows.find(x => x.r.key === "vitres" || isVitre(x.r.label));
+  if (v && !top.includes(v)) top.push(v);
+  return top.map(x => `${capFirst(x.r.label)} ${x.n}`).join(" · ");
+}
+function remarksOf(lines, field) {
+  const m = new Map();
+  for (const L of lines) {
+    const txt = String(L[field] || "").trim();
+    if (!txt) continue;
+    const k = plainTxt(txt).replace(/\s+/g, " ");
+    let r = m.get(k);
+    if (!r) m.set(k, r = { text: txt, n: 0, sites: new Map() });
+    r.n++;
+    const sid = L.site || L.id;
+    r.sites.set(sid, (r.sites.get(sid) || 0) + 1);
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.text.localeCompare(b.text, "fr"));
+}
+
+let WORKS = [];                // éléments affichés (index = data-work)
+const WORKS_OPEN = new Set();  // groupes dépliés par le technicien
+const WORK_ROWS = 2;           // lignes détaillées par groupe avant le résumé « Serrure 6 · Porte 4… »
+function renderWorks(t) {
+  const groups = workRows(t.lines), all = [...groups.values()].flat();
+  const units = all.reduce((a, w) => a + w.qty, 0), left = all.reduce((a, w) => a + w.qty - w.done, 0);
+  $("works-box").hidden = !units;
+  if (!units) return;
+  $("works-title").textContent = left < units ? `Travaux du bon : reste ${left} sur ${units}` : `Travaux du bon (${plural(units, "unité")})`;
+  $("works-head").textContent = left ? worksHeadline(t.lines, true) : "Tout est fait.";
+  WORKS = [];
+  const add = w => WORKS.push(w) - 1;
+  const row = w => {
+    const i = add(w), rest = w.qty - w.done;
+    const meta = [w.c, plural(w.sites.size, "arrêt"), w.done ? `${w.done} fait${w.done > 1 ? "s" : ""} sur ${w.qty}` : ""].filter(Boolean).join(" · ");
+    return `<li><button type="button" class="work-row" data-work="${i}"><span class="w-txt">${esc(capFirst(w.label))}<small>${w.detail ? esc(w.detail) + "<br>" : ""}${esc(meta)}</small></span>` +
+      `<span class="w-n${rest ? "" : " ok"}">${rest || "Fait"}</span></button></li>`;
+  };
+  let html = "";
+  const gap = t.totalGap || [];
+  if (gap.length) html += `<p class="flag">Écart avec la ligne TOTAL de la feuille : ${gap.slice(0, 4).map(g => `${esc(g.c)} ${esc(g.label)} : ${g.want} annoncés, ${g.got} sur les lignes`).join(" ; ")}${gap.length > 4 ? "…" : ""}.</p>`;
+  html += `<p class="hint">Touche une ligne pour voir où c'est sur la carte.</p>`;
+  for (const [g, arr] of groups) {
+    if (!arr.length) continue;
+    const open = WORKS_OPEN.has(g) || arr.length <= WORK_ROWS + 1;
+    const rest = open ? [] : arr.slice(WORK_ROWS);
+    html += `<h4 class="w-group">${g}</h4><ul class="works">${(open ? arr : arr.slice(0, WORK_ROWS)).map(row).join("")}</ul>`;
+    if (rest.length) {
+      const txt = rest.map(w => `${shortLabel(w.label, g)} ${w.qty - w.done}`).join(" · ");
+      html += `<button type="button" class="linkish w-more" data-wgroup="${esc(g)}" aria-label="Afficher les ${rest.length} autres prestations : ${esc(txt)}">${esc(txt)}</button>`;
+    }
+  }
+  for (const [field, title] of [["obsM", "Remarques de la Métropole"], ["obsU", "Remarques Urbanéo"]]) {
+    const rs = remarksOf(t.lines, field);
+    if (!rs.length) continue;
+    const open = WORKS_OPEN.has(field) || rs.length <= 6, shown = open ? rs : rs.slice(0, 5);
+    html += `<h4 class="w-group">${title} · ${plural(rs.reduce((a, r) => a + r.n, 0), "ligne")}</h4><ul class="works">${shown.map(r => {
+      const i = add({ label: r.text, sites: r.sites, remark: true });
+      return `<li><button type="button" class="work-row" data-work="${i}"><span class="w-txt">${esc(r.text)}</span>${r.n > 1 ? `<span class="w-x">×${r.n}</span>` : ""}</button></li>`;
+    }).join("")}</ul>`;
+    if (!open) html += `<button type="button" class="linkish w-more" data-wgroup="${field}">Voir les ${rs.length - 5} autres remarques</button>`;
+  }
+  const added = t.lines.reduce((a, L) => a + L.tasks.filter(k => k.added).reduce((x, k) => x + k.qty, 0), 0);
+  if (added) html += `<p class="hint">Et ${plural(added, "unité ajoutée", "unités ajoutées")} sur place (dans le compte rendu).</p>`;
+  $("works-list").innerHTML = html;
+}
+$("works-list").addEventListener("click", e => {
+  const t = curTour();
+  if (!t) return;
+  const more = e.target.closest("[data-wgroup]");
+  if (more) { WORKS_OPEN.add(more.dataset.wgroup); renderWorks(t); return; }
+  const b = e.target.closest("[data-work]"), w = b && WORKS[+b.dataset.work];
+  if (w) openSetMap(w.remark ? `Remarque : ${w.label}` : capFirst(w.label), w.sites, !w.remark);
+});
+
 // ---------------------------------------------------------------- import du bon de commande
 async function importFile(file) {
   let parsed;
@@ -2737,8 +2971,11 @@ async function importFile(file) {
   const noPos = lines.filter(L => L.lat == null).length;
   const toCheck = lines.filter(L => L.flags.some(f => f.k !== "vide")).length;
   const communes = new Set(lines.map(L => norm(L.commune)).filter(Boolean)).size;
+  const head = worksHeadline(lines), gap = checkTotals(lines, parsed.totals);
   $("import-summary").innerHTML = [
     `${plural(lines.length, "ligne")} dans ${plural(communes, "commune")}, ${plural(units, "unité")} de prestation`,
+    head ? `<strong>Travaux</strong> : ${esc(head)}` : "",
+    gap.length ? `<strong>Écart avec la ligne TOTAL</strong> : ${gap.slice(0, 3).map(g => `${esc(g.c)} ${esc(g.label)} : ${g.want} annoncés, ${g.got} sur les lignes`).join(" ; ")}${gap.length > 3 ? "…" : ""}` : "",
     `${plural(sites.length, "arrêt")} à visiter (les lignes d'un même arrêt sont regroupées)`,
     `Positions : ${pos.feuille} depuis la feuille, ${pos.reseau} depuis le code du réseau, ${pos.nom} depuis le nom`,
     noPos ? `<strong>${plural(noPos, "ligne")} sans position</strong> : à placer sur place` : "",
@@ -2747,7 +2984,7 @@ async function importFile(file) {
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
   $("import-name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 60) || "Bon de commande";
   if (!await askDialog($("dlg-import"), "ok")) { idleStatus(); return; }
-  const t = newTour($("import-name").value.trim() || "Bon de commande", { source: file.name, presta: parsed.presta, lines, sites });
+  const t = newTour($("import-name").value.trim() || "Bon de commande", { source: file.name, presta: parsed.presta, lines, sites, totalGap: gap });
   STORE.tours.push(t); STORE.current = t.id; EDITING = false;
   saveStore();
   selectView("today");
@@ -3033,6 +3270,7 @@ function renderTour() {
   $("tour-prog-txt").textContent = `${plural(st.treated, "ligne traitée", "lignes traitées")} sur ${st.total}` +
     (st.treated ? ` : ${st.fait} faite${st.fait > 1 ? "s" : ""}, ${st.partiel} partielle${st.partiel > 1 ? "s" : ""}, ${st.nonFait} non faite${st.nonFait > 1 ? "s" : ""}` : "") +
     (st.added ? ` · dont ${plural(st.added, "ligne ajoutée", "lignes ajoutées")} sur place` : "") + "." + (day ? " Journée en cours : onglet Aujourd'hui." : "");
+  renderWorks(t);
   renderPlanCard(t);
 
   // À vérifier
