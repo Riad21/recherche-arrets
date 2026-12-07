@@ -59,11 +59,23 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases) puis « Terminé ».
   Statut déduit : tout coché = fait ; sinon « Qu'est-ce qui bloque ? » demande un motif (et un commentaire) seulement
   pour les mobiliers incomplets. « Maintenant » sur un arrêt suivant recalcule la suite à partir de lui.
-  « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche
+  « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche. Carte de la journée en
+  cours : arrêt en cours en vert, la suite numérotée, arrêts faits en gris, point bleu de la position (si la localisation
+  est autorisée, demandée au démarrage de la journée), « Ma position », plein écran
+- Garde-fous contre les erreurs : « Annuler » pendant 10 s après « Terminé » ou « Passer », « Rouvrir » sur un arrêt fait ;
+  un 2e appui dans les 0,6 s qui suivent une validation est ignoré ; valider à plus de 300 m de l'arrêt (et à plus de
+  2 fois la précision du GPS) demande « Es-tu au bon arrêt ? » ; heures impossibles refusées avec un message ; un bon déjà
+  importé est reconnu (empreinte des lignes) ; « Annuler la journée » remet ses arrêts à faire, « Rétablir » pendant 10 s
+- Prise en main (intérimaires) : guide en 3 écrans au premier lancement, bouton « ? » pour le revoir ; prestations écrites
+  en mots dans les listes ; bouton technique rangé dans les réglages ; le texte suit la taille choisie dans le téléphone
+  (Dynamic Type sur iPhone, tailles en `rem`) ; noms lus par VoiceOver / TalkBack et contrastes vérifiés par les tests
 - Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   remplies dans l'ordre (chacune prend le plus d'arrêts que ses horaires permettent, la dernière reçoit le reste ; le
-  « split » au moins de journées reste en garde-fou) selon le temps moyen par arrêt, mesuré à chaque fin de journée
+  « split » au moins de journées reste en garde-fou) selon le temps moyen par arrêt, mesuré à chaque fin de journée.
+  Pendant l'optimisation, passer d'une ville à une autre coûte 10 min de plus (`TOWN_PENALTY`) : les arrêts d'une ville
+  restent ensemble au lieu d'être coupés sur plusieurs journées (cas de Fos-sur-Mer, traversée deux fois à cause du
+  cul-de-sac de Port-Saint-Louis) ; les temps affichés restent les vrais temps de route
 - Horaires par jour de la semaine (départ / retour au dépôt / pause, clé `ra3_horaires`, par défaut lun.–jeu. 6 h 30–14 h 30
   avec 30 min de pause, ven. 7 h–12 h) : chaque journée du découpage a sa propre durée ; ceux du jour se changent à la préparation
 - Dépôt par défaut : dépôt Urbanéo de La Seyne-sur-Mer (43.1165564, 5.8559871), modifiable

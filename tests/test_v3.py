@@ -16,6 +16,10 @@ chargé à la demande, tuiles et trajets servis par tests/server_v3.py, plein é
 champs d'heure sans chevauchement, « Premier arrêt » dans « Modifier la journée », carte hors ligne.
 V3.4 : « Travaux du bon » (totaux par prestation, vitres additionnées, reste à faire, carte d'une prestation),
 contrôle de la ligne TOTAL, remarques regroupées, coût du choix de ville, « Auto » qui essaie chaque ville de départ.
+V3.5 : une ville n'est plus coupée en deux (pénalité de changement de ville), carte de la journée en cours (arrêt en cours,
+faits en gris, point bleu), heures alignées et heures impossibles refusées, contrôle GPS à la validation, « Rouvrir »,
+double appui ignoré, « Annuler la journée » puis « Rétablir », bon déjà importé, guide en 3 écrans et bouton « ? »,
+prestations en mots, grand texte, noms accessibles et contrastes.
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -70,6 +74,88 @@ def store(page):
     return page.evaluate("JSON.parse(localStorage.getItem('ra3_tours'))")
 
 
+# Accessibilité : chaque bouton / champ visible a un nom lu par VoiceOver / TalkBack ; texte contrasté (WCAG AA : 4,5:1, 3:1 en grand)
+AUDIT_JS = r"""() => {
+  // Une fenêtre modale ouverte : seul son contenu est lisible et utilisable
+  let scope; try { scope = document.querySelector("dialog[open]:modal"); } catch { scope = document.querySelector("dialog[open]"); }
+  scope = scope || document.body;
+  const vis = el => {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!(r.width > 0 && r.height > 0) || cs.visibility === "hidden" || cs.display === "none") return false;
+    if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) return false;
+    const d = el.closest("details:not([open])");
+    return !d || !!el.closest("summary");
+  };
+  const txt = el => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const nameOf = el => {
+    const lb = el.getAttribute("aria-labelledby");
+    if (lb) return lb.split(/\s+/).map(id => txt(document.getElementById(id))).join(" ").trim();
+    if (el.getAttribute("aria-label")) return el.getAttribute("aria-label").trim();
+    if (el.labels && el.labels.length) return [...el.labels].map(txt).join(" ").trim();
+    if (el.title) return el.title.trim();
+    if (el.placeholder) return el.placeholder.trim();
+    return (txt(el) || el.value || "").trim();
+  };
+  const desc = el => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : ""}`;
+  const missing = [...scope.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=tab], [role=button]")]
+    .filter(el => vis(el) && !nameOf(el)).map(el => el.outerHTML.slice(0, 140));
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const parse = s => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+  // Fond réellement visible sous le texte : pile des éléments à cet endroit (éléments superposés compris), sinon les parents
+  const bgOf = el => {
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 12);
+    if (x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) {
+      const stack = document.elementsFromPoint(x, y), i = stack.indexOf(el);
+      if (i >= 0) for (const e of stack.slice(i)) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
+    }
+    for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) return c.rgb; }
+    return [255, 255, 255];
+  };
+  const low = [], seen = new Set(), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const el = n.parentElement;
+    if (!el || seen.has(el) || !n.textContent.trim() || !vis(el)) continue;
+    seen.add(el);
+    const cs = getComputedStyle(el), fg = parse(cs.color);
+    if (!fg) continue;
+    const bg = bgOf(el), a = lum(fg.rgb), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700, large = size >= 24 || (bold && size >= 18.66);
+    if (ratio < (large ? 3 : 4.5)) low.push(`${ratio.toFixed(2)} ${cs.color} sur rgb(${bg.join(",")}) « ${n.textContent.trim().slice(0, 40)} » (${desc(el)})`);
+  }
+  return { missing, low: [...new Set(low)] };
+}"""
+
+
+def audit(page, where, acc):
+    acc.append((where, page.evaluate(AUDIT_JS)))
+
+
+def guard(page):
+    """Après l'ouverture de la journée ou une validation, l'app ignore un 2e appui pendant 0,6 s : on attend comme un vrai doigt."""
+    page.wait_for_function("Date.now() >= RUN_TAP_GUARD && !CHECKING", timeout=5000)
+
+
+def big_text(page, probe, px="25.5px"):
+    """Texte agrandi (réglage du téléphone, ici 150 %) : la taille suit, rien ne sort de l'écran, aucun bouton coupé."""
+    return page.evaluate("""([px, probe]) => {
+        const root = document.documentElement, el = document.querySelector(probe), f0 = parseFloat(getComputedStyle(el).fontSize);
+        root.style.fontSize = px;
+        const f1 = parseFloat(getComputedStyle(el).fontSize), W = root.clientWidth, bad = [];
+        const scroller = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true; return false; };
+        for (const e of document.querySelectorAll('body *')) {
+            if (e.closest('.leaflet-container, [hidden], .visually-hidden, dialog:not([open])')) continue;
+            const r = e.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            const name = '#' + (e.id || e.className || e.tagName) + ' « ' + (e.textContent || '').trim().slice(0, 30) + ' »';
+            if ((r.right > W + 1 || r.left < -1) && !scroller(e)) bad.push(name + ' ' + Math.round(r.left) + '–' + Math.round(r.right));
+            else if (e.matches('button, .btn, .chip') && e.scrollWidth > e.clientWidth + 1) bad.push('texte coupé ' + name);
+        }
+        const over = document.scrollingElement.scrollWidth - W;
+        root.style.fontSize = '';
+        return { ratio: Math.round(f1 / f0 * 100) / 100, over, bad: bad.slice(0, 6) };
+    }""", [px, probe])
+
+
 def run(p, engine):
     device, tag = DEVICES[engine]
     print(f"== {engine} ({device})", flush=True)
@@ -84,7 +170,7 @@ def run(p, engine):
     ctx.add_init_script("""try { if (!localStorage.getItem('ra3_horaires')) localStorage.setItem('ra3_horaires',
         JSON.stringify(Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, {s: '00:00', e: '09:00', p: 0}])))); } catch (e) {}""")
     page = ctx.new_page()
-    errors = []
+    errors, a11y = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     csv_path = OUT / "bon_synthetique.csv"
     csv_path.write_text(CSV, encoding="utf-8-sig")
@@ -101,6 +187,23 @@ def run(p, engine):
     check(f"{tag} : liste des arrêts téléchargée (progression affichée)", any("%" in s for s in seen) and page.is_enabled("#search-input"))
     page.wait_for_function("document.getElementById('liste').textContent.includes('hors ligne')", timeout=20000)
 
+    # 1b. Premier lancement : guide en 3 écrans (pas revu ensuite), bouton « ? » de l'en-tête pour le revoir
+    page.wait_for_selector("#dlg-guide[open]", timeout=5000)
+    audit(page, "guide", a11y)
+    steps = []
+    for _ in range(3):
+        steps.append(page.inner_text("#guide-n") + " · " + page.inner_text("#guide-title"))
+        page.click("#guide-next")
+    page.wait_for_function("!document.getElementById('dlg-guide').open && localStorage.getItem('ra3_guide') === '1'", timeout=3000)
+    check(f"{tag} : guide du premier lancement en 3 écrans", len(steps) == 3 and steps[0].startswith("Étape 1 sur 3") and steps[2].startswith("Étape 3 sur 3")
+          and page.evaluate("localStorage.getItem('ra3_guide')") == "1", " | ".join(steps))
+    page.click("#help-btn")
+    page.wait_for_selector("#dlg-guide[open]")
+    again = page.inner_text("#guide-n")
+    page.click("#guide-skip")
+    page.wait_for_function("!document.getElementById('dlg-guide').open")
+    check(f"{tag} : bouton « ? » : le guide se rouvre (et se passe)", again == "Étape 1 sur 3" and page.get_attribute("#help-btn", "aria-label").startswith("Aide"))
+
     # 2. Import du bon de commande : l'app ouvre directement la journée proposée
     page.set_input_files("#import-file", str(csv_path))
     page.wait_for_selector("#dlg-import[open]")
@@ -108,6 +211,8 @@ def run(p, engine):
     check(f"{tag} : résumé d'import", "11 lignes" in summary and "arrêt" in summary, summary.replace("\n", " | "))
     check(f"{tag} : import : gros postes et écart avec la ligne TOTAL", "Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4" in summary
           and "1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes" in summary and "4.5 Pose affiche : 5 annoncés, 4 sur les lignes" in summary)
+    n_chk = re.search(r"(\d+) lignes? à vérifier", summary)
+    audit(page, "import", a11y)
     page.screenshot(path=str(OUT / f"{engine}_1_import.png"))
     page.click("#dlg-import button.ok")
     page.wait_for_selector("#today-card:not([hidden])")
@@ -129,11 +234,25 @@ def run(p, engine):
     check(f"{tag} : ligne sans prestation signalée", "vide" in flags("p1 l.10"))
     check(f"{tag} : code absent du réseau signalé", "code_absent" in flags("p1 l.11"))
     check(f"{tag} : lignes d'un même endroit regroupées en un arrêt", L["p1 l.8"]["site"] == L["p1 l.9"]["site"], f'{len(t["sites"])} arrêts')
+
+    # 2a. Le même bon importé une 2e fois : l'app prévient et ouvre le bon existant (pas de doublon)
+    page.set_input_files("#import-file", str(csv_path))
+    page.wait_for_selector("#dlg-confirm[open]")
+    dup = page.inner_text("#dlg-confirm-title") + " · " + page.inner_text("#dlg-confirm-text")
+    page.click("#cf-ok")                                                    # « Ouvrir le bon existant »
+    page.wait_for_function("!document.getElementById('dlg-confirm').open")
+    page.wait_for_timeout(200)
+    check(f"{tag} : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)", dup.startswith("Bon déjà importé")
+          and "déjà dans l'application" in dup and len(store(page)["tours"]) == 1 and page.locator("#dlg-import[open]").count() == 0, dup[:110])
     page.click("#tab-tour")
     page.wait_for_selector("#tour-body:not([hidden])")
     check(f"{tag} : onglet Bon, progression 0/11", page.inner_text("#st-lines") == "0/11", page.inner_text("#st-lines"))
     page.click("#warn-sum")
     check(f"{tag} : liste « À vérifier » affichée", page.locator("#warn-list .warn-item").count() >= 8)
+    ws = page.inner_text("#warn-sum")
+    m_w = re.search(r"À vérifier \((\d+)\)", ws)
+    check(f"{tag} : même nombre « à vérifier » à l'import et dans l'onglet Bon", bool(n_chk and m_w and n_chk.group(1) == m_w.group(1)),
+          f"import : {n_chk.group(0) if n_chk else '?'} · Bon : {ws}")
     page.screenshot(path=str(OUT / f"{engine}_2_bon.png"), full_page=True)
 
     # 2c. Travaux du bon : quantités par prestation, remarques, carte d'une prestation
@@ -168,6 +287,7 @@ def run(p, engine):
     page.click("#map-close")
     page.wait_for_function("!document.getElementById('dlg-map').open")
     page.locator("#works-box").screenshot(path=str(OUT / f"{engine}_2c_travaux.png"))
+    audit(page, "onglet Bon", a11y)
 
     # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
     hdr = page.evaluate("""() => {
@@ -193,10 +313,18 @@ def run(p, engine):
     page.click("#hours-edit")
     page.wait_for_selector("#dlg-hours[open]")
     check(f"{tag} : horaires modifiables (lundi à samedi)", page.locator("#hours-body tr").count() == 6)
+    page.fill('#hours-body [data-day="1"][data-k="e"]', "00:00")           # retour avant le départ
+    page.click("#dlg-hours button.ok")
+    page.wait_for_timeout(200)
+    herr = page.inner_text("#hours-err") if page.is_visible("#hours-err") else ""
+    check(f"{tag} : horaires impossibles refusés avec un message", page.locator("#dlg-hours[open]").count() == 1
+          and "lun. : le retour doit être après le départ" in herr, herr)
+    page.fill('#hours-body [data-day="1"][data-k="e"]', "09:00")
     page.click("#dlg-hours button.ok")
     page.wait_for_function("document.getElementById('hours-label').textContent.includes('0 h–9 h')", timeout=5000)
     page.fill("#stop-min", "20")
     page.press("#stop-min", "Tab")
+    check(f"{tag} : bouton technique (recalcul des trajets) rangé dans les réglages", page.evaluate("!!document.getElementById('plan-btn').closest('#settings-box')"))
 
     # 5. Temps de trajet calculés tout seuls (pas de bouton à toucher)
     page.wait_for_function("() => !MX_BUSY && !matrixMissing(curTour()) && !getMX(curTour()).approx", timeout=30000)
@@ -238,6 +366,13 @@ def run(p, engine):
     n_today = page.locator("#today-list li").count()
     check(f"{tag} : journée proposée (part du bon)", 1 <= n_today < n_rest and "retour au dépôt vers" in page.inner_text("#today-times"),
           f"{n_today} arrêts sur {n_rest} · {page.inner_text('#today-times')}")
+    words = page.evaluate("[...new Set(curTour().lines.flatMap(L => L.tasks.map(taskWord)))]")
+    lt = page.inner_text("#today-list")
+    check(f"{tag} : prestations écrites en mots dans la liste (pas de codes)", not re.search(r"\b\d+\.\d+\b", lt) and any(w in lt for w in words), " · ".join(words))
+    audit(page, "aujourd'hui", a11y)
+    bt = big_text(page, "#today-start")
+    check(f"{tag} : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas", bt["ratio"] >= 1.45 and bt["over"] <= 0 and not bt["bad"],
+          json.dumps(bt, ensure_ascii=False))
     split = page.evaluate("""() => {
         // dépôt, a, b, c, d, dépôt (budget 100) : couper après b coûte le moins de route, mais la journée 1 peut prendre a, b et c
         const D = { Da: 10, Db: 10, Dc: 40, Dd: 40, ab: 10, ac: 45, ad: 50, bc: 40, bd: 45, cd: 10 }, n = ["D", "a", "b", "c", "d", "D"];
@@ -255,6 +390,21 @@ def run(p, engine):
     ms = page.evaluate("""() => { const t = curTour(), a = computePlan(t, 0, null);
         return [...cityCounts(t).keys()].every(c => { const p = computePlan(t, 0, c); return a.days.length < p.days.length || (a.days.length === p.days.length && a.drive <= p.drive + 1); }); }""")
     check(f"{tag} : « Auto » essaie chaque ville de départ et garde la plus courte", ms)
+    tp = page.evaluate("""() => {
+        // a1 et a2 dans la ville A, b1 (ville B) entre les deux : au plus court, la boucle alterne A, B, A
+        const t = curTour(), D = { lat: 43.0, lon: 5.0, name: "Dépôt" };
+        const S = [{ id: "a1", commune: "VILLE A", lat: 43.0, lon: 5.1 }, { id: "a2", commune: "VILLE A", lat: 43.018, lon: 5.1 },
+                   { id: "b1", commune: "VILLE B", lat: 43.009, lon: 5.1125 }];
+        const changes = o => o.slice(1).filter((x, i) => cityOf(x) !== cityOf(o[i])).length;
+        const raw = solveLoop(costMatrix(t, [D, ...S, D]).dur).map(k => S[k - 1]), pen = loopOrder(t, D, S, D);
+        // et sur le bon : chaque ville occupe des journées qui se suivent
+        const p = computePlan(t), byId = new Map(t.sites.map(s => [s.id, s])), days = new Map();
+        p.days.forEach((d, i) => d.forEach(id => { const c = cityOf(byId.get(id)); if (!days.has(c)) days.set(c, new Set()); days.get(c).add(i); }));
+        const split = [...days].filter(([, set]) => { const a = [...set]; return Math.max(...a) - Math.min(...a) + 1 !== a.length; }).map(([c]) => c);
+        return { penalite: TOWN_PENALTY, sans: raw.map(x => x.id).join(">"), avec: pen.map(x => x.id).join(">"), changementsSans: changes(raw), changementsAvec: changes(pen), coupees: split };
+    }""")
+    check(f"{tag} : pénalité de changement de ville : une ville n'est plus coupée en deux", tp["penalite"] == 600 and tp["changementsSans"] == 2
+          and tp["changementsAvec"] == 1 and not tp["coupees"], json.dumps(tp, ensure_ascii=False))
 
     # 7b. « Commencer par » une ville : ses arrêts passent en premier dans tout le bon, choix gardé
     chips = page.eval_on_selector_all("#city-row .chip", "els => els.map(e => e.dataset.city)")
@@ -301,9 +451,11 @@ def run(p, engine):
     foin = next(x for x in t["sites"] if "Foin" in x["name"])
     page.click("#today-edit")
     page.wait_for_selector("#today-editor:not([hidden])")
-    boxes = page.evaluate("['prep-start', 'prep-end', 'prep-pause'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.right, r.height]; })")
-    check(f"{tag} : champs d'heure côte à côte, sans chevauchement", boxes[0][1] <= boxes[1][0] + 0.5 and boxes[1][1] <= boxes[2][0] + 0.5
-          and abs(boxes[0][2] - boxes[2][2]) < 1, json.dumps([[round(v) for v in b] for b in boxes]))
+    boxes = page.evaluate("['prep-start', 'prep-end', 'prep-pause'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.right, r.height, r.top, r.width]; })")
+    spread = lambda k: max(b[k] for b in boxes) - min(b[k] for b in boxes)
+    check(f"{tag} : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement)", boxes[0][1] <= boxes[1][0] + 0.5
+          and boxes[1][1] <= boxes[2][0] + 0.5 and spread(2) < 1 and spread(3) < 1 and spread(4) < 1, json.dumps([[round(v) for v in b] for b in boxes]))
+    audit(page, "modifier la journée", a11y)
     before_est = page.inner_text("#edit-estimate")
     page.fill("#prep-end", "08:00")
     page.press("#prep-end", "Tab")
@@ -312,6 +464,15 @@ def run(p, engine):
     page.fill("#prep-end", "09:00")
     page.press("#prep-end", "Tab")
     page.wait_for_timeout(200)
+    page.fill("#prep-end", "00:00")                                         # retour avant le départ : refusé, l'heure d'avant reste
+    page.press("#prep-end", "Tab")
+    page.wait_for_selector("#prep-err:not([hidden])", timeout=5000)
+    perr, kept = page.inner_text("#prep-err"), store(page)["tours"][0]["draft"]["e"]
+    page.fill("#prep-end", "09:00")
+    page.press("#prep-end", "Tab")
+    page.wait_for_selector("#prep-err", state="hidden", timeout=5000)
+    check(f"{tag} : heure de retour impossible refusée (message, heure d'avant gardée)", perr == "Le retour doit être après le départ : corrige l'heure." and kept == 540,
+          f"{perr} · {kept}")
     if not page.locator(f'#edit-list li[data-site="{foin["id"]}"]').count():
         if page.is_visible("#edit-more"):
             page.click("#edit-more")
@@ -332,12 +493,41 @@ def run(p, engine):
     check(f"{tag} : premier arrêt choisi par le technicien", page.locator("#today-list li.first").count() == 1 and page.locator("#today-card #today-first").count() == 0)
     n_day = page.locator("#today-list li").count()
     page.screenshot(path=str(OUT / f"{engine}_4_aujourdhui.png"), full_page=True)
+    ctx.grant_permissions(["geolocation"])
+    ctx.set_geolocation({"latitude": foin["lat"] + 0.0135, "longitude": foin["lon"], "accuracy": 20})   # 1,5 km au nord de l'arrêt
     page.click("#today-start")
     page.wait_for_selector("#run:not([hidden])")
     check(f"{tag} : journée commencée par l'arrêt choisi", "Foin" in page.inner_text("#now-name") and f"0 / {n_day} arrêts" in page.inner_text("#run-count"),
           page.inner_text("#now-name") + " · " + page.inner_text("#run-count"))
     check(f"{tag} : heure de retour au dépôt estimée", "Retour au dépôt estimé vers" in page.inner_text("#run-eta") and "fin prévue 9 h" in page.inner_text("#run-eta"),
           page.inner_text("#run-eta"))
+
+    # 7d. Carte de la journée en cours : arrêt en cours en avant, suite numérotée, dépôt, point bleu (position)
+    page.wait_for_function(f"document.querySelectorAll('#run-map .map-pin').length === {n_day}", timeout=20000)
+    try:
+        page.wait_for_function("!!document.querySelector('#run-map .map-me')", timeout=10000)
+    except Exception:
+        pass
+    rm = page.evaluate("""() => ({ encours: [...document.querySelectorAll('#run-map .map-pin.cur')].map(e => e.getAttribute('title')),
+        trajet: !!document.querySelector('#run-map path.map-route'), depot: document.querySelectorAll('#run-map .map-depot').length,
+        position: document.querySelectorAll('#run-map .map-me').length })""")
+    check(f"{tag} : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position)", len(rm["encours"]) == 1 and "Foin" in rm["encours"][0]
+          and rm["trajet"] and rm["depot"] == 1 and rm["position"] == 1, json.dumps(rm, ensure_ascii=False))
+    rn = page.inner_text("#run-next")
+    check(f"{tag} : prestations en mots dans « Ensuite »", not re.search(r"\b\d+\.\d+\b", rn) and any(w in rn for w in words), rn.replace("\n", " | ")[:120])
+    audit(page, "journée", a11y)
+    bt = big_text(page, "#now-done")
+    check(f"{tag} : grand texte : l'écran de la journée suit le réglage et ne déborde pas", bt["ratio"] >= 1.45 and bt["over"] <= 0 and not bt["bad"],
+          json.dumps(bt, ensure_ascii=False))
+    page.screenshot(path=str(OUT / f"{engine}_4b_journee_carte.png"))
+    page.click("#run-map-box .map-open")
+    page.wait_for_selector("#dlg-map[open]")
+    page.wait_for_function(f"document.querySelectorAll('#map-full .map-pin').length === {n_day}", timeout=10000)
+    check(f"{tag} : carte de la journée en plein écran", page.inner_text("#dlg-map-title") == "Journée en cours" and page.locator("#map-full .map-pin.cur").count() == 1)
+    audit(page, "carte de la journée", a11y)
+    page.click("#map-close")
+    page.wait_for_function("!document.getElementById('dlg-map').open")
+    guard(page)
 
     # 8. Autre quai (Foin de Crau 31901 → 31902) + tâche ajoutée sur place
     page.wait_for_function("document.getElementById('now-sisters').textContent.includes('Autre quai')", timeout=20000)
@@ -360,7 +550,21 @@ def run(p, engine):
         boxes.nth(i).check()
     check(f"{tag} : pas de choix de statut à faire sur l'écran d'arrêt", page.locator("#now-lines input[type=radio]").count() == 0)
     page.screenshot(path=str(OUT / f"{engine}_5_arret.png"), full_page=True)
-    page.click("#now-done")
+    page.click("#now-done")                                                 # téléphone à 1,5 km : « Es-tu au bon arrêt ? »
+    try:
+        page.wait_for_selector("#dlg-confirm[open]", timeout=10000)
+        gps = page.inner_text("#dlg-confirm-title") + " · " + page.inner_text("#dlg-confirm-text")
+        audit(page, "confirmation GPS", a11y)
+        page.click("#cf-back")                                              # « Ne pas valider »
+        page.wait_for_function("!document.getElementById('dlg-confirm').open && !CHECKING")
+        page.wait_for_timeout(200)
+        check(f"{tag} : valider loin de l'arrêt demande confirmation (« Ne pas valider » ne valide rien)", gps.startswith("Es-tu au bon arrêt ?")
+              and "1,5 km de « Foin" in gps and f"0 / {n_day}" in page.inner_text("#run-count") and page.locator("#dlg-block[open]").count() == 0, gps)
+        page.click("#now-done")
+        page.wait_for_selector("#dlg-confirm[open]", timeout=10000)
+        page.click("#cf-ok")                                                # « Valider quand même »
+    except Exception as ex:
+        check(f"{tag} : valider loin de l'arrêt demande confirmation (« Ne pas valider » ne valide rien)", False, "pas de confirmation : " + str(ex).split("\n")[0][:120])
     page.wait_for_selector("#dlg-block[open]")
     check(f"{tag} : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet", page.locator("#block-list .block-item").count() == 1)
     page.click("#dlg-block button.ok")
@@ -378,15 +582,46 @@ def run(p, engine):
     faits = [l for l in lines if l["status"] == "fait"]
     check(f"{tag} : statuts déduits (fait / non fait + motif + commentaire)", len(faits) == 1 and nf and nf[0]["motif"] == "piece" and nf[0]["comment"] == "pièce à commander",
           f"{len(faits)} fait, {len(nf)} non fait")
+    gp = page.evaluate("""async () => {
+        // près de l'arrêt, nettement loin, position trop imprécise, écart du même ordre que la précision
+        stopRunWatch();
+        const saved = RUN_POS, s = curTour().sites.find(x => x.name.includes("Foin")), r = {};
+        for (const [k, dlat, acc] of [["pres", 0.001, 15], ["loin", 0.0045, 15], ["imprecise", 0.0045, 300], ["douteuse", 0.00315, 200]]) {
+            RUN_POS = { lat: s.lat + dlat, lon: s.lon, acc, at: Date.now() };
+            r[k] = Math.round(await farFromSite(s));
+        }
+        RUN_POS = saved;
+        return r;
+    }""")
+    check(f"{tag} : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)", gp["pres"] == 0 and 480 <= gp["loin"] <= 520
+          and gp["imprecise"] == 0 and gp["douteuse"] == 0, json.dumps(gp))
+    ctx.clear_permissions()                                                 # la suite sans localisation : la validation n'est jamais bloquée
+    page.evaluate("stopRunWatch(); RUN_POS = null; Object.defineProperty(navigator, 'permissions', { value: undefined, configurable: true })")
     extra_done = 0
     if n_day >= 3:
         cur_name = page.inner_text("#now-name")
         bx = page.locator("#now-lines input[data-u], #now-lines input[data-chk]")
         for i in range(bx.count()):
             bx.nth(i).check()
+        guard(page)
+        # double appui (150 ms) : le 1er valide, le 2e tombe sur le « Terminé » de l'arrêt suivant et doit être ignoré
+        page.evaluate("() => { const b = document.getElementById('now-done'); b.click(); setTimeout(() => b.click(), 150); }")
+        page.wait_for_function(f"document.getElementById('run-count').textContent.includes('2 / {n_day}')", timeout=5000)
+        page.wait_for_timeout(500)
+        check(f"{tag} : tout coché → arrêt validé sans question", page.locator("#dlg-block[open]").count() == 0 and page.locator("#dlg-confirm[open]").count() == 0, cur_name)
+        check(f"{tag} : double appui sur « Terminé » : un seul arrêt validé", f"2 / {n_day}" in page.inner_text("#run-count") and page.locator("#dlg-block[open]").count() == 0,
+              page.inner_text("#run-count"))
+        # « Rouvrir » l'arrêt validé par erreur, puis le revalider
+        guard(page)
+        rb = page.locator("#run-done li[data-site] [data-undo]").first
+        rlab = rb.inner_text() + " · " + rb.get_attribute("aria-label")
+        rb.click()
+        page.wait_for_function(f"document.getElementById('run-count').textContent.includes('1 / {n_day}')", timeout=5000)
+        reopened = page.inner_text("#now-name")
+        guard(page)
         page.click("#now-done")
         page.wait_for_function(f"document.getElementById('run-count').textContent.includes('2 / {n_day}')", timeout=5000)
-        check(f"{tag} : tout coché → arrêt validé sans question", page.locator("#dlg-block[open]").count() == 0, cur_name)
+        check(f"{tag} : « Rouvrir » un arrêt validé pour le corriger, puis le revalider", rlab.startswith("Rouvrir · Rouvrir ") and reopened == cur_name, rlab)
         extra_done = 1
 
     # 10. Reprise après fermeture
@@ -395,6 +630,7 @@ def run(p, engine):
     check(f"{tag} : journée reprise après rechargement", f"{1 + extra_done} / {n_day} arrêts" in page.inner_text("#run-count"))
 
     # 11. « Maintenant » sur un arrêt plus loin dans la liste, passer, fin de journée
+    guard(page)
     nxt = page.eval_on_selector_all("#run-next li[data-site]", "els => els.map(e => e.dataset.site)")
     if len(nxt) >= 2:
         page.locator(f'#run-next li[data-site="{nxt[-1]}"] button[data-now]').click()
@@ -405,11 +641,32 @@ def run(p, engine):
         page.click("#now-skip")
         page.wait_for_timeout(200)
         check(f"{tag} : arrêt passé remis en fin de journée", page.inner_text("#now-name") != name2)
+
+    # 11b. « Annuler la journée » (confirmation), puis « Rétablir » : tout revient comme avant
+    guard(page)
+    before = store(page)["tours"][0]
+    n_done = sum(1 for x in before["sites"] if x["done"])
+    page.click("#cancel-day")
+    page.wait_for_selector("#dlg-confirm[open]")
+    ctext, alt = page.inner_text("#dlg-confirm-text"), page.inner_text("#cf-alt") if page.is_visible("#cf-alt") else ""
+    page.click("#cf-ok")                                                    # « Annuler la journée »
+    page.wait_for_selector("#panel-today:not([hidden])")
+    tc = store(page)["tours"][0]
+    check(f"{tag} : « Annuler la journée » : arrêts validés de nouveau à faire, journée non enregistrée", n_done >= 1 and not tc["days"]
+          and not any(x["done"] for x in tc["sites"]) and "redeviendr" in ctext and alt == "Terminer la journée" and page.is_visible("#today-start"), ctext[:110])
+    rest_lbl = page.inner_text("#toast-btn")
+    page.click("#toast-btn")                                                # « Rétablir »
+    page.wait_for_selector("#run:not([hidden])")
+    tr = store(page)["tours"][0]
+    check(f"{tag} : « Rétablir » remet la journée en cours comme avant", rest_lbl == "Rétablir" and tr["days"] == before["days"]
+          and sum(1 for x in tr["sites"] if x["done"]) == n_done and [l["status"] for l in tr["lines"]] == [l["status"] for l in before["lines"]], f"{n_done} arrêts faits")
+    guard(page)
     page.click("#end-day")
     page.wait_for_selector("#dlg-endday[open]")
     page.click('#dlg-endday button[value="end"]')
     page.wait_for_function("document.getElementById('finish-title').textContent.includes('terminée')")
     check(f"{tag} : écran de fin : rentrer au dépôt", page.locator("#depot-actions a.wz").count() == 1)
+    audit(page, "fin de journée", a11y)
     page.screenshot(path=str(OUT / f"{engine}_7_fin.png"), full_page=True)
 
     # 12. Compte rendu CSV (sur iPhone : feuille de partage ; ici : téléchargement)
@@ -464,6 +721,10 @@ def run(p, engine):
 
     body = page.inner_text("body")
     check(f"{tag} : aucun emoji dans l'interface", not EMOJI.search(body))
+    names = [f"{w} : {m}" for w, r in a11y for m in r["missing"]]
+    low = [f"{w} : {m}" for w, r in a11y for m in r["low"]]
+    check(f"{tag} : boutons et champs nommés pour VoiceOver / TalkBack ({len(a11y)} écrans)", len(a11y) >= 9 and not names, " | ".join(names[:4]))
+    check(f"{tag} : contraste du texte suffisant (WCAG AA, {len(a11y)} écrans)", len(a11y) >= 9 and not low, " | ".join(low[:4]))
     check(f"{tag} : aucune erreur JavaScript", not errors, " | ".join(errors[:3]))
     browser.close()
 

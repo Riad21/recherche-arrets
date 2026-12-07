@@ -31,9 +31,12 @@
   .ios-app { --top-extra:calc(min(env(safe-area-inset-top, 0px), 1px) * 34); }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  html { background:var(--accent); scroll-padding-top:var(--header-h); }
+  /* Tailles de texte en rem : elles suivent le réglage du téléphone. 17 px par défaut (16 × 106,25 %) ;
+     sur iPhone, taille choisie dans Réglages > Luminosité et affichage > Taille du texte (Dynamic Type). */
+  html { background:var(--accent); scroll-padding-top:var(--header-h); font-size:106.25%; }
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) { html { font:-apple-system-body; } }
   body { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
-         font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink);
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:calc(16rem / 17); line-height:1.4; background:var(--bg); color:var(--ink);
          overflow-wrap:break-word; -webkit-text-size-adjust:100%; }
   :where(button, input, select, [role="tab"]) { min-block-size:var(--target-size); }
   button, select, input { font:inherit; }
@@ -50,30 +53,30 @@
            padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 10px) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .logo { block-size:32px; inline-size:auto; background:#fff; border-radius:6px; padding:3px 6px; }
-  .logo-txt { font-weight:800; font-size:17px; letter-spacing:.04em; }
+  .logo-txt { font-weight:800; font-size:calc(17rem / 17); letter-spacing:.04em; }
   .brand-txt { line-height:1.2; min-inline-size:0; }
-  h1 { margin:0; font-size:15px; font-weight:600; text-wrap:balance; }
-  .v { font-size:11px; font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
-  .author { font-size:12px; color:#cfe0ee; }
+  h1 { margin:0; font-size:calc(15rem / 17); font-weight:600; text-wrap:balance; }
+  .v { font-size:calc(11rem / 17); font-weight:700; background:#fff; color:var(--accent); border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
+  .author { font-size:calc(12rem / 17); color:#cfe0ee; }
 
   .tabs { display:flex; gap:4px; margin:0 0 8px; }
   [role="tab"] { position:relative; flex:1; border:0; background:none; color:#cfe0ee; padding:6px 4px; font-weight:600; }
   [role="tab"][aria-selected="true"] { color:#fff; }
   [role="tab"][aria-selected="true"]::after { content:""; position:absolute; inset:auto 12% 0; border-block-end:3px solid #fff; border-radius:2px; }
-  .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:13px; }
+  .count { display:inline-block; min-inline-size:1.6em; padding:0 6px; border-radius:99px; background:#fff; color:var(--accent); font-size:calc(13rem / 17); }
 
   .search { position:relative; }
-  #search-input { inline-size:100%; font-size:18px; padding:12px 50px 12px 42px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
+  #search-input { inline-size:100%; font-size:calc(18rem / 17); padding:12px 50px 12px 42px; border:0; border-radius:10px; outline:none; -webkit-appearance:none; appearance:none; background:#fff; color:var(--ink); }
   #search-input:focus-visible { outline:3px solid #8cc4ec; outline-offset:1px; }
   #search-input::-webkit-search-cancel-button { display:none; }
   .search > .ic { position:absolute; left:13px; top:50%; translate:0 -50%; color:var(--mute); pointer-events:none; }
   #clear { position:absolute; right:4px; top:50%; translate:0 -50%; inline-size:44px; block-size:44px; border:0; border-radius:50%; background:transparent; color:#33475b; padding:0; }
   #clear[hidden], .search[hidden] { display:none; }
-  #status { margin:6px 0 0; font-size:13px; color:#cfe0ee; min-block-size:1.3em; }
+  #status { margin:6px 0 0; font-size:calc(13rem / 17); color:#cfe0ee; min-block-size:1.3em; }
   .off { display:inline-block; background:#fde68a; color:#78350f; font-weight:600; border-radius:99px; padding:0 8px; margin-left:6px; }
 
   /* Barres de progression (<progress> natif, style complet) */
-  #dl { margin-top:6px; font-size:13px; color:#cfe0ee; }
+  #dl { margin-top:6px; font-size:calc(13rem / 17); color:#cfe0ee; }
   #dl[hidden] { display:none; }
   progress {
     appearance:none; -webkit-appearance:none; border:0 solid; overflow:clip; display:block; inline-size:100%; block-size:8px; margin-top:4px;
@@ -93,18 +96,18 @@
 
   main { flex:1; inline-size:100%; max-inline-size:720px; margin:0 auto; padding:calc(var(--header-h) + 10px) max(10px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px)); }
   .card { background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px; border:1px solid var(--line); }
-  .title { font-weight:650; font-size:17px; }
-  .commune { color:var(--mute); font-size:14px; }
+  .title { font-weight:650; font-size:calc(17rem / 17); }
+  .commune { color:var(--mute); font-size:calc(14rem / 17); }
   .badges { margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; }
-  .b { font-size:12px; padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
+  .b { font-size:calc(12rem / 17); padding:2px 7px; border-radius:99px; background:#e8eef4; color:#2c4a63; }
   .b.tad { background:#fdecd3; color:var(--tad); font-weight:600; }
   .b.osm { background:#e6f4ea; color:#1e6b34; }
   .b.man { background:#ede9fe; color:#5b21b6; }
   .quai { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
   .quai.match { border-left:4px solid #16a34a; padding-left:8px; background:var(--ok-bg); border-radius:0; padding-bottom:8px; }
-  .lines { font-size:13px; color:var(--mute); margin-bottom:6px; }
-  .coords { display:flex; align-items:center; gap:8px; font:14px ui-monospace,Menlo,monospace; background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
-  .coords .tip { margin-left:auto; font:13px system-ui,-apple-system,sans-serif; color:var(--mute); display:inline-flex; align-items:center; gap:4px; }
+  .lines { font-size:calc(13rem / 17); color:var(--mute); margin-bottom:6px; }
+  .coords { display:flex; align-items:center; gap:8px; font-family:ui-monospace,Menlo,monospace; font-size:calc(14rem / 17); background:none; border:1px dashed var(--line); border-radius:8px; padding:6px 8px; inline-size:100%; text-align:left; color:var(--ink); }
+  .coords .tip { margin-left:auto; font-family:system-ui,-apple-system,sans-serif; font-size:calc(13rem / 17); color:var(--mute); display:inline-flex; align-items:center; gap:4px; }
   .coords[data-copied] .tip { color:var(--ok); }
   .actions { display:flex; gap:8px; margin-top:8px; }
   .actions a { flex:1; display:flex; align-items:center; justify-content:center; gap:.45em; min-block-size:44px; text-decoration:none; font-weight:600; border-radius:10px; color:#fff; }
@@ -125,47 +128,47 @@
   .primary.go { background:var(--ok); }
   .secondary { border:2px solid var(--accent); background:#fff; color:var(--accent); }
   .primary:disabled, .secondary:disabled { opacity:.45; cursor:not-allowed; }
-  .check { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--mute); min-block-size:var(--target-size); }
+  .check { display:flex; align-items:center; gap:8px; font-size:calc(14rem / 17); color:var(--mute); min-block-size:var(--target-size); }
   .check input { inline-size:20px; block-size:20px; accent-color:var(--accent); min-block-size:0; }
-  .route-info { font-size:14px; color:var(--ink); background:#e8eef4; border-radius:10px; padding:8px 10px; }
+  .route-info { font-size:calc(14rem / 17); color:var(--ink); background:#e8eef4; border-radius:10px; padding:8px 10px; }
   .route-info.warn { background:#fef3c7; color:#78350f; }
   .route-info[hidden] { display:none; }
   #tour-list { list-style:none; margin:0; padding:0; counter-reset:stop; }
   #tour-list li { counter-increment:stop; }
   .t-head { display:flex; gap:8px; align-items:flex-start; }
-  .t-head::before { content:counter(stop); flex:none; inline-size:28px; block-size:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; margin-top:2px; }
+  .t-head::before { content:counter(stop); flex:none; inline-size:28px; block-size:28px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:700; font-size:calc(14rem / 17); margin-top:2px; }
   .t-main { flex:1; min-inline-size:0; }
   .t-tools { display:flex; gap:2px; flex:none; }
   .t-tools button { inline-size:40px; block-size:40px; min-block-size:0; border:0; background:none; color:var(--mute); border-radius:8px; display:grid; place-items:center; padding:0; }
   .t-tools .rm { color:var(--danger); }
-  .leg { font-size:13px; color:var(--mute); margin:2px 0 6px; display:flex; align-items:center; gap:6px; }
+  .leg { font-size:calc(13rem / 17); color:var(--mute); margin:2px 0 6px; display:flex; align-items:center; gap:6px; }
   .leg:empty { display:none; }
 
   /* Tournée en cours (écran type « course acceptée ») */
   #run[hidden] { display:none; }
   .run-top { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-  .run-top strong { flex:1; min-inline-size:0; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .run-top strong { flex:1; min-inline-size:0; font-size:calc(17rem / 17); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .run-prog { --progress-bar-track:#dbe3ea; --progress-bar-fill:var(--ok); block-size:10px; margin:0 0 12px; }
-  .run-count { font-size:14px; color:var(--mute); }
+  .run-count { font-size:calc(14rem / 17); color:var(--mute); }
   .now { border:2px solid var(--accent); }
-  .now .label { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
-  .now h2 { margin:4px 0 2px; font-size:24px; line-height:1.2; text-wrap:balance; }
-  .now .commune { font-size:16px; }
-  .done-btn { inline-size:100%; margin-top:12px; min-block-size:56px; border:0; border-radius:14px; background:var(--ok); color:#fff; font-size:18px; font-weight:700; }
+  .now .label { font-size:calc(12rem / 17); font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
+  .now h2 { margin:4px 0 2px; font-size:calc(24rem / 17); line-height:1.2; text-wrap:balance; }
+  .now .commune { font-size:calc(16rem / 17); }
+  .done-btn { inline-size:100%; margin-top:12px; min-block-size:56px; border:0; border-radius:14px; background:var(--ok); color:#fff; font-size:calc(18rem / 17); font-weight:700; }
   .skip-btn { inline-size:100%; margin-top:8px; min-block-size:44px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font-weight:600; }
-  .run-section { margin:16px 0 6px; font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
+  .run-section { margin:16px 0 6px; font-size:calc(13rem / 17); font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); }
   .mini { list-style:none; margin:0; padding:0; }
   .mini li { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:6px; }
-  .mini .n { flex:none; inline-size:24px; block-size:24px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:700; }
+  .mini .n { flex:none; inline-size:24px; block-size:24px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:calc(13rem / 17); font-weight:700; }
   .mini .txt { flex:1; min-inline-size:0; }
   .mini .txt small { display:block; color:var(--mute); }
   .mini li.is-done { opacity:.7; }
   .mini li.is-done .n { background:var(--ok); color:#fff; }
   .mini li.is-skipped .n { background:#fde68a; color:#78350f; }
-  .mini button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:4px 10px; min-block-size:40px; font-size:14px; }
-  .finish h2 { margin:0 0 6px; font-size:22px; }
+  .mini button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:4px 10px; min-block-size:40px; font-size:calc(14rem / 17); }
+  .finish h2 { margin:0 0 6px; font-size:calc(22rem / 17); }
 
-  footer { text-align:center; color:var(--mute); font-size:12px; background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
+  footer { text-align:center; color:var(--mute); font-size:calc(12rem / 17); background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
   #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
   .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
   #install { margin:8px auto 0; }
@@ -173,7 +176,7 @@
 
   /* Notifications */
   #toasts { position:fixed; left:50%; translate:-50% 0; bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:20; inline-size:min(92vw, 480px); pointer-events:none; }
-  .toast { pointer-events:auto; background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:14px; }
+  .toast { pointer-events:auto; background:#15202b; color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:10px; align-items:center; font-size:calc(14rem / 17); }
   .toast[hidden] { display:none; }
   .toast span { flex:1; }
   .toast button { border:0; background:#fff; color:#15202b; border-radius:8px; padding:6px 10px; font-weight:700; min-block-size:36px; }
@@ -183,9 +186,9 @@
   dialog { border:0; border-radius:16px; padding:18px; inline-size:min(92vw, 420px); color:var(--ink); }
   dialog:modal { overscroll-behavior:contain; }
   dialog::backdrop { background:rgb(15 30 45 / .45); overflow:hidden; overscroll-behavior:contain; }
-  dialog h1 { font-size:18px; margin:0 0 12px; }
+  dialog h1 { font-size:calc(18rem / 17); margin:0 0 12px; }
   dialog p { margin:0 0 12px; color:var(--mute); }
-  dialog input[type="text"] { inline-size:100%; font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; }
+  dialog input[type="text"] { inline-size:100%; font-size:calc(17rem / 17); padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; }
   .dlg-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
   .dlg-actions button { min-block-size:44px; border-radius:10px; padding:8px 14px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink); }
   .dlg-actions .ok { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -196,41 +199,41 @@
   .tour-actions .secondary { flex:1; min-inline-size:140px; }
   .stat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0; }
   .stat { background:#e8eef4; border-radius:10px; padding:8px; text-align:center; }
-  .stat strong { display:block; font-size:20px; }
-  .stat span { font-size:12px; color:var(--mute); }
+  .stat strong { display:block; font-size:calc(20rem / 17); }
+  .stat span { font-size:calc(12rem / 17); color:var(--mute); }
   .tour-prog { --progress-bar-track:#dbe3ea; --progress-bar-fill:var(--ok); block-size:10px; }
   .row-line { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .row-line .grow { flex:1; min-inline-size:0; }
-  .field { display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--mute); }
-  .field input { font-size:17px; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px; inline-size:100%; color:var(--ink); min-block-size:44px; }
+  .field { display:flex; flex-direction:column; gap:4px; font-size:calc(14rem / 17); color:var(--mute); }
+  .field input { font-size:calc(17rem / 17); padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px; inline-size:100%; color:var(--ink); min-block-size:44px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   details.box { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; }
   details.box > summary { cursor:pointer; padding:12px; font-weight:650; list-style-position:inside; min-block-size:44px; }
   details.box > div { padding:0 12px 12px; }
-  .warn-item { font-size:14px; border-top:1px solid var(--line); padding:8px 0; }
+  .warn-item { font-size:calc(14rem / 17); border-top:1px solid var(--line); padding:8px 0; }
   .warn-item strong { display:block; }
-  .flag { display:block; color:#78350f; font-size:13px; }
+  .flag { display:block; color:#78350f; font-size:calc(13rem / 17); }
   .site-row { display:flex; gap:10px; align-items:flex-start; border-top:1px solid var(--line); padding:8px 0; }
-  .site-row .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:12px; font-weight:700; margin-top:2px; }
-  .site-row .txt { flex:1; min-inline-size:0; font-size:15px; }
-  .site-row small { display:block; color:var(--mute); font-size:13px; }
+  .site-row .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:calc(12rem / 17); font-weight:700; margin-top:2px; }
+  .site-row .txt { flex:1; min-inline-size:0; font-size:calc(15rem / 17); }
+  .site-row small { display:block; color:var(--mute); font-size:calc(13rem / 17); }
   .site-row input[type="checkbox"] { inline-size:24px; block-size:24px; margin-top:2px; accent-color:var(--accent); }
   .site-row label { display:flex; gap:10px; align-items:flex-start; flex:1; cursor:pointer; }
   .day-head { font-weight:700; margin:12px 0 4px; }
-  .estimate { background:#e8eef4; border-radius:10px; padding:10px; font-size:14px; margin:8px 0; }
+  .estimate { background:#e8eef4; border-radius:10px; padding:10px; font-size:calc(14rem / 17); margin:8px 0; }
   .estimate.warn { background:#fef3c7; color:#78350f; }
   .line-card { border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:10px; background:#fff; }
   .line-card.closed { border-color:var(--ok); background:var(--ok-bg); }
-  .line-card h3 { margin:0; font-size:16px; }
-  .line-meta { font-size:13px; color:var(--mute); margin:2px 0 6px; }
+  .line-card h3 { margin:0; font-size:calc(16rem / 17); }
+  .line-meta { font-size:calc(13rem / 17); color:var(--mute); margin:2px 0 6px; }
   .task { display:flex; align-items:center; gap:10px; min-block-size:44px; border-top:1px dashed var(--line); padding:4px 0; }
   .task:first-of-type { border-top:0; }
   .task input { inline-size:26px; block-size:26px; accent-color:var(--ok); flex:none; }
   .task label { flex:1; cursor:pointer; }
-  .task .qty { font-size:13px; color:var(--mute); }
+  .task .qty { font-size:calc(13rem / 17); color:var(--mute); }
   .task.obs label { color:#9a3412; }
   fieldset.seg { border:0; margin:8px 0 0; padding:0; display:flex; gap:6px; flex-wrap:wrap; }
-  fieldset.seg legend { font-size:13px; color:var(--mute); margin-bottom:4px; padding:0; inline-size:100%; }
+  fieldset.seg legend { font-size:calc(13rem / 17); color:var(--mute); margin-bottom:4px; padding:0; inline-size:100%; }
   .seg label { flex:1; min-inline-size:90px; }
   .seg input { position:absolute; opacity:0; pointer-events:none; }
   .seg span { display:flex; align-items:center; justify-content:center; min-block-size:44px; border:2px solid var(--line); border-radius:10px; font-weight:650; background:#fff; padding:4px 8px; text-align:center; }
@@ -238,23 +241,29 @@
   .seg input[value="fait"]:checked + span { border-color:var(--ok); background:var(--ok); }
   .seg input[value="non_fait"]:checked + span { border-color:var(--danger); background:var(--danger); }
   .seg input:focus-visible + span { outline:3px solid #8cc4ec; outline-offset:2px; }
-  .chips span { min-block-size:40px; font-weight:600; font-size:14px; }
-  textarea { inline-size:100%; font:inherit; font-size:16px; border:1px solid #c9d3dc; border-radius:10px; padding:8px 10px; margin-top:8px; min-block-size:44px; resize:vertical; }
+  .chips span { min-block-size:40px; font-weight:600; font-size:calc(14rem / 17); }
+  textarea { inline-size:100%; font:inherit; font-size:calc(16rem / 17); border:1px solid #c9d3dc; border-radius:10px; padding:8px 10px; margin-top:8px; min-block-size:44px; resize:vertical; }
   .linkish { border:0; background:none; color:var(--accent); font-weight:600; padding:6px 0; text-decoration:underline; }
-  .pos-warn { background:#fef3c7; color:#78350f; border-radius:10px; padding:8px 10px; font-size:14px; margin:8px 0; }
-  .sister { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); padding:8px 0; font-size:14px; }
+  .pos-warn { background:#fef3c7; color:#78350f; border-radius:10px; padding:8px 10px; font-size:calc(14rem / 17); margin:8px 0; }
+  .sister { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); padding:8px 0; font-size:calc(14rem / 17); }
   .sister .grow { flex:1; }
   .sister button { border:1px solid var(--accent); color:var(--accent); background:#fff; border-radius:10px; padding:6px 10px; font-weight:600; min-block-size:40px; }
-  dialog select, dialog input[type="number"] { inline-size:100%; font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; margin-bottom:10px; background:#fff; color:var(--ink); }
-  dialog .sum-list { font-size:14px; margin:0 0 8px; padding-left:18px; color:var(--ink); }
-  .hint { font-size:13px; color:var(--mute); margin:4px 0 0; }
+  dialog select, dialog input[type="number"] { inline-size:100%; font-size:calc(17rem / 17); padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; margin-bottom:10px; background:#fff; color:var(--ink); }
+  dialog .sum-list { font-size:calc(14rem / 17); margin:0 0 8px; padding-left:18px; color:var(--ink); }
+  .hint { font-size:calc(13rem / 17); color:var(--mute); margin:4px 0 0; }
   .hint:empty { display:none; }
   .done-btn:disabled { opacity:.45; cursor:not-allowed; }
   /* Heures : minmax(0, …) et min-inline-size:0, sinon la largeur propre d'un champ heure d'iOS déborde sur la colonne voisine */
-  .three { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap:8px; align-items:end; }
+  .hours-set { border:0; margin:0; padding:0; min-inline-size:0; }
+  .hours-set legend { padding:0; margin:0 0 4px; font-size:calc(14rem / 17); font-weight:600; color:var(--ink); }
+  .three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; align-items:end; }
   .three .field { min-inline-size:0; }
-  .three input { min-inline-size:0; inline-size:100%; block-size:46px; }
-  input[type="time"] { -webkit-appearance:none; appearance:none; display:block; font-size:17px; line-height:1.2; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px;
+  /* Même largeur, même hauteur, texte centré : la zone de texte fait exactement une ligne
+     (sur iPhone, le texte d'un champ heure se plaçait en haut alors que celui de la pause était centré) */
+  .three input { min-inline-size:0; inline-size:100%; block-size:auto; min-block-size:0; padding:.55em 10px; line-height:1.4; font-size:calc(17rem / 17); }
+  .three input[type="time"]::-webkit-date-and-time-value { margin:0; line-height:1.4; min-block-size:1.4em; }
+  .field-err { margin:6px 0 0; color:var(--danger); font-weight:600; font-size:calc(14rem / 17); }
+  input[type="time"] { -webkit-appearance:none; appearance:none; display:block; font-size:calc(17rem / 17); line-height:1.2; padding:8px 10px; border:1px solid #c9d3dc; border-radius:10px;
                        inline-size:100%; min-inline-size:0; color:var(--ink); background:#fff; min-block-size:44px; text-align:left; }
   input[type="time"]::-webkit-date-and-time-value { text-align:left; }
   .hours { inline-size:100%; border-collapse:collapse; margin-bottom:12px; table-layout:fixed; }
@@ -262,50 +271,50 @@
   .hours thead th:nth-child(2), .hours thead th:nth-child(3) { inline-size:31%; }
   .hours thead th:nth-child(4) { inline-size:22%; }
   .hours input[type="time"], .hours input { min-inline-size:0; }
-  .hours th, .hours td { padding:4px 3px; text-align:left; font-size:14px; color:var(--mute); font-weight:600; }
+  .hours th, .hours td { padding:4px 3px; text-align:left; font-size:calc(14rem / 17); color:var(--mute); font-weight:600; }
   .hours td { inline-size:36%; }
   .hours td:last-child { inline-size:22%; }
-  .hours input { inline-size:100%; font-size:16px; padding:6px 6px; border:1px solid #c9d3dc; border-radius:8px; min-block-size:40px; color:var(--ink); background:#fff; }
+  .hours input { inline-size:100%; font-size:calc(16rem / 17); padding:6px 6px; border:1px solid #c9d3dc; border-radius:8px; min-block-size:40px; color:var(--ink); background:#fff; }
   #run-eta.warn { color:#b45309; font-weight:600; }
   .wide { inline-size:100%; margin-top:10px; }
-  .big { min-block-size:56px; font-size:18px; border-radius:14px; }
-  .today-date { margin:0; font-size:14px; color:var(--mute); }
-  .today-title { margin:2px 0 4px; font-size:22px; line-height:1.2; }
-  .today-times { margin:0 0 8px; font-size:15px; }
+  .big { min-block-size:56px; font-size:calc(18rem / 17); border-radius:14px; }
+  .today-date { margin:0; font-size:calc(14rem / 17); color:var(--mute); }
+  .today-title { margin:2px 0 4px; font-size:calc(22rem / 17); line-height:1.2; }
+  .today-times { margin:0 0 8px; font-size:calc(15rem / 17); }
   .today-times.warn { color:#b45309; font-weight:600; }
   .today-list { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
-  .today-list li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:16px; }
-  .today-list .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:13px; font-weight:700; }
+  .today-list li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:calc(16rem / 17); }
+  .today-list .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:calc(13rem / 17); font-weight:700; }
   .today-list li.first .n { background:var(--ok); color:#fff; }
-  .today-list small { display:block; color:var(--mute); font-size:13px; }
+  .today-list small { display:block; color:var(--mute); font-size:calc(13rem / 17); }
   .first-field { margin-top:12px; }
-  .first-field select { font-size:17px; padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; background:#fff; color:var(--ink); min-block-size:44px; inline-size:100%; }
+  .first-field select { font-size:calc(17rem / 17); padding:10px 12px; border:1px solid #c9d3dc; border-radius:10px; background:#fff; color:var(--ink); min-block-size:44px; inline-size:100%; }
   .center { text-align:center; }
-  .card-h { margin:0 0 8px; font-size:16px; }
-  .err { color:var(--danger); font-size:14px; margin:0 0 8px; }
+  .card-h { margin:0 0 8px; font-size:calc(16rem / 17); }
+  .err { color:var(--danger); font-size:calc(14rem / 17); margin:0 0 8px; }
   .block-item { border-top:1px solid var(--line); padding:10px 0 4px; }
-  .block-item strong { display:block; font-size:16px; color:var(--ink); }
-  .block-item .missing { font-size:13px; color:var(--mute); }
-  .cmt-btn { font-size:14px; }
+  .block-item strong { display:block; font-size:calc(16rem / 17); color:var(--ink); }
+  .block-item .missing { font-size:calc(13rem / 17); color:var(--mute); }
+  .cmt-btn { font-size:calc(14rem / 17); }
   .seg[hidden] { display:none; }
-  .sister small { display:block; color:var(--mute); font-size:13px; }
+  .sister small { display:block; color:var(--mute); font-size:calc(13rem / 17); }
   .line-meta.obs { color:#9a3412; margin:0 0 6px; }
   .warn-item .line-meta, .warn-item .linkish { display:block; text-align:left; }
   .warn-item a { color:var(--accent); }
   .pos-warn a { color:#78350f; font-weight:600; }
   .site-row b { color:var(--accent); }
   #tour-body[hidden], #plan-progress[hidden] { display:none; }
-  #plan-progress { margin-top:10px; font-size:14px; }
+  #plan-progress { margin-top:10px; font-size:calc(14rem / 17); }
   #plan-progress progress { inline-size:100%; block-size:8px; margin-top:6px; }
 
   /* ---- V3.3 : « Commencer par » une ville, cartes (Leaflet + Plan IGN) ---- */
   .cities { margin:10px 0 0; }
-  .cities-label { margin:0 0 4px; font-size:13px; color:var(--mute); }
+  .cities-label { margin:0 0 4px; font-size:calc(13rem / 17); color:var(--mute); }
   .chip-row { position:relative; display:flex; gap:6px; overflow-x:auto; padding:2px 1px 6px; scrollbar-width:none; overscroll-behavior-x:contain; }
   .chip-row::-webkit-scrollbar { display:none; }
   .chip { flex:none; display:inline-flex; align-items:center; gap:6px; border:1px solid #c9d3dc; background:#fff; color:var(--ink); border-radius:99px;
-          padding:6px 14px; font-weight:600; font-size:15px; white-space:nowrap; }
-  .chip .k { font-size:13px; font-weight:700; color:var(--mute); }
+          padding:6px 14px; font-weight:600; font-size:calc(15rem / 17); white-space:nowrap; }
+  .chip .k { font-size:calc(13rem / 17); font-weight:700; color:var(--mute); }
   .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
   .chip[aria-pressed="true"] .k { color:#cfe0ee; }
   .chip:focus-visible { outline:3px solid #8cc4ec; outline-offset:2px; }
@@ -313,7 +322,7 @@
   .map-box.tall { block-size:240px; margin-bottom:6px; }
   .map-box .map, .map-full { inline-size:100%; block-size:100%; background:#e8eef4; }
   .map-open { position:absolute; z-index:1001; top:8px; right:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
-              background:#fff; color:var(--ink); font-weight:600; font-size:14px; box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+              background:#fff; color:var(--ink); font-weight:600; font-size:calc(14rem / 17); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
   /* Leaflet charge sa feuille de style après celle-ci : sélecteurs un cran plus précis pour garder la main */
   :is(.map, .map-full).leaflet-container { font:inherit; }
   :is(.map, .map-full).leaflet-container .leaflet-control-attribution { font-size:10px; line-height:1.4; }
@@ -323,7 +332,7 @@
   .leaflet-marker-icon.map-pin.sm { font-size:11px; border-width:1.5px; }
   .leaflet-marker-icon.map-depot { display:grid; place-items:center; border-radius:7px; background:#15202b; color:#fff; border:2px solid #fff; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
   .map-depot .ic { inline-size:15px; block-size:15px; vertical-align:0; }
-  .map-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:13px; color:var(--mute); }
+  .map-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:calc(13rem / 17); color:var(--mute); }
   .map-legend span { display:inline-flex; align-items:center; gap:5px; }
   .lg { display:inline-block; flex:none; inline-size:12px; block-size:12px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #aab6c2; }
   .lg.pin { background:var(--accent); inline-size:16px; block-size:16px; }
@@ -339,27 +348,46 @@
   dialog.map-dlg[open] { display:flex; flex-direction:column; }
   .map-bar { flex:none; display:flex; align-items:center; gap:10px; background:var(--accent); color:#fff;
              padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 8px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
-  .map-bar h1 { flex:1; margin:0; font-size:17px; color:#fff; }
+  .map-bar h1 { flex:1; margin:0; font-size:calc(17rem / 17); color:#fff; }
   .map-close { border:0; border-radius:10px; background:#fff; color:var(--accent); font-weight:700; padding:6px 12px; }
   .map-days { flex:none; padding:8px max(12px, env(safe-area-inset-left, 0px)) 6px; background:#fff; border-bottom:1px solid var(--line); }
   .map-full { flex:1 1 auto; min-block-size:0; }
   .map-dlg .map-legend { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
-  .leaflet-container .leaflet-popup-content { font-size:14px; line-height:1.4; margin:10px 14px; }
+  .leaflet-container .leaflet-popup-content { font-size:calc(14rem / 17); line-height:1.4; margin:10px 14px; }
   .map-bar h1 { overflow-wrap:anywhere; }
   .city-cost { margin:0 0 2px; }
 
   /* ---- Travaux du bon : quantités par prestation ---- */
-  details.box > summary small { display:block; margin-top:2px; font-weight:400; font-size:13px; line-height:1.35; color:var(--mute); }
-  .w-group { margin:12px 0 2px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--mute); }
+  details.box > summary small { display:block; margin-top:2px; font-weight:400; font-size:calc(13rem / 17); line-height:1.35; color:var(--mute); }
+  .w-group { margin:12px 0 2px; font-size:calc(12rem / 17); letter-spacing:.04em; text-transform:uppercase; color:var(--mute); }
   .works { list-style:none; margin:0; padding:0; }
   .works li + li { border-top:1px solid var(--line); }
   .work-row { display:flex; align-items:center; gap:10px; inline-size:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; padding:8px 2px; }
-  .w-txt { flex:1; min-inline-size:0; font-size:15px; }
-  .w-txt small { display:block; font-size:12.5px; line-height:1.35; color:var(--mute); }
-  .w-n { flex:none; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
-  .w-n.ok { font-size:14px; color:var(--ok); }
-  .w-x { flex:none; font-size:14px; font-weight:600; color:var(--mute); }
-  .w-more { display:block; margin:2px 0 0; text-align:left; font-size:14px; }
+  .w-txt { flex:1; min-inline-size:0; font-size:calc(15rem / 17); }
+  .w-txt small { display:block; font-size:calc(12.5rem / 17); line-height:1.35; color:var(--mute); }
+  .w-n { flex:none; font-size:calc(20rem / 17); font-weight:700; font-variant-numeric:tabular-nums; }
+  .w-n.ok { font-size:calc(14rem / 17); color:var(--ok); }
+  .w-x { flex:none; font-size:calc(14rem / 17); font-weight:600; color:var(--mute); }
+  .w-more { display:block; margin:2px 0 0; text-align:left; font-size:calc(14rem / 17); }
+
+  /* ---- V3.5 : aide, carte de la journée en cours, annulation, confirmations ---- */
+  .status-row { display:flex; align-items:center; gap:8px; }
+  .status-row #status { flex:1; min-inline-size:0; }
+  .help-btn { flex:none; inline-size:40px; block-size:40px; border-radius:50%; border:2px solid #fff; background:transparent; color:#fff;
+              font-weight:800; font-size:calc(19rem / 17); line-height:1; padding:0; }
+  .help-btn:focus-visible { outline:3px solid #8cc4ec; outline-offset:2px; }
+  .cancel-day { display:block; margin:10px auto 0; color:var(--danger); }
+  .map-locate { position:absolute; z-index:1001; top:8px; left:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
+                background:#fff; color:var(--ink); font-weight:600; font-size:calc(14rem / 17); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+  .leaflet-marker-icon.map-pin.cur { background:var(--ok); box-shadow:0 0 0 4px rgb(21 128 61 / .3), 0 1px 3px rgb(0 0 0 / .45); }
+  .lg.cur { background:var(--ok); inline-size:16px; block-size:16px; }
+  .lg.me { background:#2563eb; }
+  dialog.guide { text-align:center; }
+  .guide-n { margin:0; font-size:calc(13rem / 17); color:var(--mute); font-weight:600; }
+  .guide-ic { display:grid; place-items:center; inline-size:64px; block-size:64px; margin:12px auto 8px; border-radius:50%; background:#e8eef4; color:var(--accent); }
+  .guide-ic .ic { inline-size:32px; block-size:32px; }
+  dialog.guide .dlg-actions { justify-content:space-between; }
+  #dlg-confirm .dlg-actions { flex-wrap:wrap; }
 </style>
 </head>
 <body>
@@ -407,7 +435,10 @@
     <input id="search-input" name="search" type="search" inputmode="search" placeholder="Rechercher un arrêt (ex. Cougnaou, 23939)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un arrêt" disabled>
     <button id="clear" type="button" aria-label="Effacer la recherche" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
   </form>
-  <p id="status" role="status">Chargement…</p>
+  <div class="status-row">
+    <p id="status" role="status">Chargement…</p>
+    <button type="button" class="help-btn" id="help-btn" aria-label="Aide : comment utiliser l'application">?</button>
+  </div>
   <div id="dl" hidden>
     <span id="dl-label">Téléchargement de la liste des arrêts…</span>
     <progress id="dl-bar" max="1" aria-labelledby="dl-label"></progress>
@@ -451,11 +482,14 @@
 
     <div class="card" id="today-editor" hidden>
       <h2 class="today-title">Modifier la journée</h2>
-      <div class="three">
-        <label class="field">Départ du dépôt<input type="time" id="prep-start"></label>
-        <label class="field">Retour au dépôt<input type="time" id="prep-end"></label>
-        <label class="field">Pause (min)<input type="number" id="prep-pause" min="0" max="180" step="5" inputmode="numeric"></label>
-      </div>
+      <fieldset class="hours-set"><legend>Heures au dépôt</legend>
+        <div class="three">
+          <label class="field">Départ<input type="time" id="prep-start"></label>
+          <label class="field">Retour<input type="time" id="prep-end"></label>
+          <label class="field">Pause (min)<input type="number" id="prep-pause" min="0" max="180" step="5" inputmode="numeric"></label>
+        </div>
+        <p class="field-err" id="prep-err" role="alert" hidden></p>
+      </fieldset>
       <label class="field first-field">Premier arrêt<select id="today-first"></select></label>
       <p class="estimate" id="edit-estimate"></p>
       <div class="day-head">Arrêts du jour</div>
@@ -512,7 +546,6 @@
           <p class="map-legend"><span><i class="lg pin"></i>Journée choisie (dans l'ordre)</span><span><i class="lg rest"></i>Autres arrêts à faire</span><span><i class="lg done"></i>Faits</span></p>
         </div>
         <div id="plan-result"></div>
-        <button type="button" class="linkish" id="plan-btn">Recalculer les temps de trajet</button>
       </div>
 
       <details class="box" id="warn-box"><summary id="warn-sum">À vérifier</summary><div id="warn-list"></div></details>
@@ -524,6 +557,7 @@
         <div class="row-line" style="margin-top:8px"><span class="grow"><strong>Horaires</strong> : <span id="hours-label"></span></span><button type="button" class="linkish" id="hours-edit">Modifier</button></div>
         <label class="field" style="margin-top:8px">Temps moyen sur place par arrêt (min)<input type="number" id="stop-min" min="2" max="90" step="1" inputmode="numeric"></label>
         <p class="hint" id="pace-hint"></p>
+        <button type="button" class="linkish" id="plan-btn">Recalculer les temps de trajet (si le réseau a manqué)</button>
       </div></details>
     </div>
   </section>
@@ -538,6 +572,11 @@
     <div class="run-count" id="run-count"></div>
     <p class="hint" id="run-eta"></p>
     <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
+    <div class="map-box" id="run-map-box" hidden>
+      <div class="map" id="run-map"></div>
+      <button type="button" class="map-locate btn" id="run-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
+      <button type="button" class="map-open btn" aria-label="Agrandir la carte de la journée"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
+    </div>
 
     <div id="run-current">
       <div class="card now">
@@ -559,6 +598,7 @@
       <div id="depot-actions"></div>
     </div>
     <button type="button" class="secondary btn" id="end-day" style="inline-size:100%;margin-top:10px"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Terminer la journée</button>
+    <button type="button" class="linkish cancel-day" id="cancel-day">Annuler la journée</button>
 
     <h3 class="run-section" id="next-title">Ensuite</h3>
     <ul class="mini" id="run-next"></ul>
@@ -654,6 +694,7 @@
       <thead><tr><th scope="col">Jour</th><th scope="col">Départ</th><th scope="col">Retour</th><th scope="col">Pause</th></tr></thead>
       <tbody id="hours-body"></tbody>
     </table>
+    <p class="field-err" id="hours-err" role="alert" hidden></p>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
       <button value="ok" class="ok">Enregistrer</button>
@@ -681,6 +722,31 @@
   <div class="chip-row map-days" id="map-days" role="group" aria-label="Journée à afficher" hidden></div>
   <div class="map-full" id="map-full"></div>
   <p class="map-legend" id="map-legend" hidden></p>
+</dialog>
+
+<dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-text">
+  <form method="dialog">
+    <h1 id="dlg-confirm-title"></h1>
+    <p id="dlg-confirm-text"></p>
+    <div class="dlg-actions">
+      <button value="back" id="cf-back" autofocus>Retour</button>
+      <button value="alt" id="cf-alt" hidden></button>
+      <button value="ok" class="ok" id="cf-ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-guide" class="guide" aria-labelledby="guide-title" aria-describedby="guide-text">
+  <form method="dialog">
+    <p class="guide-n" id="guide-n"></p>
+    <div class="guide-ic" id="guide-ic" aria-hidden="true"></div>
+    <h1 id="guide-title"></h1>
+    <p id="guide-text"></p>
+    <div class="dlg-actions">
+      <button value="skip" id="guide-skip">Passer le guide</button>
+      <button type="button" class="ok" id="guide-next">Suivant</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="dlg-endday" aria-labelledby="dlg-endday-title">
@@ -879,7 +945,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.4.0";
+const APP_VERSION = "3.5.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -926,7 +992,7 @@ function toast(msg, btnLabel, onBtn, ms = 3500) {
   $("toast").hidden = false;
   announce(msg + (btnLabel ? ". Action disponible." : ""));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { if (!$("toast").contains(document.activeElement)) hideToast(); }, btnLabel ? 6000 : ms);
+  toastTimer = setTimeout(() => { if (!$("toast").contains(document.activeElement)) hideToast(); }, btnLabel ? 10000 : ms);       // 10 s pour « Annuler »
 }
 function hideToast() { $("toast").hidden = true; }
 $("toast-close").addEventListener("click", hideToast);
@@ -1491,9 +1557,9 @@ function tourStats(t) {
   }
   return r;
 }
-function siteSummary(t, s) {         // « 2 mobiliers · 5.1, 5.14 ×2 »
+function siteSummary(t, s) {         // « 2 mobiliers · Fond de cadre, Plexi ×2 » : des mots plutôt que les numéros de la feuille
   const lines = linesOf(t, s);
-  const tasks = lines.flatMap(l => l.tasks.map(x => (x.c && x.c !== "+" ? x.c : x.label) + (x.qty > 1 ? " ×" + x.qty : "")));
+  const tasks = lines.flatMap(l => l.tasks.map(x => taskWord(x) + (x.qty > 1 ? " ×" + x.qty : "")));
   return [lines.length > 1 ? plural(lines.length, "mobilier") : "", tasks.length ? tasks.join(", ") : "contrôle du mobilier"].filter(Boolean).join(" · ");
 }
 
@@ -1796,10 +1862,16 @@ function cityCounts(t) {
 }
 const startCity = t => { const c = t && t.cfg.startCity; return c && plannable(t).some(s => cityOf(s) === c) ? c : null; };
 
-function loopOrder(t, start, sites, end) {    // ordre le plus court : start → arrêts → end
+// Ordre le plus court start → arrêts → end. Pendant l'optimisation, chaque changement de ville coûte 10 min de plus :
+// une ville est faite d'un bloc au lieu d'être coupée en deux (ex. Fos à l'aller vers Port-Saint-Louis et au retour).
+// Les temps affichés et le découpage en journées utilisent les vrais temps, sans cette pénalité.
+const TOWN_PENALTY = 600;
+function loopOrder(t, start, sites, end) {
   if (sites.length < 2) return sites.slice();
-  const { dur } = costMatrix(t, [start, ...sites, end]);
-  return solveLoop(dur).map(k => sites[k - 1]);
+  const pts = [start, ...sites, end], { dur } = costMatrix(t, pts), n = pts.length;
+  const town = pts.map((p, i) => (i === 0 || i === n - 1) && !p.commune ? null : cityOf(p));
+  const m = dur.map((row, i) => row.map((v, j) => town[i] && town[j] && town[i] !== town[j] ? v + TOWN_PENALTY : v));
+  return solveLoop(m).map(k => sites[k - 1]);
 }
 // Grand circuit : la ville choisie d'abord (on en sort par l'arrêt le plus proche du reste), puis le reste au plus court
 function planOrder(t, sites, city) {
@@ -2093,7 +2165,48 @@ function runDay(t) {
   if (!t) return null;
   return curDay(t) || (RUN_ENDED_DAY != null ? t.days.find(d => d.n === RUN_ENDED_DAY) : null) || null;
 }
-function openRun() { RUN_ENDED_DAY = null; selectView("run"); }
+let RUN_TAP_GUARD = 0;          // juste après l'ouverture de l'écran ou une validation : un 2e appui « en trop » est ignoré
+function openRun() { RUN_ENDED_DAY = null; RUN_TAP_GUARD = Date.now() + 600; selectView("run"); }
+const tapBlocked = () => Date.now() < RUN_TAP_GUARD;
+
+// Confirmation générique (titre, texte, bouton principal, bouton secondaire facultatif) → "ok" | "alt" | ""
+function confirmBox({ title, text, ok, okClass = "ok", back = "Retour", alt = "" }) {
+  const d = $("dlg-confirm");
+  $("dlg-confirm-title").textContent = title;
+  $("dlg-confirm-text").textContent = text;
+  $("cf-ok").textContent = ok; $("cf-ok").className = okClass;
+  $("cf-back").textContent = back;
+  $("cf-alt").textContent = alt; $("cf-alt").hidden = !alt;
+  return new Promise(resolve => {
+    d.returnValue = "";
+    d.addEventListener("close", () => { const v = d.returnValue; d.returnValue = ""; resolve(v === "ok" || v === "alt" ? v : ""); }, { once: true });
+    d.showModal();
+  });
+}
+
+// Localisation : utilisée seulement si elle est déjà autorisée (pas de demande surprise au milieu d'une validation).
+// Une position déjà obtenue pendant la session vaut autorisation : Safari peut encore répondre « prompt » après un « Autoriser ».
+async function geoGranted() {
+  if (RUN_POS) return true;
+  try { return !!navigator.permissions && (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch { return false; }
+}
+function quickPosition() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+      () => resolve(null), { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 });
+  });
+}
+// Distance au moment de valider, si le téléphone est nettement loin de l'arrêt (plus de 300 m et plus de 2 fois la précision)
+async function farFromSite(s) {
+  if (!s || s.lat == null || !await geoGranted()) return 0;
+  let p = RUN_POS && Date.now() - RUN_POS.at < 30000 ? RUN_POS : null;      // position suivie pendant la journée
+  if (!p) { p = await quickPosition(); if (p) RUN_POS = { ...p, at: Date.now() }; }
+  if (!p) return 0;
+  if (p.acc > 250) return 0;
+  const d = dist(p, s);
+  return d > Math.max(300, 2 * p.acc) ? d : 0;
+}
 
 function lineStatusText(L) {
   if (!L.status) return "sans statut";
@@ -2132,6 +2245,8 @@ function renderRun() {
   $("run-current").hidden = !cur;
   $("run-finish").hidden = !!cur;
   $("end-day").hidden = !!day.ended;
+  $("cancel-day").hidden = !!day.ended;
+  drawRunMap(t, day, cur);
   if (cur) renderCurrent(t, day, cur, sites, doneToday);
   else renderFinish(t, day, sites, doneToday);
 
@@ -2145,7 +2260,7 @@ function renderRun() {
   const doneList = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n).reverse();
   $("run-done").innerHTML = doneList.map(s => `<li class="is-done" data-site="${esc(s.id)}"><span class="n">${ic("check")}</span>
       <span class="txt">${esc(s.name)}<small>${esc(siteStatusSummary(t, s))}</small></span>
-      ${day.ended ? "" : `<button type="button" data-undo aria-label="Rétablir ${esc(s.name)}">Rétablir</button>`}</li>`).join("");
+      ${day.ended ? "" : `<button type="button" data-undo aria-label="Rouvrir ${esc(s.name)} pour corriger">Rouvrir</button>`}</li>`).join("");
   $("done-title").hidden = !doneList.length;
 
   // Arrêts restants proches de l'arrêt en cours, prévus un autre jour
@@ -2269,14 +2384,24 @@ function validateSite(t, day, s) {
   completeSite(t, day, s);
   log("arret_fait", { arret: s.name, commune: s.commune, nb_resultats: s.lineIds.length });
   const next = currentSite(t, day);
+  RUN_TAP_GUARD = Date.now() + 600;            // le bouton « Terminé » de l'arrêt suivant apparaît au même endroit
   renderRun();
   toast(`« ${s.name} » terminé.` + (next ? ` Suivant : ${next.name}` : " C'était le dernier arrêt prévu."), "Annuler", () => undoSite(t, day, s.id));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-let BLOCK_CTX = null;
-$("now-done").addEventListener("click", () => {
+let BLOCK_CTX = null, CHECKING = false;
+$("now-done").addEventListener("click", async () => {
+  if (tapBlocked() || CHECKING) return;
+  const t0 = curTour(), day0 = curDay(t0), s0 = day0 && currentSite(t0, day0);
+  if (!s0) return;
+  CHECKING = true;
+  try {                                        // garde-fou : valider loin de l'arrêt affiché demande confirmation
+    const far = await farFromSite(s0);
+    if (far && await confirmBox({ title: "Es-tu au bon arrêt ?", ok: "Valider quand même", back: "Ne pas valider",
+        text: `Ta position est à ${fmtKm(far)} de « ${s0.name} ». Vérifie que tu valides bien cet arrêt.` }) !== "ok") return;
+  } finally { CHECKING = false; }
   const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
-  if (!s) return;
+  if (!s || s.id !== s0.id) return;
   const missing = linesOf(t, s).filter(L => !lineComplete(L));
   if (!missing.length) { validateSite(t, day, s); return; }
   BLOCK_CTX = { tourId: t.id, siteId: s.id, lineIds: missing.map(L => L.id) };
@@ -2326,8 +2451,10 @@ $("now-addtask").addEventListener("click", () => {
   if (s) openTaskDialog(t, s, null);
 });
 $("now-skip").addEventListener("click", () => {
+  if (tapBlocked()) return;
   const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
   if (!s) return;
+  RUN_TAP_GUARD = Date.now() + 600;
   const before = day.order.slice();
   day.order = [...day.order.filter(id => id !== s.id), s.id];
   saveStore(); renderRun();
@@ -2337,7 +2464,7 @@ $("now-skip").addEventListener("click", () => {
 
 $("run").addEventListener("click", async e => {
   const t = curTour(), day = runDay(t);
-  if (!t || !day) return;
+  if (!t || !day || tapBlocked()) return;
   const li = e.target.closest("li[data-site]");
   if (li && e.target.closest("[data-undo]")) { undoSite(t, day, li.dataset.site); announce("Arrêt rétabli"); return; }
   if (li && e.target.closest("[data-now]")) {
@@ -2431,6 +2558,46 @@ $("end-day").addEventListener("click", async () => {
   if (!await askDialog($("dlg-endday"), "end")) return;
   endDay(t, day);
 });
+
+// « Annuler la journée » : les arrêts validés aujourd'hui redeviennent à faire (cases cochées, commentaires et ajouts gardés),
+// la journée n'est pas enregistrée. « Rétablir » pendant 10 s remet tout comme avant.
+$("cancel-day").addEventListener("click", async () => {
+  const t = curTour(), day = curDay(t);
+  if (!t || !day || tapBlocked()) return;
+  const done = daySites(t, day).filter(s => s.done && s.day === day.n).length;
+  const v = await confirmBox({
+    title: "Annuler la journée ?", ok: "Annuler la journée", okClass: "del", back: "Continuer la journée", alt: done ? "Terminer la journée" : "",
+    text: done
+      ? `${done > 1 ? `Les ${done} arrêts validés aujourd'hui redeviendront` : "L'arrêt validé aujourd'hui redeviendra"} à faire (les cases cochées restent cochées) et la journée ne sera pas enregistrée. Pour ${done > 1 ? "les" : "le"} garder, choisis plutôt « Terminer la journée ».`
+      : "Aucun arrêt n'est encore validé : la journée est simplement annulée, rien n'est enregistré.",
+  });
+  if (v === "alt") { endDay(t, day); return; }
+  if (v !== "ok") return;
+  const snap = JSON.stringify(t);
+  cancelDay(t, day);
+  toast("Journée annulée : ses arrêts sont de nouveau à faire.", "Rétablir", () => restoreTour(snap));
+});
+function cancelDay(t, day) {
+  for (const s of daySites(t, day)) {
+    if (!(s.done && s.day === day.n)) continue;
+    s.done = false; s.doneAt = null; s.day = null;
+    for (const L of linesOf(t, s)) { L.doneAt = null; L.status = null; L.motif = null; }
+  }
+  t.days = t.days.filter(d => d !== day);
+  t.plan = null; t.draft = null; RUN_ENDED_DAY = null;
+  saveStore();
+  log("journee_annulee", { arret: `${t.name} · jour ${day.n}` });
+  selectView("today");
+}
+function restoreTour(snap) {
+  const old = JSON.parse(snap), i = STORE.tours.findIndex(x => x.id === old.id);
+  if (i < 0) return;
+  old.plan = null;
+  STORE.tours[i] = old; STORE.current = old.id;
+  saveStore();
+  if (curDay(old)) openRun(); else selectView("today");
+  toast("Journée rétablie.");
+}
 
 function endDay(t, day) {
   day.ended = nowISO();
@@ -2724,6 +2891,97 @@ async function drawTodayMap(t, sites, firstId) {
   if (!route) fetchRoute(pts).then(r => { if (r && TODAY_SIG === sig && currentView === "today") drawTodayMap(t, sites, firstId); });
 }
 
+// ---------------------------------------------------------------- carte de la journée en cours : arrêt en cours en vert, suite numérotée, faits en gris,
+// position du téléphone en point bleu (seulement si la localisation est autorisée ; « Ma position » la demande)
+let RUN_POS = null, RUN_POS_AT = 0, RUN_SIG = "", RUN_TOK = 0;
+function runView(t, day, cur) {
+  const sites = daySites(t, day), num = new Map(sites.map((s, i) => [s.id, i + 1]));
+  const done = sites.filter(s => s.done && s.day === day.n && s.lat != null);
+  const todo = sites.filter(s => !s.done && s.lat != null);
+  const lastId = [...day.done].reverse().find(id => { const p = siteById(t, id); return p && p.done && p.lat != null; });
+  return { num, done, todo, cur, routePts: [lastId ? siteById(t, lastId) : getDepot(), ...todo, getDepot()] };
+}
+function runLayers(Lf, group, t, v, o) {
+  for (const s of v.done) {
+    const m = Lf.circleMarker(ll(s), { radius: 5.5, color: "#fff", weight: 1.5, fillColor: MAP_COLORS.rest, fillOpacity: 1, className: "map-dot done", interactive: !!o.popups });
+    if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait`);
+    m.addTo(group);
+  }
+  if (v.todo.length) Lf.polyline(o.route || v.routePts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9,
+    dashArray: o.route ? null : "6 7", className: "map-route" + (o.route ? "" : " est"), interactive: false }).addTo(group);
+  const depot = getDepot(), px = o.popups ? 28 : 22;
+  Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [px, px] }), title: depot.name, keyboard: false, interactive: false, zIndexOffset: -500 }).addTo(group);
+  v.todo.forEach((s, i) => {
+    const isCur = s === v.cur, n = v.num.get(s.id);
+    const m = Lf.marker(ll(s), { icon: Lf.divIcon({ className: "map-pin" + (o.popups ? "" : " sm") + (isCur ? " cur" : ""), html: String(n), iconSize: [px, px] }),
+      title: `${n}. ${s.name}${isCur ? " (en cours)" : ""}`, keyboard: !!o.popups, interactive: !!o.popups, zIndexOffset: isCur ? 2000 : 1000 - i });
+    if (o.popups) m.bindPopup(popupHtml(t, s, n) + (isCur ? "<br><em>Arrêt en cours</em>" : ""));
+    m.addTo(group);
+  });
+}
+// Point bleu « ta position » : un repère à part, déplacé sans redessiner la carte
+function placeMe(M) {
+  if (!M || !window.L) return;
+  if (!RUN_POS) { if (M.me) { M.me.remove(); M.me = null; } return; }
+  if (!M.me) M.me = window.L.circleMarker([RUN_POS.lat, RUN_POS.lon], { radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, className: "map-me", interactive: false }).addTo(M.map);
+  else M.me.setLatLng([RUN_POS.lat, RUN_POS.lon]);
+}
+// Suivi de la position pendant la journée (localisation déjà autorisée, écran « journée » affiché) : point bleu à jour,
+// et contrôle « bon arrêt » instantané au moment de valider
+let RUN_WATCH = null;
+async function startRunWatch() {
+  if (RUN_WATCH != null || !navigator.geolocation || !await geoGranted() || currentView !== "run" || RUN_WATCH != null) return;
+  RUN_WATCH = navigator.geolocation.watchPosition(p => {
+    RUN_POS = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() }; RUN_POS_AT = Date.now();
+    placeMe(MAPS.run);
+    if ($("dlg-map").open && FULL_MODE === "run") placeMe(MAPS.full);
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+}
+function stopRunWatch() { if (RUN_WATCH != null) { navigator.geolocation.clearWatch(RUN_WATCH); RUN_WATCH = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopRunWatch(); else if (currentView === "run") startRunWatch(); });
+async function drawRunMap(t, day, cur) {
+  const box = $("run-map-box"), placed = daySites(t, day).filter(s => s.lat != null);
+  box.hidden = !!day.ended || !placed.length;
+  if (box.hidden || !box.offsetWidth) return;
+  const tok = ++RUN_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== RUN_TOK || !box.offsetWidth) return;
+  if (!MAPS.run) MAPS.run = newMap(Lf, $("run-map"), false);
+  const M = MAPS.run, v = runView(t, day, cur), route = v.todo.length ? cachedRoute(v.routePts) : null;
+  M.map.invalidateSize(false);
+  const sig = [v.todo.map(s => s.id).join(","), v.done.map(s => s.id).join(","), route ? 1 : 0].join("|");
+  if (sig !== RUN_SIG) {
+    const refit = RUN_SIG.split("|")[0] !== sig.split("|")[0];       // la suite a changé : on recadre ; sinon on garde le cadrage
+    RUN_SIG = sig;
+    M.group.clearLayers();
+    runLayers(Lf, M.group, t, v, { route });
+    if (refit) fitTo(M.map, v.todo.length ? v.todo : v.done, true);
+  }
+  if (v.todo.length && !route) fetchRoute(v.routePts).then(r => {
+    if (r && RUN_SIG === sig && currentView === "run") { const d2 = runDay(curTour()); if (d2) drawRunMap(curTour(), d2, currentSite(curTour(), d2)); }
+  });
+  placeMe(M);
+  refreshRunPos(false);
+  startRunWatch();
+}
+async function refreshRunPos(ask) {          // ask : « Ma position » touché (la demande d'autorisation est alors attendue)
+  if (!ask && Date.now() - RUN_POS_AT < 30000) return;
+  RUN_POS_AT = Date.now();
+  if (!ask && !await geoGranted()) return;
+  const p = ask ? await getPosition() : await quickPosition();
+  if (!p) { if (ask) toast("Position indisponible : autorise la localisation pour cette application dans les réglages du téléphone."); return; }
+  RUN_POS = { ...p, at: Date.now() };
+  placeMe(MAPS.run);
+  if ($("dlg-map").open && FULL_MODE === "run") { placeMe(MAPS.full); drawFullMap(false); }
+  if (ask) startRunWatch();
+}
+$("run-locate").addEventListener("click", async e => {
+  e.stopPropagation();
+  await refreshRunPos(true);
+  if (RUN_POS && MAPS.run) MAPS.run.map.setView([RUN_POS.lat, RUN_POS.lon], 15, { animate: false });
+});
+
 // ---------------------------------------------------------------- carte du bon (onglet Bon)
 async function drawPlanMap(t, plan) {
   const box = $("plan-map-box");
@@ -2758,7 +3016,7 @@ async function openMap(mode) {
   const t = curTour();
   if (!t) return;
   FULL_MODE = mode;
-  $("dlg-map-title").textContent = mode === "plan" ? "Carte du bon" : mode === "set" ? FULL_SET.title : "Carte de la journée";
+  $("dlg-map-title").textContent = mode === "plan" ? "Carte du bon" : mode === "set" ? FULL_SET.title : mode === "run" ? "Journée en cours" : "Carte de la journée";
   const dlg = $("dlg-map");
   if (!dlg.open) dlg.showModal();
   let Lf;
@@ -2772,6 +3030,7 @@ function drawFullMap(refit) {
   if (!t || !M || !Lf || !dlg.open) return;
   M.map.invalidateSize(false);
   M.group.clearLayers();
+  if (FULL_MODE !== "run" && M.me) { M.me.remove(); M.me = null; }
   let fitPts = [], routePts = null, route = null;
   if (FULL_MODE === "plan") {
     const plan = plannable(t).length ? currentPlan(t) : { days: [], dates: [] };
@@ -2784,6 +3043,19 @@ function drawFullMap(refit) {
     days.hidden = plan.days.length < 2;
     days.innerHTML = plan.days.map((d, i) => `<button type="button" class="chip" data-day="${i}" aria-pressed="${i === PLAN_HL}">J${i + 1}<span class="k">${esc(fmtDay(plan.dates[i]))}</span></button>`).join("");
     $("map-legend").innerHTML = LEGEND_PLAN;
+    $("map-legend").hidden = false;
+  } else if (FULL_MODE === "run") {
+    const day = runDay(t), cur = day && currentSite(t, day);
+    if (day) {
+      const v = runView(t, day, cur);
+      if (v.todo.length) { routePts = v.routePts; route = cachedRoute(routePts); }
+      runLayers(Lf, M.group, t, v, { route, popups: true });
+      fitPts = v.todo.length ? v.todo : v.done;
+    }
+    placeMe(M);
+    $("map-days").hidden = true;
+    $("map-legend").innerHTML = `<span><i class="lg cur"></i>Arrêt en cours</span><span><i class="lg pin"></i>Ensuite (dans l'ordre)</span><span><i class="lg rest"></i>Faits</span>` +
+      (RUN_POS ? `<span><i class="lg me"></i>Ta position</span>` : "");
     $("map-legend").hidden = false;
   } else if (FULL_MODE === "set" && FULL_SET) {
     // la prestation choisie : à faire (épingle, chiffre = quantité restante), faite (gris), autres arrêts (petits points)
@@ -2826,8 +3098,8 @@ $("map-days").addEventListener("click", e => {
   PLAN_HL = PLAN_HL === i ? -1 : i;
   drawFullMap(true);
 });
-for (const [id, mode] of [["today-map-box", "day"], ["plan-map-frame", "plan"]]) {
-  $(id).addEventListener("click", e => { if (!e.target.closest("a")) openMap(mode); });
+for (const [id, mode] of [["today-map-box", "day"], ["plan-map-frame", "plan"], ["run-map-box", "run"]]) {
+  $(id).addEventListener("click", e => { if (!e.target.closest("a, #run-locate")) openMap(mode); });
 }
 
 // ---------------------------------------------------------------- travaux du bon : combien de plexis, de vitres, de sérigraphies…
@@ -2845,6 +3117,8 @@ function shortLabel(label, group) {         // « Changement de la tête entièr
   if (group === "vitre") s = s.replace(/^vitres?\s+(de\s+)?/i, "");
   return capFirst(s.trim()) || label;
 }
+// Nom court d'une tâche pour les listes (« 5.14 Plexi poteau » → « Plexi », « AB fond de CH PVC » → « Fond de cadre horaire PVC »)
+const taskWord = k => !k.c || k.c === "+" ? k.label : shortLabel(String(k.label).replace(/\bCH\b/g, "cadre horaire"), workGroup(k.label));
 function worksOf(lines) {
   const m = new Map();
   for (const L of lines) for (const k of L.tasks) {
@@ -2969,7 +3243,8 @@ async function importFile(file) {
   const pos = { feuille: 0, reseau: 0, nom: 0 };
   for (const L of lines) if (L.pos) pos[L.pos] = (pos[L.pos] || 0) + 1;
   const noPos = lines.filter(L => L.lat == null).length;
-  const toCheck = lines.filter(L => L.flags.some(f => f.k !== "vide")).length;
+  const toCheck = lines.filter(L => L.flags.some(f => f.k !== "pos_manuel")).length;       // même compte que l'onglet Bon
+  const empty = lines.filter(L => L.flags.some(f => f.k === "vide")).length;
   const communes = new Set(lines.map(L => norm(L.commune)).filter(Boolean)).size;
   const head = worksHeadline(lines), gap = checkTotals(lines, parsed.totals);
   $("import-summary").innerHTML = [
@@ -2979,10 +3254,18 @@ async function importFile(file) {
     `${plural(sites.length, "arrêt")} à visiter (les lignes d'un même arrêt sont regroupées)`,
     `Positions : ${pos.feuille} depuis la feuille, ${pos.reseau} depuis le code du réseau, ${pos.nom} depuis le nom`,
     noPos ? `<strong>${plural(noPos, "ligne")} sans position</strong> : à placer sur place` : "",
-    toCheck ? `${plural(toCheck, "ligne")} à vérifier (détail dans l'onglet Bon)` : "",
+    toCheck ? `${plural(toCheck, "ligne")} à vérifier${empty ? `, dont ${empty} sans prestation cochée` : ""} (détail dans l'onglet Bon)` : "",
     NET.length ? "" : "<strong>Liste des arrêts non chargée</strong> : seules les coordonnées de la feuille sont utilisées",
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
   $("import-name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 60) || "Bon de commande";
+  // Garde-fou : le même bon importé deux fois créerait un doublon
+  const sig = bonSig(lines), twin = STORE.tours.find(x => bonSig(x.lines) === sig);
+  if (twin) {
+    const v = await confirmBox({ title: "Bon déjà importé", ok: "Ouvrir le bon existant", alt: "Importer quand même", back: "Annuler",
+      text: `Ce bon est déjà dans l'application (« ${twin.name} », importé le ${fmtDay(twin.created)}). L'importer une deuxième fois créerait un doublon.` });
+    if (v === "ok") { STORE.current = twin.id; EDITING = false; saveStore(); selectView("today"); toast(`« ${twin.name} » ouvert.`); return; }
+    if (v !== "alt") { idleStatus(); return; }
+  }
   if (!await askDialog($("dlg-import"), "ok")) { idleStatus(); return; }
   const t = newTour($("import-name").value.trim() || "Bon de commande", { source: file.name, presta: parsed.presta, lines, sites, totalGap: gap });
   STORE.tours.push(t); STORE.current = t.id; EDITING = false;
@@ -2991,6 +3274,9 @@ async function importFile(file) {
   toast(`« ${t.name} » importé : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}. Ta journée est prête.`);
   log("import", { arret: t.name, nb_resultats: lines.length });
 }
+// Empreinte d'un bon (lignes de la feuille, sans les ajouts faits sur place)
+const bonSig = lines => hashStr(lines.filter(L => !L.added).map(L =>
+  [L.ref, L.code, L.name, L.tasks.filter(k => !k.added).map(k => `${k.c}:${k.qty}`).join(",")].join("|")).join("\n"));
 $("import-btn").addEventListener("click", () => $("import-file").click());
 $("today-import").addEventListener("click", () => $("import-file").click());
 $("import-file").addEventListener("change", e => {
@@ -3098,6 +3384,7 @@ $("hours-edit").addEventListener("click", async () => {
       <td><input type="time" data-day="${k}" data-k="e" value="${esc(h.e || "")}" aria-label="Retour ${WEEKDAYS[k]}"></td>
       <td><input type="number" data-day="${k}" data-k="p" min="0" max="180" step="5" inputmode="numeric" value="${h.s ? (+h.p || 0) : ""}" aria-label="Pause ${WEEKDAYS[k]} en minutes"></td></tr>`;
   }).join("");
+  $("hours-err").hidden = true;
   if (!await askDialog($("dlg-hours"), "ok")) return;
   const out = {};
   for (const k of [1, 2, 3, 4, 5, 6]) {
@@ -3111,6 +3398,29 @@ $("hours-edit").addEventListener("click", async () => {
   toast(`Horaires enregistrés : ${hoursSummary()}.`);
 });
 
+// Heures impossibles (retour avant le départ, pause plus longue que la journée) : refusées avec un message
+function hoursError(st, en, pa) {
+  if (st == null || en == null) return "il manque une heure";
+  if (en <= st) return "le retour doit être après le départ";
+  if (pa >= en - st) return "la pause est plus longue que la journée";
+  return "";
+}
+$("dlg-hours").querySelector("form").addEventListener("submit", e => {
+  if (!e.submitter || e.submitter.value !== "ok") return;
+  const bad = [];
+  for (const k of [1, 2, 3, 4, 5, 6]) {
+    const v = key => $("hours-body").querySelector(`[data-day="${k}"][data-k="${key}"]`).value;
+    const st = toMin(v("s")), en = toMin(v("e"));
+    if (st == null && en == null) continue;                                  // jour non travaillé
+    const err = hoursError(st, en, parseInt(v("p"), 10) || 0);
+    if (err) bad.push(`${WEEKDAYS[k]} : ${err}`);
+  }
+  if (!bad.length) return;
+  e.preventDefault();
+  $("hours-err").textContent = bad.join(" · ") + ".";
+  $("hours-err").hidden = false;
+});
+
 // ---------------------------------------------------------------- écran « Aujourd'hui » : actions
 const draftOf = () => { const t = curTour(); return t && !curDay(t) && t.draft ? { t, d: t.draft } : null; };
 for (const id of ["prep-start", "prep-end", "prep-pause"]) {
@@ -3118,7 +3428,10 @@ for (const id of ["prep-start", "prep-end", "prep-pause"]) {
     const x = draftOf(); if (!x) return;
     const st = toMin($("prep-start").value), en = toMin($("prep-end").value);
     const pa = Math.max(0, Math.min(180, parseInt($("prep-pause").value, 10) || 0));
-    if (st == null || en == null || en <= st) { toast("Heures non valides : le retour doit être après le départ."); renderToday(); return; }
+    const err = hoursError(st, en, pa);
+    $("prep-err").textContent = err ? capFirst(err) + " : corrige l'heure." : "";
+    $("prep-err").hidden = !err;
+    if (err) return;                                  // les heures impossibles ne sont pas gardées
     x.d.s = st; x.d.e = en; x.d.p = pa;
     saveStore(); renderToday();                       // sans modification manuelle des arrêts, la proposition s'adapte
   });
@@ -3143,7 +3456,7 @@ $("city-row").addEventListener("click", e => {
   log("ville", { commune: city || "auto" });
 });
 $("today-more").addEventListener("click", () => { TODAY_ALL = !TODAY_ALL; renderToday(); });
-$("today-edit").addEventListener("click", () => { EDITING = true; EDIT_ALL = false; renderToday(); window.scrollTo(0, 0); });
+$("today-edit").addEventListener("click", () => { EDITING = true; EDIT_ALL = false; $("prep-err").hidden = true; renderToday(); window.scrollTo(0, 0); });
 $("edit-done").addEventListener("click", () => { EDITING = false; renderToday(); window.scrollTo(0, 0); });
 $("edit-more").addEventListener("click", () => { EDIT_ALL = true; renderToday(); });
 $("edit-reset").addEventListener("click", () => {
@@ -3175,12 +3488,26 @@ $("today-start").addEventListener("click", () => {
   saveStore();
   log("journee_demarree", { arret: t.name, nb_resultats: order.length });
   openRun();
+  askLocationOnce();
 });
+// Au démarrage d'une journée, si la localisation n'a encore jamais été demandée : explication, puis demande du téléphone
+async function askLocationOnce() {
+  try {
+    if (!navigator.permissions || !navigator.geolocation) return;
+    if ((await navigator.permissions.query({ name: "geolocation" })).state !== "prompt") return;
+  } catch { return; }
+  toast("Autorise la localisation : la carte montre où tu es et l'app vérifie que tu valides le bon arrêt.", null, null, 8000);
+  const p = await getPosition();
+  if (!p) return;
+  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+  placeMe(MAPS.run);
+  startRunWatch();
+}
 $("today-resume").addEventListener("click", openRun);
 $("run-exit").addEventListener("click", () => {
   RUN_ENDED_DAY = null; selectView("today");
   const t = curTour();
-  if (curDay(t)) toast("Journée en pause : reprends-la depuis l'onglet Tournées.");
+  if (curDay(t)) toast("Journée en pause : reprends-la depuis l'écran « Aujourd'hui ».");
 });
 
 // ---------------------------------------------------------------- compte rendu (CSV) : une ligne par ligne du bon, unités faites, statut, motif
@@ -3423,6 +3750,7 @@ function selectView(name) {
   }
   $("run").hidden = name !== "run";
   $("tabs").hidden = name === "run";
+  if (name !== "run") stopRunWatch();             // la position n'est suivie que pendant la journée
   $("search-bar").hidden = name !== "search";
   if (name === "today") renderToday();
   if (name === "tour") renderTour();
@@ -3523,10 +3851,42 @@ qEl.addEventListener("input", () => { clearEl.hidden = qEl.value.length === 0; c
 qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });
 clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clearEl.hidden = true; run(); qEl.focus(); });
 
+// ---------------------------------------------------------------- guide en 3 écrans (premier lancement, puis bouton « ? » de l'en-tête)
+const GUIDE = [
+  { ic: "upload", title: "Importe le bon de commande",
+    text: "Touche « Importer un bon (CSV) » et choisis le fichier envoyé par ton responsable. L'application place les arrêts et prépare les journées toute seule." },
+  { ic: "play", title: "Commence ta journée",
+    text: "Sur l'écran « Aujourd'hui », la liste et la carte montrent les arrêts du jour. Tu peux choisir la ville par laquelle commencer. Touche ensuite « Commencer »." },
+  { ic: "check", title: "À chaque arrêt",
+    text: "Coche ce que tu as fait, puis touche « Terminé ». S'il manque quelque chose, l'application te demande pourquoi. Une erreur ? « Annuler » ou « Rouvrir » permettent de corriger. Le soir : « Terminer la journée », puis « Envoyer le compte rendu »." },
+];
+let GUIDE_I = 0;
+function showGuideStep() {
+  const g = GUIDE[GUIDE_I], last = GUIDE_I === GUIDE.length - 1;
+  $("guide-n").textContent = `Étape ${GUIDE_I + 1} sur ${GUIDE.length}`;
+  $("guide-ic").innerHTML = ic(g.ic);
+  $("guide-title").textContent = g.title;
+  $("guide-text").textContent = g.text;
+  $("guide-next").textContent = last ? "C'est parti" : "Suivant";
+  $("guide-skip").hidden = last;
+}
+function openGuide() {
+  GUIDE_I = 0; showGuideStep();
+  if (!$("dlg-guide").open) $("dlg-guide").showModal();
+  $("guide-next").focus();
+}
+$("guide-next").addEventListener("click", () => {
+  if (GUIDE_I < GUIDE.length - 1) { GUIDE_I++; showGuideStep(); $("guide-next").focus(); announce($("guide-title").textContent); }
+  else $("dlg-guide").close("done");
+});
+$("dlg-guide").addEventListener("close", () => { try { localStorage.setItem("ra3_guide", "1"); } catch {} });
+$("help-btn").addEventListener("click", openGuide);
+
 // ---------------------------------------------------------------- démarrage
 updateTourCount();
 if (curTour() && curDay(curTour())) openRun();          // journée en cours : on la reprend directement
 else selectView("today");
+try { if (!localStorage.getItem("ra3_guide")) openGuide(); } catch {}
 start().then(() => { if (currentView === "today") renderToday(); else if (currentView === "tour") renderTour(); });
 </script>
 </body>
