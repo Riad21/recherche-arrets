@@ -7,7 +7,12 @@
  {
   "test": "android : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+ },
+ {
+  "test": "android : import : gros postes et écart avec la ligne TOTAL",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : après l'import, écran « Aujourd'hui » prêt",
@@ -85,6 +90,26 @@
   "detail": ""
  },
  {
+  "test": "android : « Travaux du bon » : total de chaque prestation",
+  "ok": true,
+  "detail": "Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante"
+ },
+ {
+  "test": "android : remarques de la feuille et écart TOTAL dans la carte",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : rangement poteaux / abris / sérigraphies, vitres additionnées",
+  "ok": true,
+  "detail": "{\"abris\": [\"Vitres 4 Fond pleine 3 · Retour 1\"], \"poteaux\": [\"Plexi poteau\"], \"seri\": [\"Pose de sérigraphies\"], \"autres\": [\"Changement connecteurs spécifique Nem Flex led 3\"], \"court\": \"Tête entière\", \"ch\": \"Abris\", \"hut\": \"Abris\"}"
+ },
+ {
+  "test": "android : toucher une prestation : ses arrêts sur la carte (chiffre = quantité)",
+  "ok": true,
+  "detail": "3 arrêts · 1 2 2"
+ },
+ {
   "test": "android : haut d'écran iOS (barre d'état remplie par l'en-tête)",
   "ok": true,
   "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
@@ -150,6 +175,11 @@
   "detail": "[6, 3]"
  },
  {
+  "test": "android : « Auto » essaie chaque ville de départ et garde la plus courte",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "android : « Commencer par » : Auto + les villes du bon",
   "ok": true,
   "detail": ", Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis"
@@ -158,6 +188,11 @@
   "test": "android : Miramas choisi : ses arrêts passent en premier (bon et journée)",
   "ok": true,
   "detail": "Miramas > Miramas > Miramas > Istres > Istres > Istres"
+ },
+ {
+  "test": "android : coût du choix affiché (jours et route, par rapport à Auto)",
+  "ok": true,
+  "detail": "Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto)."
  },
  {
   "test": "android : choix de la ville gardé après rechargement",
@@ -187,7 +222,7 @@
  {
   "test": "android : heure de retour du jour modifiable",
   "ok": true,
-  "detail": "4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h."
+  "detail": "3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h."
  },
  {
   "test": "android : arrêts du jour ajoutés / retirés à la main",
@@ -207,7 +242,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "android : autre quai proposé (31902)",
@@ -290,14 +325,19 @@
   "detail": ""
  },
  {
+  "test": "android : « Travaux du bon » : reste à faire après la journée",
+  "ok": true,
+  "detail": "Travaux du bon : reste 14 sur 16"
+ },
+ {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_mx_mxdf183oli0r, ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device"
+  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxdmzv6elqar, ra3_device"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.3.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.4.0"
  },
  {
   "test": "android : hors ligne, journée et liste disponibles",
@@ -327,7 +367,12 @@
  {
   "test": "ios : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+ },
+ {
+  "test": "ios : import : gros postes et écart avec la ligne TOTAL",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : après l'import, écran « Aujourd'hui » prêt",
@@ -405,6 +450,26 @@
   "detail": ""
  },
  {
+  "test": "ios : « Travaux du bon » : total de chaque prestation",
+  "ok": true,
+  "detail": "Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante"
+ },
+ {
+  "test": "ios : remarques de la feuille et écart TOTAL dans la carte",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : rangement poteaux / abris / sérigraphies, vitres additionnées",
+  "ok": true,
+  "detail": "{\"abris\": [\"Vitres 4 Fond pleine 3 · Retour 1\"], \"poteaux\": [\"Plexi poteau\"], \"seri\": [\"Pose de sérigraphies\"], \"autres\": [\"Changement connecteurs spécifique Nem Flex led 3\"], \"court\": \"Tête entière\", \"ch\": \"Abris\", \"hut\": \"Abris\"}"
+ },
+ {
+  "test": "ios : toucher une prestation : ses arrêts sur la carte (chiffre = quantité)",
+  "ok": true,
+  "detail": "3 arrêts · 1 2 2"
+ },
+ {
   "test": "ios : haut d'écran iOS (barre d'état remplie par l'en-tête)",
   "ok": true,
   "detail": "{\"meta\": false, \"id\": \"top\", \"wide\": 1, \"alpha\": 1, \"bg\": \"rgb(15, 61, 94)\"}"
@@ -470,6 +535,11 @@
   "detail": "[6, 3]"
  },
  {
+  "test": "ios : « Auto » essaie chaque ville de départ et garde la plus courte",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "ios : « Commencer par » : Auto + les villes du bon",
   "ok": true,
   "detail": ", Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis"
@@ -478,6 +548,11 @@
   "test": "ios : Miramas choisi : ses arrêts passent en premier (bon et journée)",
   "ok": true,
   "detail": "Miramas > Miramas > Miramas > Istres > Istres > Istres"
+ },
+ {
+  "test": "ios : coût du choix affiché (jours et route, par rapport à Auto)",
+  "ok": true,
+  "detail": "Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto)."
  },
  {
   "test": "ios : choix de la ville gardé après rechargement",
@@ -507,7 +582,7 @@
  {
   "test": "ios : heure de retour du jour modifiable",
   "ok": true,
-  "detail": "4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h."
+  "detail": "3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h."
  },
  {
   "test": "ios : arrêts du jour ajoutés / retirés à la main",
@@ -527,7 +602,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h"
  },
  {
   "test": "ios : autre quai proposé (31902)",
@@ -610,14 +685,19 @@
   "detail": ""
  },
  {
+  "test": "ios : « Travaux du bon » : reste à faire après la journée",
+  "ok": true,
+  "detail": "Travaux du bon : reste 14 sur 16"
+ },
+ {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_mx_mxdf1hebl27c, ra3_trajets, ra3_depot, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device"
+  "detail": "ra3_mx_mxdn04whl67j, ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.3.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.4.0"
  },
  {
   "test": "ios : hors ligne, journée et liste disponibles",

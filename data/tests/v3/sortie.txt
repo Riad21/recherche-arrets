@@ -1,6 +1,7 @@
 == chromium (Pixel 7)
   ✓ android : liste des arrêts téléchargée (progression affichée)
-  ✓ android : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)
+  ✓ android : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)
+  ✓ android : import : gros postes et écart avec la ligne TOTAL
   ✓ android : après l'import, écran « Aujourd'hui » prêt
   ✓ android : ligne TOTAL ignorée
   ✓ android : X/Y inversés et virgules décimales
@@ -16,6 +17,10 @@
   ✓ android : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
   ✓ android : onglet Bon, progression 0/11 — 0/11
   ✓ android : liste « À vérifier » affichée
+  ✓ android : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante
+  ✓ android : remarques de la feuille et écart TOTAL dans la carte
+  ✓ android : rangement poteaux / abris / sérigraphies, vitres additionnées — {"abris": ["Vitres 4 Fond pleine 3 · Retour 1"], "poteaux": ["Plexi poteau"], "seri": ["Pose de sérigraphies"], "autres": ["Changement connecteurs spécifique Nem Flex led 3"], "court": "Tête entière", "ch": "Abris", "hut": "Abris"}
+  ✓ android : toucher une prestation : ses arrêts sur la carte (chiffre = quantité) — 3 arrêts · 1 2 2
   ✓ android : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
   ✓ android : réglages repliés par défaut
   ✓ android : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
@@ -29,18 +34,20 @@
   ✓ android : journée proposée (part du bon) — 6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36
   ✓ android : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide) — [3, 1]
   ✓ android : chaque journée prend le plus d'arrêts possible — [6, 3]
+  ✓ android : « Auto » essaie chaque ville de départ et garde la plus courte
   ✓ android : « Commencer par » : Auto + les villes du bon — , Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis
   ✓ android : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Istres > Istres > Istres
+  ✓ android : coût du choix affiché (jours et route, par rapport à Auto) — Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto).
   ✓ android : choix de la ville gardé après rechargement
   ✓ android : « Auto » rétablit l'ordre automatique
   ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 3 trajet(s), 4 tuile(s)
   ✓ android : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | 2.3 ×2
   ✓ android : champs d'heure côte à côte, sans chevauchement — [[23, 148, 46], [156, 281, 46], [289, 389, 46]]
-  ✓ android : heure de retour du jour modifiable — 4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h.
+  ✓ android : heure de retour du jour modifiable — 3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h.
   ✓ android : arrêts du jour ajoutés / retirés à la main
   ✓ android : premier arrêt choisi par le technicien
   ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h
   ✓ android : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ android : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ android : pas de choix de statut à faire sur l'écran d'arrêt
@@ -57,15 +64,17 @@
   ✓ android : progression du bon mise à jour — 3/12
   ✓ android : ligne « non faite » dans « À refaire » — 1
   ✓ android : journée 1 enregistrée
-  ✓ android : clés de stockage propres à la V3 — ra3_mx_mxdf183oli0r, ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device
-  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.3.0
+  ✓ android : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 14 sur 16
+  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxdmzv6elqar, ra3_device
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.4.0
   ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ android : aucun emoji dans l'interface
   ✓ android : aucune erreur JavaScript
 == webkit (iPhone 13 Pro)
   ✓ ios : liste des arrêts téléchargée (progression affichée)
-  ✓ ios : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)
+  ✓ ios : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)
+  ✓ ios : import : gros postes et écart avec la ligne TOTAL
   ✓ ios : après l'import, écran « Aujourd'hui » prêt
   ✓ ios : ligne TOTAL ignorée
   ✓ ios : X/Y inversés et virgules décimales
@@ -81,6 +90,10 @@
   ✓ ios : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
   ✓ ios : onglet Bon, progression 0/11 — 0/11
   ✓ ios : liste « À vérifier » affichée
+  ✓ ios : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante
+  ✓ ios : remarques de la feuille et écart TOTAL dans la carte
+  ✓ ios : rangement poteaux / abris / sérigraphies, vitres additionnées — {"abris": ["Vitres 4 Fond pleine 3 · Retour 1"], "poteaux": ["Plexi poteau"], "seri": ["Pose de sérigraphies"], "autres": ["Changement connecteurs spécifique Nem Flex led 3"], "court": "Tête entière", "ch": "Abris", "hut": "Abris"}
+  ✓ ios : toucher une prestation : ses arrêts sur la carte (chiffre = quantité) — 3 arrêts · 1 2 2
   ✓ ios : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
   ✓ ios : réglages repliés par défaut
   ✓ ios : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
@@ -94,18 +107,20 @@
   ✓ ios : journée proposée (part du bon) — 6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36
   ✓ ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide) — [3, 1]
   ✓ ios : chaque journée prend le plus d'arrêts possible — [6, 3]
+  ✓ ios : « Auto » essaie chaque ville de départ et garde la plus courte
   ✓ ios : « Commencer par » : Auto + les villes du bon — , Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis
   ✓ ios : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Istres > Istres > Istres
+  ✓ ios : coût du choix affiché (jours et route, par rapport à Auto) — Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto).
   ✓ ios : choix de la ville gardé après rechargement
   ✓ ios : « Auto » rétablit l'ordre automatique
   ✓ ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 3 trajet(s), 8 tuile(s)
   ✓ ios : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | 2.3 ×2
   ✓ ios : champs d'heure côte à côte, sans chevauchement — [[23, 140, 46], [148, 265, 46], [273, 367, 46]]
-  ✓ ios : heure de retour du jour modifiable — 4 arrêts · retour au dépôt vers 7 h 53, marge de 7 min avant 8 h.
+  ✓ ios : heure de retour du jour modifiable — 3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h.
   ✓ ios : arrêts du jour ajoutés / retirés à la main
   ✓ ios : premier arrêt choisi par le technicien
   ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 23 h 45 (pause non comptée) · fin prévue 9 h
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h
   ✓ ios : autre quai proposé (31902) — Autre quai : Foin de Crau 31902 | à 22 m · lignes 6 7 9 |  Tâche
   ✓ ios : tâche ajoutée sur l'autre quai (2 cases à cocher)
   ✓ ios : pas de choix de statut à faire sur l'écran d'arrêt
@@ -122,11 +137,12 @@
   ✓ ios : progression du bon mise à jour — 3/12
   ✓ ios : ligne « non faite » dans « À refaire » — 1
   ✓ ios : journée 1 enregistrée
-  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxdf1hebl27c, ra3_trajets, ra3_depot, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device
-  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.3.0
+  ✓ ios : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 14 sur 16
+  ✓ ios : clés de stockage propres à la V3 — ra3_mx_mxdn04whl67j, ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device
+  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.4.0
   ✓ ios : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
   ✓ ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ ios : aucun emoji dans l'interface
   ✓ ios : aucune erreur JavaScript
 
-128/128 vérifications réussies
+144/144 vérifications réussies
