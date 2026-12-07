@@ -77,7 +77,7 @@
  {
   "test": "android : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 19:01."
+  "detail": "3 arrêts faits. Démarrée à 22:30."
  },
  {
   "test": "android : retour à l'onglet Tournées",
@@ -177,7 +177,7 @@
  {
   "test": "ios : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 19:01."
+  "detail": "3 arrêts faits. Démarrée à 22:31."
  },
  {
   "test": "ios : retour à l'onglet Tournées",

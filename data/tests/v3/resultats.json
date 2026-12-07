@@ -5,9 +5,19 @@
   "detail": ""
  },
  {
+  "test": "android : guide du premier lancement en 3 écrans",
+  "ok": true,
+  "detail": "Étape 1 sur 3 · Importe le bon de commande | Étape 2 sur 3 · Commence ta journée | Étape 3 sur 3 · À chaque arrêt"
+ },
+ {
+  "test": "android : bouton « ? » : le guide se rouvre (et se passe)",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "android : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)"
  },
  {
   "test": "android : import : gros postes et écart avec la ligne TOTAL",
@@ -80,6 +90,11 @@
   "detail": "10 arrêts"
  },
  {
+  "test": "android : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
+  "ok": true,
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 7 déc.). L'importe"
+ },
+ {
   "test": "android : onglet Bon, progression 0/11",
   "ok": true,
   "detail": "0/11"
@@ -88,6 +103,11 @@
   "test": "android : liste « À vérifier » affichée",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "android : même nombre « à vérifier » à l'import et dans l'onglet Bon",
+  "ok": true,
+  "detail": "import : 9 lignes à vérifier · Bon : À vérifier (9) · 1 sans position"
  },
  {
   "test": "android : « Travaux du bon » : total de chaque prestation",
@@ -135,6 +155,16 @@
   "detail": ""
  },
  {
+  "test": "android : horaires impossibles refusés avec un message",
+  "ok": true,
+  "detail": "lun. : le retour doit être après le départ."
+ },
+ {
+  "test": "android : bouton technique (recalcul des trajets) rangé dans les réglages",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "android : calendrier sur plusieurs journées",
   "ok": true,
   "detail": "≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte."
@@ -165,6 +195,16 @@
   "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
  },
  {
+  "test": "android : prestations écrites en mots dans la liste (pas de codes)",
+  "ok": true,
+  "detail": "Pose affiche · Nettoyage vitre · Remplacement plexi"
+ },
+ {
+  "test": "android : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
+  "ok": true,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": []}"
+ },
+ {
   "test": "android : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)",
   "ok": true,
   "detail": "[3, 1]"
@@ -178,6 +218,11 @@
   "test": "android : « Auto » essaie chaque ville de départ et garde la plus courte",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "android : pénalité de changement de ville : une ville n'est plus coupée en deux",
+  "ok": true,
+  "detail": "{\"penalite\": 600, \"sans\": \"a1>b1>a2\", \"avec\": \"a1>a2>b1\", \"changementsSans\": 2, \"changementsAvec\": 1, \"coupees\": []}"
  },
  {
   "test": "android : « Commencer par » : Auto + les villes du bon",
@@ -212,17 +257,22 @@
  {
   "test": "android : carte en plein écran (arrêt touché → nom et tâches)",
   "ok": true,
-  "detail": "1. Stade Essai | Istres | 2.3 ×2"
+  "detail": "1. Stade Essai | Istres | Remplacement plexi ×2"
  },
  {
-  "test": "android : champs d'heure côte à côte, sans chevauchement",
+  "test": "android : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement)",
   "ok": true,
-  "detail": "[[23, 148, 46], [156, 281, 46], [289, 389, 46]]"
+  "detail": "[[23, 140, 44, 259, 117], [148, 264, 44, 259, 117], [272, 389, 44, 259, 117]]"
  },
  {
   "test": "android : heure de retour du jour modifiable",
   "ok": true,
   "detail": "3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h."
+ },
+ {
+  "test": "android : heure de retour impossible refusée (message, heure d'avant gardée)",
+  "ok": true,
+  "detail": "Le retour doit être après le départ : corrige l'heure. · 540"
  },
  {
   "test": "android : arrêts du jour ajoutés / retirés à la main",
@@ -242,7 +292,27 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 03 (pause non comptée) · fin prévue 9 h"
+ },
+ {
+  "test": "android : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position)",
+  "ok": true,
+  "detail": "{\"encours\": [\"1. Foin de Craux (en cours)\"], \"trajet\": true, \"depot\": 1, \"position\": 1}"
+ },
+ {
+  "test": "android : prestations en mots dans « Ensuite »",
+  "ok": true,
+  "detail": "2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte"
+ },
+ {
+  "test": "android : grand texte : l'écran de la journée suit le réglage et ne déborde pas",
+  "ok": false,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": [\"texte coupé #coords « 43.525539,4.962468Copier »\"]}"
+ },
+ {
+  "test": "android : carte de la journée en plein écran",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "android : autre quai proposé (31902)",
@@ -260,6 +330,11 @@
   "detail": ""
  },
  {
+  "test": "android : valider loin de l'arrêt demande confirmation (« Ne pas valider » ne valide rien)",
+  "ok": true,
+  "detail": "Es-tu au bon arrêt ? · Ta position est à 1,5 km de « Foin de Craux ». Vérifie que tu valides bien cet arrêt."
+ },
+ {
   "test": "android : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet",
   "ok": true,
   "detail": ""
@@ -275,9 +350,24 @@
   "detail": "1 fait, 1 non fait"
  },
  {
+  "test": "android : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
+  "ok": true,
+  "detail": "{\"pres\": 0, \"loin\": 500, \"imprecise\": 0, \"douteuse\": 0}"
+ },
+ {
   "test": "android : tout coché → arrêt validé sans question",
   "ok": true,
-  "detail": "Briand Avenir"
+  "detail": "Stade Essai"
+ },
+ {
+  "test": "android : double appui sur « Terminé » : un seul arrêt validé",
+  "ok": true,
+  "detail": "2 / 5 arrêts aujourd'hui · tournée : 3 / 12 lignes"
+ },
+ {
+  "test": "android : « Rouvrir » un arrêt validé pour le corriger, puis le revalider",
+  "ok": true,
+  "detail": "Rouvrir · Rouvrir Stade Essai pour corriger"
  },
  {
   "test": "android : journée reprise après rechargement",
@@ -287,12 +377,22 @@
  {
   "test": "android : « Maintenant » fait passer l'arrêt choisi en premier",
   "ok": true,
-  "detail": "Stade Essai"
+  "detail": "Briand Avenir"
  },
  {
   "test": "android : arrêt passé remis en fin de journée",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "android : « Annuler la journée » : arrêts validés de nouveau à faire, journée non enregistrée",
+  "ok": true,
+  "detail": "Les 2 arrêts validés aujourd'hui redeviendront à faire (les cases cochées restent cochées) et la journée ne se"
+ },
+ {
+  "test": "android : « Rétablir » remet la journée en cours comme avant",
+  "ok": true,
+  "detail": "2 arrêts faits"
  },
  {
   "test": "android : écran de fin : rentrer au dépôt",
@@ -327,17 +427,17 @@
  {
   "test": "android : « Travaux du bon » : reste à faire après la journée",
   "ok": true,
-  "detail": "Travaux du bon : reste 14 sur 16"
+  "detail": "Travaux du bon : reste 13 sur 16"
  },
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_mx_mxdmzv6elqar, ra3_device"
+  "detail": "ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_mx_mxduh4ywl4hj, ra3_tours, ra3_device, ra3_guide"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.4.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.5.0"
  },
  {
   "test": "android : hors ligne, journée et liste disponibles",
@@ -355,6 +455,16 @@
   "detail": ""
  },
  {
+  "test": "android : boutons et champs nommés pour VoiceOver / TalkBack (9 écrans)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "android : contraste du texte suffisant (WCAG AA, 9 écrans)",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "android : aucune erreur JavaScript",
   "ok": true,
   "detail": ""
@@ -365,9 +475,19 @@
   "detail": ""
  },
  {
+  "test": "ios : guide du premier lancement en 3 écrans",
+  "ok": true,
+  "detail": "Étape 1 sur 3 · Importe le bon de commande | Étape 2 sur 3 · Commence ta journée | Étape 3 sur 3 · À chaque arrêt"
+ },
+ {
+  "test": "ios : bouton « ? » : le guide se rouvre (et se passe)",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "ios : résumé d'import",
   "ok": true,
-  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 8 lignes à vérifier (détail dans l'onglet Bon)"
+  "detail": "11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)"
  },
  {
   "test": "ios : import : gros postes et écart avec la ligne TOTAL",
@@ -440,6 +560,11 @@
   "detail": "10 arrêts"
  },
  {
+  "test": "ios : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
+  "ok": true,
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 7 déc.). L'importe"
+ },
+ {
   "test": "ios : onglet Bon, progression 0/11",
   "ok": true,
   "detail": "0/11"
@@ -448,6 +573,11 @@
   "test": "ios : liste « À vérifier » affichée",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "ios : même nombre « à vérifier » à l'import et dans l'onglet Bon",
+  "ok": true,
+  "detail": "import : 9 lignes à vérifier · Bon : À vérifier (9) · 1 sans position"
  },
  {
   "test": "ios : « Travaux du bon » : total de chaque prestation",
@@ -495,6 +625,16 @@
   "detail": ""
  },
  {
+  "test": "ios : horaires impossibles refusés avec un message",
+  "ok": true,
+  "detail": "lun. : le retour doit être après le départ."
+ },
+ {
+  "test": "ios : bouton technique (recalcul des trajets) rangé dans les réglages",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "test": "ios : calendrier sur plusieurs journées",
   "ok": true,
   "detail": "≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte."
@@ -525,6 +665,16 @@
   "detail": "6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36"
  },
  {
+  "test": "ios : prestations écrites en mots dans la liste (pas de codes)",
+  "ok": true,
+  "detail": "Pose affiche · Nettoyage vitre · Remplacement plexi"
+ },
+ {
+  "test": "ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
+  "ok": false,
+  "detail": "{\"ratio\": 1.5, \"over\": 0, \"bad\": [\"#tab-search « Recherche » 244–394\"]}"
+ },
+ {
   "test": "ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)",
   "ok": true,
   "detail": "[3, 1]"
@@ -538,6 +688,11 @@
   "test": "ios : « Auto » essaie chaque ville de départ et garde la plus courte",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "ios : pénalité de changement de ville : une ville n'est plus coupée en deux",
+  "ok": true,
+  "detail": "{\"penalite\": 600, \"sans\": \"a1>b1>a2\", \"avec\": \"a1>a2>b1\", \"changementsSans\": 2, \"changementsAvec\": 1, \"coupees\": []}"
  },
  {
   "test": "ios : « Commencer par » : Auto + les villes du bon",
@@ -572,17 +727,22 @@
  {
   "test": "ios : carte en plein écran (arrêt touché → nom et tâches)",
   "ok": true,
-  "detail": "1. Stade Essai | Istres | 2.3 ×2"
+  "detail": "1. Stade Essai | Istres | Remplacement plexi ×2"
  },
  {
-  "test": "ios : champs d'heure côte à côte, sans chevauchement",
+  "test": "ios : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement)",
   "ok": true,
-  "detail": "[[23, 140, 46], [148, 265, 46], [273, 367, 46]]"
+  "detail": "[[23, 132, 44, 259, 109], [140, 250, 44, 259, 109], [258, 367, 44, 259, 109]]"
  },
  {
   "test": "ios : heure de retour du jour modifiable",
   "ok": true,
   "detail": "3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h."
+ },
+ {
+  "test": "ios : heure de retour impossible refusée (message, heure d'avant gardée)",
+  "ok": true,
+  "detail": "Le retour doit être après le départ : corrige l'heure. · 540"
  },
  {
   "test": "ios : arrêts du jour ajoutés / retirés à la main",
@@ -602,7 +762,27 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 3 h 28 (pause non comptée) · fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 7 h 04 (pause non comptée) · fin prévue 9 h"
+ },
+ {
+  "test": "ios : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position)",
+  "ok": true,
+  "detail": "{\"encours\": [\"1. Foin de Craux (en cours)\"], \"trajet\": true, \"depot\": 1, \"position\": 1}"
+ },
+ {
+  "test": "ios : prestations en mots dans « Ensuite »",
+  "ok": true,
+  "detail": "2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte"
+ },
+ {
+  "test": "ios : grand texte : l'écran de la journée suit le réglage et ne déborde pas",
+  "ok": false,
+  "detail": "{\"ratio\": 1.5, \"over\": 1, \"bad\": [\"texte coupé #coords « 43.525539,4.962468Copier »\"]}"
+ },
+ {
+  "test": "ios : carte de la journée en plein écran",
+  "ok": true,
+  "detail": ""
  },
  {
   "test": "ios : autre quai proposé (31902)",
@@ -620,6 +800,11 @@
   "detail": ""
  },
  {
+  "test": "ios : valider loin de l'arrêt demande confirmation (« Ne pas valider » ne valide rien)",
+  "ok": true,
+  "detail": "Es-tu au bon arrêt ? · Ta position est à 1,5 km de « Foin de Craux ». Vérifie que tu valides bien cet arrêt."
+ },
+ {
   "test": "ios : « Qu'est-ce qui bloque ? » pour le seul mobilier incomplet",
   "ok": true,
   "detail": ""
@@ -635,9 +820,24 @@
   "detail": "1 fait, 1 non fait"
  },
  {
+  "test": "ios : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
+  "ok": true,
+  "detail": "{\"pres\": 0, \"loin\": 500, \"imprecise\": 0, \"douteuse\": 0}"
+ },
+ {
   "test": "ios : tout coché → arrêt validé sans question",
   "ok": true,
-  "detail": "Briand Avenir"
+  "detail": "Stade Essai"
+ },
+ {
+  "test": "ios : double appui sur « Terminé » : un seul arrêt validé",
+  "ok": true,
+  "detail": "2 / 5 arrêts aujourd'hui · tournée : 3 / 12 lignes"
+ },
+ {
+  "test": "ios : « Rouvrir » un arrêt validé pour le corriger, puis le revalider",
+  "ok": true,
+  "detail": "Rouvrir · Rouvrir Stade Essai pour corriger"
  },
  {
   "test": "ios : journée reprise après rechargement",
@@ -647,12 +847,22 @@
  {
   "test": "ios : « Maintenant » fait passer l'arrêt choisi en premier",
   "ok": true,
-  "detail": "Stade Essai"
+  "detail": "Briand Avenir"
  },
  {
   "test": "ios : arrêt passé remis en fin de journée",
   "ok": true,
   "detail": ""
+ },
+ {
+  "test": "ios : « Annuler la journée » : arrêts validés de nouveau à faire, journée non enregistrée",
+  "ok": true,
+  "detail": "Les 2 arrêts validés aujourd'hui redeviendront à faire (les cases cochées restent cochées) et la journée ne se"
+ },
+ {
+  "test": "ios : « Rétablir » remet la journée en cours comme avant",
+  "ok": true,
+  "detail": "2 arrêts faits"
  },
  {
   "test": "ios : écran de fin : rentrer au dépôt",
@@ -687,17 +897,17 @@
  {
   "test": "ios : « Travaux du bon » : reste à faire après la journée",
   "ok": true,
-  "detail": "Travaux du bon : reste 14 sur 16"
+  "detail": "Travaux du bon : reste 13 sur 16"
  },
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_mx_mxdn04whl67j, ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_depot, ra3_trajets, ra3_mx_mxduhi3olpwl, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.4.0"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.5.0"
  },
  {
   "test": "ios : hors ligne, journée et liste disponibles",
@@ -711,6 +921,16 @@
  },
  {
   "test": "ios : aucun emoji dans l'interface",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : boutons et champs nommés pour VoiceOver / TalkBack (9 écrans)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : contraste du texte suffisant (WCAG AA, 9 écrans)",
   "ok": true,
   "detail": ""
  },

@@ -14,7 +14,7 @@
   ✓ android : arrêt validé (1 / 3)
   ✓ android : tournée reprise après fermeture de l'app
   ✓ android : arrêt passé gardé dans « Ensuite »
-  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 19:01.
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 22:30.
   ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
   ✓ android : hors ligne — listes conservées
@@ -35,7 +35,7 @@
   ✓ ios : arrêt validé (1 / 3)
   ✓ ios : tournée reprise après fermeture de l'app
   ✓ ios : arrêt passé gardé dans « Ensuite »
-  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 19:01.
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 22:31.
   ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
   ✓ ios : hors ligne — listes conservées
