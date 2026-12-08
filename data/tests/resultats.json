@@ -7,7 +7,7 @@
  {
   "test": "android : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 08/12/2026 · 9 608 arrêts · disponible hors ligne"
  },
  {
   "test": "android : recherche par nom",
@@ -77,7 +77,7 @@
  {
   "test": "android : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 22:38."
+  "detail": "3 arrêts faits. Démarrée à 09:10."
  },
  {
   "test": "android : retour à l'onglet Tournées",
@@ -107,7 +107,7 @@
  {
   "test": "ios : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 08/12/2026 · 9 608 arrêts · disponible hors ligne"
  },
  {
   "test": "ios : recherche par nom",
@@ -177,7 +177,7 @@
  {
   "test": "ios : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 22:38."
+  "detail": "3 arrêts faits. Démarrée à 09:10."
  },
  {
   "test": "ios : retour à l'onglet Tournées",
@@ -207,7 +207,7 @@
  {
   "test": "android : nouvelle liste détectée et appliquée",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 07/12/2026 · 9 608 arrêts · mise à jour · disponible hors ligne"
  },
  {
   "test": "ios : nouvelle liste détectée et appliquée",

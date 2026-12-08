@@ -2,7 +2,7 @@
   ✓ android : liste des arrêts téléchargée (progression affichée)
   ✓ android : guide du premier lancement en 3 écrans — Étape 1 sur 3 · Importe le bon de commande | Étape 2 sur 3 · Commence ta journée | Étape 3 sur 3 · À chaque arrêt
   ✓ android : bouton « ? » : le guide se rouvre (et se passe)
-  ✓ android : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)
+  ✓ android : résumé d'import — 14 lignes dans 7 communes, 19 unités de prestation | Travaux : Nettoyage vitre 8 · Pose affiche 6 · Remplacement plexi 5 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 8 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 6 sur les lignes | 11 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 10 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)
   ✓ android : import : gros postes et écart avec la ligne TOTAL
   ✓ android : après l'import, écran « Aujourd'hui » prêt
   ✓ android : ligne TOTAL ignorée
@@ -16,15 +16,18 @@
   ✓ android : doublon possible signalé
   ✓ android : ligne sans prestation signalée
   ✓ android : code absent du réseau signalé
-  ✓ android : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
-  ✓ android : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon) — Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 7 déc.). L'importe
-  ✓ android : onglet Bon, progression 0/11 — 0/11
+  ✓ android : lignes d'un même endroit regroupées en un arrêt — 11 arrêts
+  ✓ android : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon) — Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le mar. 8 déc.). L'importe
+  ✓ android : onglet Bon, progression 0/14 — 0/14
   ✓ android : liste « À vérifier » affichée
   ✓ android : même nombre « à vérifier » à l'import et dans l'onglet Bon — import : 9 lignes à vérifier · Bon : À vérifier (9) · 1 sans position
-  ✓ android : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante
+  ✓ android : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 6 arrêts 8 | Pose affiche 4.5 · 4 arrêts 6 | Remplacement plexi 2.3 · 3 arrêts 5 | affiche manquante
   ✓ android : remarques de la feuille et écart TOTAL dans la carte
   ✓ android : rangement poteaux / abris / sérigraphies, vitres additionnées — {"abris": ["Vitres 4 Fond pleine 3 · Retour 1"], "poteaux": ["Plexi poteau"], "seri": ["Pose de sérigraphies"], "autres": ["Changement connecteurs spécifique Nem Flex led 3"], "court": "Tête entière", "ch": "Abris", "hut": "Abris"}
   ✓ android : toucher une prestation : ses arrêts sur la carte (chiffre = quantité) — 3 arrêts · 1 2 2
+  ✓ android : fiche d'un arrêt regroupé : chaque mobilier (quai) avec son type, ses travaux, son épingle et ses liens — {"titre": "Gare Routière", "sous": "Miramas · 3 mobiliers · sans code", "indice": "Mobiliers jusqu'à 81 m les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.", "lignes": [{"nom": "Gare Routière quai 1", "meta": "Poteau · sans code", "travaux": "Pose affiche · 4.5", "ma
+  ✓ android : grand texte : la fiche suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
+  ✓ android : pendant la journée : « point exact » par mobilier seulement s'ils sont éloignés (plus de 15 m) — {"gare": [true, true, true], "campeou": [false, false]}
   ✓ android : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
   ✓ android : réglages repliés par défaut
   ✓ android : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
@@ -32,32 +35,34 @@
   ✓ android : horaires modifiables (lundi à samedi)
   ✓ android : horaires impossibles refusés avec un message — lun. : le retour doit être après le départ.
   ✓ android : bouton technique (recalcul des trajets) rangé dans les réglages
-  ✓ android : calendrier sur plusieurs journées — ≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte.
+  ✓ android : calendrier sur plusieurs journées — ≈ 2 journées pour 10 arrêts restants. Touche une journée pour la voir sur la carte.
   ✓ android : temps de trajet par la route calculés automatiquement — 2 requête(s)
-  ✓ android : carte du bon : J1 numérotée, autres arrêts en gris — {"j1": 6, "j2": 3, "reste": 9, "numeros": 6, "gris": 3}
+  ✓ android : carte du bon : J1 numérotée, autres arrêts en gris — {"j1": 7, "j2": 3, "reste": 10, "numeros": 7, "gris": 3}
   ✓ android : toucher une journée la met en avant sur la carte
   ✓ android : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
-  ✓ android : journée proposée (part du bon) — 6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36
+  ✓ android : journée proposée (part du bon) — 7 arrêts sur 10 · Départ 0 h · retour au dépôt vers 8 h 56
   ✓ android : prestations écrites en mots dans la liste (pas de codes) — Pose affiche · Nettoyage vitre · Remplacement plexi
+  ✓ android : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée — {"titre": "Stade Essai", "etat": "Prévu mercredi 9 décembre", "lignes": 1, "maps": 1}
   ✓ android : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
   ✓ android : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide) — [3, 1]
-  ✓ android : chaque journée prend le plus d'arrêts possible — [6, 3]
+  ✓ android : chaque journée prend le plus d'arrêts possible — [7, 3]
   ✓ android : « Auto » essaie chaque ville de départ et garde la plus courte
   ✓ android : pénalité de changement de ville : une ville n'est plus coupée en deux — {"penalite": 600, "sans": "a1>b1>a2", "avec": "a1>a2>b1", "changementsSans": 2, "changementsAvec": 1, "coupees": []}
   ✓ android : « Commencer par » : Auto + les villes du bon — , Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis
-  ✓ android : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Istres > Istres > Istres
+  ✓ android : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Miramas > Istres > Istres > Istres
   ✓ android : coût du choix affiché (jours et route, par rapport à Auto) — Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto).
   ✓ android : choix de la ville gardé après rechargement
   ✓ android : « Auto » rétablit l'ordre automatique
-  ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 4 trajet(s), 4 tuile(s)
-  ✓ android : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | Remplacement plexi ×2
+  ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 7 arrêts, 3 trajet(s), 10 tuile(s)
+  ✓ android : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | Remplacement plexi ×2 | Voir la fiche
+  ✓ android : « Voir la fiche » depuis une épingle (la carte reste ouverte derrière) — Stade Essai
   ✓ android : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement) — [[23, 140, 44, 259, 117], [148, 264, 44, 259, 117], [272, 389, 44, 259, 117]]
   ✓ android : heure de retour du jour modifiable — 3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h.
   ✓ android : heure de retour impossible refusée (message, heure d'avant gardée) — Le retour doit être après le départ : corrige l'heure. · 540
   ✓ android : arrêts du jour ajoutés / retirés à la main
   ✓ android : premier arrêt choisi par le technicien
-  ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h
+  ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 6 arrêts aujourd'hui · tournée : 0 / 14 lignes
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 18 h 03 (pause non comptée) · fin prévue 9 h
   ✓ android : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position) — {"encours": ["1. Foin de Craux (en cours)"], "trajet": true, "depot": 1, "position": 1}
   ✓ android : prestations en mots dans « Ensuite » — 2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte
   ✓ android : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
@@ -71,7 +76,7 @@
   ✓ android : statuts déduits (fait / non fait + motif + commentaire) — 1 fait, 1 non fait
   ✓ android : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision) — {"pres": 0, "loin": 500, "imprecise": 0, "douteuse": 0}
   ✓ android : tout coché → arrêt validé sans question — Stade Essai
-  ✓ android : double appui sur « Terminé » : un seul arrêt validé — 2 / 5 arrêts aujourd'hui · tournée : 3 / 12 lignes
+  ✓ android : double appui sur « Terminé » : un seul arrêt validé — 2 / 6 arrêts aujourd'hui · tournée : 3 / 15 lignes
   ✓ android : « Rouvrir » un arrêt validé pour le corriger, puis le revalider — Rouvrir · Rouvrir Stade Essai pour corriger
   ✓ android : journée reprise après rechargement
   ✓ android : « Maintenant » fait passer l'arrêt choisi en premier — Briand Avenir
@@ -79,25 +84,25 @@
   ✓ android : « Annuler la journée » : arrêts validés de nouveau à faire, journée non enregistrée — Les 2 arrêts validés aujourd'hui redeviendront à faire (les cases cochées restent cochées) et la journée ne se
   ✓ android : « Rétablir » remet la journée en cours comme avant — 2 arrêts faits
   ✓ android : écran de fin : rentrer au dépôt
-  ✓ android : compte rendu CSV (12 lignes, statuts, motif, total) — 12 lignes
-  ✓ android : journée suivante proposée sans les arrêts faits — 5 arrêts proposés
-  ✓ android : progression du bon mise à jour — 3/12
+  ✓ android : compte rendu CSV (15 lignes, statuts, motif, total) — 15 lignes
+  ✓ android : journée suivante proposée sans les arrêts faits — 6 arrêts proposés
+  ✓ android : progression du bon mise à jour — 3/15
   ✓ android : ligne « non faite » dans « À refaire » — 1
   ✓ android : journée 1 enregistrée
-  ✓ android : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 13 sur 16
-  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_trajets, ra3_depot, ra3_mx_mxdura7yluyo, ra3_osrm, ra3_tours, ra3_device, ra3_guide
-  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.1
-  ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
+  ✓ android : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 16 sur 19
+  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_tuiles, ra3_mx_mxehb8znpjg9, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide
+  ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.6.0
+  ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 3 / 15 lignes faites · 9 arrêts restants · ≈ 2 jours
   ✓ android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ android : aucun emoji dans l'interface
-  ✓ android : boutons et champs nommés pour VoiceOver / TalkBack (9 écrans)
-  ✓ android : contraste du texte suffisant (WCAG AA, 9 écrans)
+  ✓ android : boutons et champs nommés pour VoiceOver / TalkBack (10 écrans)
+  ✓ android : contraste du texte suffisant (WCAG AA, 10 écrans)
   ✓ android : aucune erreur JavaScript
 == webkit (iPhone 13 Pro)
   ✓ ios : liste des arrêts téléchargée (progression affichée)
   ✓ ios : guide du premier lancement en 3 écrans — Étape 1 sur 3 · Importe le bon de commande | Étape 2 sur 3 · Commence ta journée | Étape 3 sur 3 · À chaque arrêt
   ✓ ios : bouton « ? » : le guide se rouvre (et se passe)
-  ✓ ios : résumé d'import — 11 lignes dans 7 communes, 16 unités de prestation | Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 4 sur les lignes | 10 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 7 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)
+  ✓ ios : résumé d'import — 14 lignes dans 7 communes, 19 unités de prestation | Travaux : Nettoyage vitre 8 · Pose affiche 6 · Remplacement plexi 5 | Écart avec la ligne TOTAL : 1.1 Nettoyage vitre : 5 annoncés, 8 sur les lignes ; 4.5 Pose affiche : 5 annoncés, 6 sur les lignes | 11 arrêts à visiter (les lignes d'un même arrêt sont regroupées) | Positions : 10 depuis la feuille, 2 depuis le code du réseau, 1 depuis le nom | 1 ligne sans position : à placer sur place | 9 lignes à vérifier, dont 1 sans prestation cochée (détail dans l'onglet Bon)
   ✓ ios : import : gros postes et écart avec la ligne TOTAL
   ✓ ios : après l'import, écran « Aujourd'hui » prêt
   ✓ ios : ligne TOTAL ignorée
@@ -111,15 +116,18 @@
   ✓ ios : doublon possible signalé
   ✓ ios : ligne sans prestation signalée
   ✓ ios : code absent du réseau signalé
-  ✓ ios : lignes d'un même endroit regroupées en un arrêt — 10 arrêts
-  ✓ ios : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon) — Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 7 déc.). L'importe
-  ✓ ios : onglet Bon, progression 0/11 — 0/11
+  ✓ ios : lignes d'un même endroit regroupées en un arrêt — 11 arrêts
+  ✓ ios : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon) — Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le mar. 8 déc.). L'importe
+  ✓ ios : onglet Bon, progression 0/14 — 0/14
   ✓ ios : liste « À vérifier » affichée
   ✓ ios : même nombre « à vérifier » à l'import et dans l'onglet Bon — import : 9 lignes à vérifier · Bon : À vérifier (9) · 1 sans position
-  ✓ ios : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 5 arrêts 7 | Remplacement plexi 2.3 · 3 arrêts 5 | Pose affiche 4.5 · 3 arrêts 4 | affiche manquante
+  ✓ ios : « Travaux du bon » : total de chaque prestation — Nettoyage vitre 1.1 · 6 arrêts 8 | Pose affiche 4.5 · 4 arrêts 6 | Remplacement plexi 2.3 · 3 arrêts 5 | affiche manquante
   ✓ ios : remarques de la feuille et écart TOTAL dans la carte
   ✓ ios : rangement poteaux / abris / sérigraphies, vitres additionnées — {"abris": ["Vitres 4 Fond pleine 3 · Retour 1"], "poteaux": ["Plexi poteau"], "seri": ["Pose de sérigraphies"], "autres": ["Changement connecteurs spécifique Nem Flex led 3"], "court": "Tête entière", "ch": "Abris", "hut": "Abris"}
   ✓ ios : toucher une prestation : ses arrêts sur la carte (chiffre = quantité) — 3 arrêts · 1 2 2
+  ✓ ios : fiche d'un arrêt regroupé : chaque mobilier (quai) avec son type, ses travaux, son épingle et ses liens — {"titre": "Gare Routière", "sous": "Miramas · 3 mobiliers · sans code", "indice": "Mobiliers jusqu'à 81 m les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.", "lignes": [{"nom": "Gare Routière quai 1", "meta": "Poteau · sans code", "travaux": "Pose affiche · 4.5", "ma
+  ✓ ios : grand texte : la fiche suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
+  ✓ ios : pendant la journée : « point exact » par mobilier seulement s'ils sont éloignés (plus de 15 m) — {"gare": [true, true, true], "campeou": [false, false]}
   ✓ ios : haut d'écran iOS (barre d'état remplie par l'en-tête) — {"meta": false, "id": "top", "wide": 1, "alpha": 1, "bg": "rgb(15, 61, 94)"}
   ✓ ios : réglages repliés par défaut
   ✓ ios : dépôt Urbanéo par défaut — Dépôt Urbanéo, La Seyne-sur-Mer
@@ -127,32 +135,34 @@
   ✓ ios : horaires modifiables (lundi à samedi)
   ✓ ios : horaires impossibles refusés avec un message — lun. : le retour doit être après le départ.
   ✓ ios : bouton technique (recalcul des trajets) rangé dans les réglages
-  ✓ ios : calendrier sur plusieurs journées — ≈ 2 journées pour 9 arrêts restants. Touche une journée pour la voir sur la carte.
+  ✓ ios : calendrier sur plusieurs journées — ≈ 2 journées pour 10 arrêts restants. Touche une journée pour la voir sur la carte.
   ✓ ios : temps de trajet par la route calculés automatiquement — 11 requête(s)
-  ✓ ios : carte du bon : J1 numérotée, autres arrêts en gris — {"j1": 6, "j2": 3, "reste": 9, "numeros": 6, "gris": 3}
+  ✓ ios : carte du bon : J1 numérotée, autres arrêts en gris — {"j1": 7, "j2": 3, "reste": 10, "numeros": 7, "gris": 3}
   ✓ ios : toucher une journée la met en avant sur la carte
   ✓ ios : matrice 130 × 130 calculée par blocs — 9 requêtes, 100 points max par requête
-  ✓ ios : journée proposée (part du bon) — 6 arrêts sur 9 · Départ 0 h · retour au dépôt vers 8 h 36
+  ✓ ios : journée proposée (part du bon) — 7 arrêts sur 10 · Départ 0 h · retour au dépôt vers 8 h 56
   ✓ ios : prestations écrites en mots dans la liste (pas de codes) — Pose affiche · Nettoyage vitre · Remplacement plexi
+  ✓ ios : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée — {"titre": "Stade Essai", "etat": "Prévu mercredi 9 décembre", "lignes": 1, "maps": 1}
   ✓ ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
   ✓ ios : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide) — [3, 1]
-  ✓ ios : chaque journée prend le plus d'arrêts possible — [6, 3]
+  ✓ ios : chaque journée prend le plus d'arrêts possible — [7, 3]
   ✓ ios : « Auto » essaie chaque ville de départ et garde la plus courte
   ✓ ios : pénalité de changement de ville : une ville n'est plus coupée en deux — {"penalite": 600, "sans": "a1>b1>a2", "avec": "a1>a2>b1", "changementsSans": 2, "changementsAvec": 1, "coupees": []}
   ✓ ios : « Commencer par » : Auto + les villes du bon — , Fos-sur-Mer, Istres, Martigues, Miramas, Port-Saint-Louis
-  ✓ ios : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Istres > Istres > Istres
+  ✓ ios : Miramas choisi : ses arrêts passent en premier (bon et journée) — Miramas > Miramas > Miramas > Miramas > Istres > Istres > Istres
   ✓ ios : coût du choix affiché (jours et route, par rapport à Auto) — Miramas d'abord : même nombre de jours, presque autant de route sur tout le bon (par rapport à Auto).
   ✓ ios : choix de la ville gardé après rechargement
   ✓ ios : « Auto » rétablit l'ordre automatique
-  ✓ ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 6 arrêts, 3 trajet(s), 8 tuile(s)
-  ✓ ios : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | Remplacement plexi ×2
+  ✓ ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 7 arrêts, 3 trajet(s), 14 tuile(s)
+  ✓ ios : carte en plein écran (arrêt touché → nom et tâches) — 1. Stade Essai | Istres | Remplacement plexi ×2 | Voir la fiche
+  ✓ ios : « Voir la fiche » depuis une épingle (la carte reste ouverte derrière) — Stade Essai
   ✓ ios : Départ, Retour, Pause alignés (même ligne, même largeur, même hauteur, sans chevauchement) — [[23, 132, 44, 259, 109], [140, 250, 44, 259, 109], [258, 367, 44, 259, 109]]
   ✓ ios : heure de retour du jour modifiable — 3 arrêts · retour au dépôt vers 7 h 48, marge de 12 min avant 8 h.
   ✓ ios : heure de retour impossible refusée (message, heure d'avant gardée) — Le retour doit être après le départ : corrige l'heure. · 540
   ✓ ios : arrêts du jour ajoutés / retirés à la main
   ✓ ios : premier arrêt choisi par le technicien
-  ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 5 arrêts aujourd'hui · tournée : 0 / 11 lignes
-  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 7 h 11 (pause non comptée) · fin prévue 9 h
+  ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 6 arrêts aujourd'hui · tournée : 0 / 14 lignes
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 18 h 03 (pause non comptée) · fin prévue 9 h
   ✓ ios : carte de la journée en cours (arrêt en cours en avant, suite, dépôt, ma position) — {"encours": ["1. Foin de Craux (en cours)"], "trajet": true, "depot": 1, "position": 1}
   ✓ ios : prestations en mots dans « Ensuite » — 2 | Stade Essai | Istres · Remplacement plexi ×2 | Maintenant | 3 | Jean Moulin | Istres · contrôle du mobilier | Mainte
   ✓ ios : grand texte : l'écran de la journée suit le réglage et ne déborde pas — {"ratio": 1.5, "over": 0, "bad": []}
@@ -166,7 +176,7 @@
   ✓ ios : statuts déduits (fait / non fait + motif + commentaire) — 1 fait, 1 non fait
   ✓ ios : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision) — {"pres": 0, "loin": 500, "imprecise": 0, "douteuse": 0}
   ✓ ios : tout coché → arrêt validé sans question — Stade Essai
-  ✓ ios : double appui sur « Terminé » : un seul arrêt validé — 2 / 5 arrêts aujourd'hui · tournée : 3 / 12 lignes
+  ✓ ios : double appui sur « Terminé » : un seul arrêt validé — 2 / 6 arrêts aujourd'hui · tournée : 3 / 15 lignes
   ✓ ios : « Rouvrir » un arrêt validé pour le corriger, puis le revalider — Rouvrir · Rouvrir Stade Essai pour corriger
   ✓ ios : journée reprise après rechargement
   ✓ ios : « Maintenant » fait passer l'arrêt choisi en premier — Briand Avenir
@@ -174,19 +184,19 @@
   ✓ ios : « Annuler la journée » : arrêts validés de nouveau à faire, journée non enregistrée — Les 2 arrêts validés aujourd'hui redeviendront à faire (les cases cochées restent cochées) et la journée ne se
   ✓ ios : « Rétablir » remet la journée en cours comme avant — 2 arrêts faits
   ✓ ios : écran de fin : rentrer au dépôt
-  ✓ ios : compte rendu CSV (12 lignes, statuts, motif, total) — 12 lignes
-  ✓ ios : journée suivante proposée sans les arrêts faits — 5 arrêts proposés
-  ✓ ios : progression du bon mise à jour — 3/12
+  ✓ ios : compte rendu CSV (15 lignes, statuts, motif, total) — 15 lignes
+  ✓ ios : journée suivante proposée sans les arrêts faits — 6 arrêts proposés
+  ✓ ios : progression du bon mise à jour — 3/15
   ✓ ios : ligne « non faite » dans « À refaire » — 1
   ✓ ios : journée 1 enregistrée
-  ✓ ios : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 13 sur 16
-  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_mx_mxdurnkcl480, ra3_horaires, ra3_device
-  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.5.1
-  ✓ ios : hors ligne, journée et liste disponibles — bon synthetique : 3 / 12 lignes faites · 8 arrêts restants · ≈ 2 jours
+  ✓ ios : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 16 sur 19
+  ✓ ios : clés de stockage propres à la V3 — ra3_osrm, ra3_mx_mxehbm4updtr, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device
+  ✓ ios : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.6.0
+  ✓ ios : hors ligne, journée et liste disponibles — bon synthetique : 3 / 15 lignes faites · 9 arrêts restants · ≈ 2 jours
   ✓ ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
   ✓ ios : aucun emoji dans l'interface
-  ✓ ios : boutons et champs nommés pour VoiceOver / TalkBack (9 écrans)
-  ✓ ios : contraste du texte suffisant (WCAG AA, 9 écrans)
+  ✓ ios : boutons et champs nommés pour VoiceOver / TalkBack (10 écrans)
+  ✓ ios : contraste du texte suffisant (WCAG AA, 10 écrans)
   ✓ ios : aucune erreur JavaScript
 
-188/188 vérifications réussies
+198/198 vérifications réussies
