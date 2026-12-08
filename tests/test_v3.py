@@ -16,6 +16,9 @@ chargé à la demande, tuiles et trajets servis par tests/server_v3.py, plein é
 champs d'heure sans chevauchement, « Premier arrêt » dans « Modifier la journée », carte hors ligne.
 V3.4 : « Travaux du bon » (totaux par prestation, vitres additionnées, reste à faire, carte d'une prestation),
 contrôle de la ligne TOTAL, remarques regroupées, coût du choix de ville, « Auto » qui essaie chaque ville de départ.
+V3.6 : fiche d'un arrêt (liste d'Aujourd'hui, arrêts restants, bulle d'une épingle) : état, travaux en mots, une épingle
+par mobilier avec Google Maps / Waze / Copier ; type de mobilier (abri / poteau) ; « point exact » par mobilier pendant la
+journée quand un arrêt regroupe des mobiliers éloignés (quais d'une gare routière).
 V3.5 : une ville n'est plus coupée en deux (pénalité de changement de ville), carte de la journée en cours (arrêt en cours,
 faits en gris, point bleu), heures alignées et heures impossibles refusées, contrôle GPS à la validation, « Rouvrir »,
 double appui ignoré, « Annuler la journée » puis « Rétablir », bon déjà importé, guide en 3 écrans et bouton « ? »,
@@ -43,7 +46,8 @@ results = []
 
 # Prestations inventées ; arrêts publics (codes du réseau) ; cas tordus des vrais bons :
 # virgule décimale, X/Y inversés, degrés-minutes-secondes, code absent, code d'une autre commune,
-# coordonnées d'un arrêt voisin, ni code ni coordonnées, doublon, ligne sans prestation, ligne TOTAL.
+# coordonnées d'un arrêt voisin, ni code ni coordonnées, doublon, ligne sans prestation, quais d'une gare routière
+# (3 mobiliers regroupés en un arrêt, jusqu'à 81 m), ligne TOTAL.
 CSV = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;1.1 Nettoyage vitre;2.3 Remplacement plexi;4.5 Pose affiche;Observations URBANEO;Observations METROPOLE;Vérification
 1;1;31901;ISTRES;Foin de Craux;4,9624676;43,5255385;cirrus;;;1;;affiche manquante;
 1;2;21260;MIRAMAS;Palouquin;5,018906;43,582685;poteau;1;;;;;
@@ -56,6 +60,9 @@ CSV = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Lo
 1;9;;PORT DE BOUC;Campéou;43.4104666;5.0085323;poteau;1;1;;;;
 1;10;23611;ISTRES;Jean Moulin;4,9884257;43,5023451;abri;;;;;;
 1;11;ZZ999;FOS-SUR-MER;Essai Code Inconnu;4,9434231;43,4555286;abri;2;;;;;
+1;12;;MIRAMAS;Gare Routière quai 1;5,0010;43,5850;poteau;;;1;;;
+1;13;;MIRAMAS;Gare Routière quai 4;5,0013;43,5852;poteau;;;1;;;
+1;14;;MIRAMAS;Gare Routière Quai 7;5,0020;43,5849;abri;1;;;;;
 ;;;;TOTAL;;;;5;5;5;;;
 """
 
@@ -208,9 +215,9 @@ def run(p, engine):
     page.set_input_files("#import-file", str(csv_path))
     page.wait_for_selector("#dlg-import[open]")
     summary = page.inner_text("#import-summary")
-    check(f"{tag} : résumé d'import", "11 lignes" in summary and "arrêt" in summary, summary.replace("\n", " | "))
-    check(f"{tag} : import : gros postes et écart avec la ligne TOTAL", "Travaux : Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4" in summary
-          and "1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes" in summary and "4.5 Pose affiche : 5 annoncés, 4 sur les lignes" in summary)
+    check(f"{tag} : résumé d'import", "14 lignes" in summary and "arrêt" in summary, summary.replace("\n", " | "))
+    check(f"{tag} : import : gros postes et écart avec la ligne TOTAL", "Travaux : Nettoyage vitre 8 · Pose affiche 6 · Remplacement plexi 5" in summary
+          and "1.1 Nettoyage vitre : 5 annoncés, 8 sur les lignes" in summary and "4.5 Pose affiche : 5 annoncés, 6 sur les lignes" in summary)
     n_chk = re.search(r"(\d+) lignes? à vérifier", summary)
     audit(page, "import", a11y)
     page.screenshot(path=str(OUT / f"{engine}_1_import.png"))
@@ -220,7 +227,7 @@ def run(p, engine):
     s = store(page)
     t = s["tours"][0]
     L = {l["ref"]: l for l in t["lines"]}
-    check(f"{tag} : ligne TOTAL ignorée", len(t["lines"]) == 11)
+    check(f"{tag} : ligne TOTAL ignorée", len(t["lines"]) == 14)
     flags = lambda ref: " ".join(f["k"] for f in L[ref]["flags"])
     check(f"{tag} : X/Y inversés et virgules décimales", abs(L["p1 l.1"]["lat"] - 43.5255385) < 1e-6 and abs(L["p1 l.3"]["lon"] - 4.986488965) < 1e-6)
     check(f"{tag} : degrés-minutes-secondes convertis", abs(L["p1 l.7"]["lat"] - 43.586611) < 1e-4 and abs(L["p1 l.7"]["lon"] - 5.002528) < 1e-4,
@@ -246,7 +253,7 @@ def run(p, engine):
           and "déjà dans l'application" in dup and len(store(page)["tours"]) == 1 and page.locator("#dlg-import[open]").count() == 0, dup[:110])
     page.click("#tab-tour")
     page.wait_for_selector("#tour-body:not([hidden])")
-    check(f"{tag} : onglet Bon, progression 0/11", page.inner_text("#st-lines") == "0/11", page.inner_text("#st-lines"))
+    check(f"{tag} : onglet Bon, progression 0/14", page.inner_text("#st-lines") == "0/14", page.inner_text("#st-lines"))
     page.click("#warn-sum")
     check(f"{tag} : liste « À vérifier » affichée", page.locator("#warn-list .warn-item").count() >= 8)
     ws = page.inner_text("#warn-sum")
@@ -260,10 +267,10 @@ def run(p, engine):
     wk = page.evaluate("""() => ({ titre: document.getElementById('works-title').textContent, tete: document.getElementById('works-head').textContent,
         lignes: [...document.querySelectorAll('#works-list .work-row')].map(b => b.innerText.replace(/\\s+/g, ' ').trim()),
         texte: document.getElementById('works-list').textContent })""")
-    check(f"{tag} : « Travaux du bon » : total de chaque prestation", wk["titre"] == "Travaux du bon (16 unités)"
-          and wk["tete"] == "Nettoyage vitre 7 · Remplacement plexi 5 · Pose affiche 4"
-          and [x.split(" · ")[0] for x in wk["lignes"][:3]] == ["Nettoyage vitre 1.1", "Remplacement plexi 2.3", "Pose affiche 4.5"], " | ".join(wk["lignes"]))
-    check(f"{tag} : remarques de la feuille et écart TOTAL dans la carte", "affiche manquante" in wk["texte"] and "1.1 Nettoyage vitre : 5 annoncés, 7 sur les lignes" in wk["texte"])
+    check(f"{tag} : « Travaux du bon » : total de chaque prestation", wk["titre"] == "Travaux du bon (19 unités)"
+          and wk["tete"] == "Nettoyage vitre 8 · Pose affiche 6 · Remplacement plexi 5"
+          and [x.split(" · ")[0] for x in wk["lignes"][:3]] == ["Nettoyage vitre 1.1", "Pose affiche 4.5", "Remplacement plexi 2.3"], " | ".join(wk["lignes"]))
+    check(f"{tag} : remarques de la feuille et écart TOTAL dans la carte", "affiche manquante" in wk["texte"] and "1.1 Nettoyage vitre : 5 annoncés, 8 sur les lignes" in wk["texte"])
     grp = page.evaluate("""() => {
         const L = (label, qty, site) => ({ site, tasks: [{ c: "7.1", label, qty, done: Array(qty).fill(false) }] });
         const g = workRows([L("AB vitre de fond pleine", 3, "a"), L("AB vitre retour", 1, "b"), L("Plexi poteau", 2, "c"),
@@ -288,6 +295,36 @@ def run(p, engine):
     page.wait_for_function("!document.getElementById('dlg-map').open")
     page.locator("#works-box").screenshot(path=str(OUT / f"{engine}_2c_travaux.png"))
     audit(page, "onglet Bon", a11y)
+
+    # 2d. Fiche d'un arrêt depuis « Arrêts restants » : la gare routière (3 quais regroupés), une épingle par mobilier
+    gare = next(x for x in store(page)["tours"][0]["sites"] if x["name"].startswith("Gare Rout"))
+    page.click("#rest-sum")
+    page.click(f"#rest-list .site-row[data-site='{gare['id']}']")
+    page.wait_for_selector("#dlg-site[open]")
+    page.wait_for_function("document.querySelectorAll('#site-map .map-pin').length === 3", timeout=10000)
+    fg = page.evaluate("""() => ({ titre: document.getElementById('site-title').textContent, sous: document.getElementById('site-sub').textContent,
+        indice: document.getElementById('site-hint').hidden ? '' : document.getElementById('site-hint').textContent,
+        lignes: [...document.querySelectorAll('#site-lines .site-line')].map(x => ({ nom: x.querySelector('h2').textContent.slice(1),
+            meta: x.querySelector('.line-meta').textContent, travaux: [...x.querySelectorAll('.site-works li')].map(l => l.textContent).join(' ; '),
+            maps: (x.querySelector('a.gm') || {}).href || '', waze: !!x.querySelector('a.wz'), copier: !!x.querySelector('.coords') })),
+        epingles: [...document.querySelectorAll('#site-map .map-pin')].map(e => e.getAttribute('title')) })""")
+    want_ll = ["43.585,5.001", "43.5852,5.0013", "43.5849,5.002"]
+    check(f"{tag} : fiche d'un arrêt regroupé : chaque mobilier (quai) avec son type, ses travaux, son épingle et ses liens", fg["titre"] == "Gare Routière"
+          and fg["sous"].startswith("Miramas · 3 mobiliers") and [x["meta"].split(" · ")[0] for x in fg["lignes"]] == ["Poteau", "Poteau", "Abri"]
+          and [x["travaux"] for x in fg["lignes"]] == ["Pose affiche · 4.5", "Pose affiche · 4.5", "Nettoyage vitre · 1.1"]
+          and fg["epingles"] == ["1. Gare Routière quai 1", "2. Gare Routière quai 4", "3. Gare Routière Quai 7"]
+          and [x["maps"].endswith("query=" + w) for x, w in zip(fg["lignes"], want_ll)] == [True] * 3 and all(x["waze"] and x["copier"] for x in fg["lignes"])
+          and "81 m" in fg["indice"], json.dumps(fg, ensure_ascii=False)[:300])
+    audit(page, "fiche d'un arrêt", a11y)
+    bt = big_text(page, "#site-title")
+    check(f"{tag} : grand texte : la fiche suit le réglage et ne déborde pas", bt["over"] <= 0 and not bt["bad"], json.dumps(bt, ensure_ascii=False))
+    page.screenshot(path=str(OUT / f"{engine}_2d_fiche_gare.png"))
+    page.click("#site-close")
+    page.wait_for_function("!document.getElementById('dlg-site').open")
+    pe = page.evaluate("""() => { const t = curTour(), sp = x => { const ls = linesOf(t, x); return ls.map(L => lineCardHtml(L, siteSpread(ls)).includes('Point exact')); };
+        return { gare: sp(t.sites.find(x => x.name.startsWith('Gare Rout'))), campeou: sp(t.sites.find(x => x.name.startsWith('Camp'))) }; }""")
+    check(f"{tag} : pendant la journée : « point exact » par mobilier seulement s'ils sont éloignés (plus de 15 m)",
+          pe["gare"] == [True] * 3 and pe["campeou"] == [False, False], json.dumps(pe))
 
     # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
     hdr = page.evaluate("""() => {
@@ -370,6 +407,17 @@ def run(p, engine):
     lt = page.inner_text("#today-list")
     check(f"{tag} : prestations écrites en mots dans la liste (pas de codes)", not re.search(r"\b\d+\.\d+\b", lt) and any(w in lt for w in words), " · ".join(words))
     audit(page, "aujourd'hui", a11y)
+    s0 = page.evaluate("siteById(curTour(), document.querySelector('#today-list li').dataset.site)")
+    page.click("#today-list li:first-child .site-row")
+    page.wait_for_selector("#dlg-site[open]")
+    n_pos = sum(1 for L in store(page)["tours"][0]["lines"] if L["site"] == s0["id"] and L["lat"] is not None)
+    page.wait_for_function(f"document.querySelectorAll('#site-map .map-pin').length === {n_pos}", timeout=10000)
+    fj = {"titre": page.inner_text("#site-title"), "etat": page.inner_text("#site-state"), "lignes": page.locator("#site-lines .site-line").count(),
+          "maps": page.locator("#site-lines a.gm").count()}
+    page.click("#site-close")
+    page.wait_for_function("!document.getElementById('dlg-site').open")
+    check(f"{tag} : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée", fj["titre"] == s0["name"] and fj["etat"].startswith("Prévu")
+          and fj["lignes"] == len(s0["lineIds"]) and fj["maps"] == n_pos, json.dumps(fj, ensure_ascii=False))
     bt = big_text(page, "#today-start")
     check(f"{tag} : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas", bt["ratio"] >= 1.45 and bt["over"] <= 0 and not bt["bad"],
           json.dumps(bt, ensure_ascii=False))
@@ -445,6 +493,12 @@ def run(p, engine):
     pop = page.inner_text("#map-full .leaflet-popup-content")
     page.screenshot(path=str(OUT / f"{engine}_3b_carte_plein_ecran.png"))
     check(f"{tag} : carte en plein écran (arrêt touché → nom et tâches)", pop.startswith("1. " + name1), pop.replace("\n", " | "))
+    page.click("#map-full .pop-site")
+    page.wait_for_selector("#dlg-site[open]")
+    ft = page.inner_text("#site-title")
+    page.click("#site-close")
+    page.wait_for_function("!document.getElementById('dlg-site').open")
+    check(f"{tag} : « Voir la fiche » depuis une épingle (la carte reste ouverte derrière)", ft == name1 and page.locator("#dlg-map[open]").count() == 1, ft)
     page.click("#map-close")
     page.wait_for_function("!document.getElementById('dlg-map').open")
 
@@ -680,7 +734,7 @@ def run(p, engine):
     ist, imo = head_r.index("Statut"), head_r.index("Motif")
     data_r = rows[1:-1]
     nf_r = [r for r in data_r if r[ist] == "Non fait"]
-    check(f"{tag} : compte rendu CSV (12 lignes, statuts, motif, total)", len(data_r) == 12 and rows[-1][4] == "TOTAL fait"
+    check(f"{tag} : compte rendu CSV (15 lignes, statuts, motif, total)", len(data_r) == 15 and rows[-1][4] == "TOTAL fait"
           and any(r[ist] == "Fait" for r in data_r) and nf_r and nf_r[0][imo] == "Pièce manquante"
           and any(r[head_r.index("Ligne ajoutée")] == "oui (sur place)" for r in data_r), f"{len(data_r)} lignes")
     page.click("#depot-actions [data-back]")
@@ -692,11 +746,11 @@ def run(p, engine):
     prop = page.eval_on_selector_all("#today-list li", "els => els.map(e => e.dataset.site)")
     check(f"{tag} : journée suivante proposée sans les arrêts faits", prop and done_ids and not (done_ids & set(prop)), f"{len(prop)} arrêts proposés")
     page.click("#tab-tour")
-    check(f"{tag} : progression du bon mise à jour", page.inner_text("#st-lines") == f"{treated}/12", page.inner_text("#st-lines"))
+    check(f"{tag} : progression du bon mise à jour", page.inner_text("#st-lines") == f"{treated}/15", page.inner_text("#st-lines"))
     check(f"{tag} : ligne « non faite » dans « À refaire »", page.inner_text("#st-redo") == "1", page.inner_text("#st-redo"))
     check(f"{tag} : journée 1 enregistrée", "J1" in page.text_content("#days-list"))
     wt = page.text_content("#works-title")
-    check(f"{tag} : « Travaux du bon » : reste à faire après la journée", wt.startswith("Travaux du bon : reste ") and wt.endswith(" sur 16"), wt)
+    check(f"{tag} : « Travaux du bon » : reste à faire après la journée", wt.startswith("Travaux du bon : reste ") and wt.endswith(" sur 19"), wt)
 
     # 13. Isolement : rien d'écrit pour la V1 / V2
     keys = page.evaluate("Object.keys(localStorage)")
@@ -709,7 +763,7 @@ def run(p, engine):
     page.reload()
     page.wait_for_selector("#panel-today:not([hidden])", timeout=20000)
     page.wait_for_function("document.getElementById('search-input').disabled === false", timeout=20000)
-    check(f"{tag} : hors ligne, journée et liste disponibles", page.is_visible("#today-card") and "/ 12 lignes" in page.inner_text("#today-progress"),
+    check(f"{tag} : hors ligne, journée et liste disponibles", page.is_visible("#today-card") and "/ 15 lignes" in page.inner_text("#today-progress"),
           page.inner_text("#today-progress"))
     try:
         page.wait_for_function("document.querySelectorAll('#today-map .map-pin').length > 0", timeout=15000)

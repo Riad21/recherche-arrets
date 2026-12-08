@@ -285,7 +285,7 @@
   .today-times { margin:0 0 8px; font-size:calc(15rem / 17); }
   .today-times.warn { color:#b45309; font-weight:600; }
   .today-list { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
-  .today-list li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:calc(16rem / 17); }
+  .today-list li { border-bottom:1px solid var(--line); font-size:calc(16rem / 17); }
   .today-list .n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:#e8eef4; color:var(--accent); display:grid; place-items:center; font-size:calc(13rem / 17); font-weight:700; }
   .today-list li.first .n { background:var(--ok); color:#fff; }
   .today-list small { display:block; color:var(--mute); font-size:calc(13rem / 17); }
@@ -323,6 +323,34 @@
   .map-box { position:relative; isolation:isolate; block-size:190px; margin:10px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#e8eef4; cursor:pointer; }
   .map-box.tall { block-size:240px; margin-bottom:6px; }
   .map-box .map, .map-full { inline-size:100%; block-size:100%; background:#e8eef4; }
+  /* Arrêt touchable (liste d'Aujourd'hui, arrêts restants) : ouvre sa fiche */
+  .site-row { display:flex; align-items:center; gap:10px; inline-size:100%; margin:0; padding:9px 0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+  .site-row .grow { flex:1; min-inline-size:0; }
+  .site-row > .ic { color:var(--mute); }
+  .mini li.row { padding:0; }
+  .mini .site-row { padding:8px 10px; }
+  .pop-site { display:inline-flex; align-items:center; margin-top:6px; min-block-size:36px; padding:4px 12px; border:1px solid var(--accent); border-radius:8px;
+              background:#fff; color:var(--accent); font-weight:600; font-size:calc(14rem / 17); }
+  /* Fiche d'un arrêt */
+  .site-body { flex:1 1 auto; min-block-size:0; overflow:auto; overscroll-behavior:contain;
+               padding:12px max(14px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+  .site-sub { margin:0 0 6px; color:var(--mute); font-size:calc(14rem / 17); }
+  .site-state { display:inline-block; margin:0 0 8px; padding:3px 10px; border-radius:99px; background:#e8eef4; color:var(--accent); font-weight:600; font-size:calc(14rem / 17); }
+  .site-state.today { background:#dcfce7; color:#14532d; }
+  .site-state.done { background:#e5e7eb; color:#1f2937; }
+  .site-state.warn { background:#fef3c7; color:#78350f; }
+  .site-map-box { block-size:220px; cursor:auto; }
+  .site-map-box .map-locate { left:auto; right:8px; }
+  .site-hint { margin:0 0 10px; color:var(--ink); font-size:calc(14rem / 17); }
+  .site-line { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px 12px; margin:0 0 10px; scroll-margin-top:8px; }
+  .site-line h2 { display:flex; align-items:center; gap:8px; margin:0 0 2px; font-size:calc(16rem / 17); }
+  .site-line .pin-n { flex:none; inline-size:26px; block-size:26px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:calc(13rem / 17); font-weight:700; }
+  .site-works { margin:6px 0 4px; padding-inline-start:1.2em; }
+  .site-works li { margin:2px 0; }
+  .site-works .code, .site-works .done-n { color:var(--mute); font-size:calc(13rem / 17); }
+  .site-note { margin:4px 0; color:var(--ink); font-size:calc(14rem / 17); }
+  .line-pos { margin:2px 0 6px; font-size:calc(14rem / 17); }
+  .line-pos a { display:inline-flex; align-items:center; gap:6px; min-block-size:40px; color:var(--accent); font-weight:600; }
   .map-open { position:absolute; z-index:1001; top:8px; right:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
               background:#fff; color:var(--ink); font-weight:600; font-size:min(calc(14rem / 17), 18px); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
   /* Leaflet charge sa feuille de style après celle-ci : sélecteurs un cran plus précis pour garder la main */
@@ -416,6 +444,7 @@
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
 </svg>
 
@@ -726,6 +755,23 @@
   <p class="map-legend" id="map-legend" hidden></p>
 </dialog>
 
+<dialog id="dlg-site" class="map-dlg site-dlg" aria-labelledby="site-title">
+  <div class="map-bar">
+    <h1 id="site-title">Arrêt</h1>
+    <button type="button" class="map-close btn" id="site-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="site-body" id="site-body">
+    <p class="site-sub" id="site-sub"></p>
+    <p class="site-state" id="site-state"></p>
+    <div class="map-box site-map-box" id="site-map-box" hidden>
+      <div class="map" id="site-map"></div>
+      <button type="button" class="map-locate" id="site-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
+    </div>
+    <p class="site-hint" id="site-hint" hidden></p>
+    <div id="site-lines"></div>
+  </div>
+</dialog>
+
 <dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-text">
   <form method="dialog">
     <h1 id="dlg-confirm-title"></h1>
@@ -947,7 +993,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.5.1";
+const APP_VERSION = "3.6.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -2099,8 +2145,9 @@ function renderToday() {
     : "Ajoute des arrêts avec « Modifier la journée ».";
   renderCities(t);
   const hide = i => i >= TODAY_SHOWN && !TODAY_ALL;
-  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && d.first ? ' class="first"' : ""}${hide(i) ? " hidden" : ""}><span class="n">${i + 1}</span>
-      <span>${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span></li>`).join("");
+  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && d.first ? ' class="first"' : ""}${hide(i) ? " hidden" : ""}>
+      <button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog"><span class="n">${i + 1}</span>
+      <span class="grow">${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span>${ic("chev")}</button></li>`).join("");
   const more = $("today-more"), others = sites.length - TODAY_SHOWN;
   more.hidden = others <= 0;
   more.textContent = TODAY_ALL ? "Réduire la liste" : others === 1 ? "Voir l'autre arrêt" : `Voir les ${others} autres arrêts`;
@@ -2305,7 +2352,8 @@ function renderCurrent(t, day, s, sites, doneToday) {
     $("now-pos").innerHTML = `<p class="pos-warn">Position inconnue pour cet arrêt. Une fois sur place :
       <button type="button" class="linkish" data-here="${esc(s.id)}">Placer l'arrêt à ma position</button></p>`;
   }
-  $("now-lines").innerHTML = lines.map(lineCardHtml).join("");
+  const spread = siteSpread(lines);
+  $("now-lines").innerHTML = lines.map(L => lineCardHtml(L, spread)).join("");
   SISTERS = sistersOf(t, s);
   $("now-sisters").innerHTML = SISTERS.map((q, i) =>
     `<div class="sister"><span class="grow">Autre quai : ${esc(q.name)}${q.code ? ` ${esc(q.code)}` : ""}<small>à ${fmtKm(q.d)}${q.lines ? " · lignes " + esc(q.lines) : ""}</small></span>
@@ -2315,8 +2363,8 @@ function renderCurrent(t, day, s, sites, doneToday) {
 // Un mobilier : ses tâches à cocher (une case par unité). Le statut n'est demandé qu'à la validation, et seulement s'il manque quelque chose.
 const unitsDone = L => L.tasks.reduce((n, x) => n + x.done.filter(Boolean).length, 0);
 const lineComplete = L => L.tasks.length ? unitsDone(L) === unitsOf(L) : !!L.checked;
-function lineCardHtml(L) {
-  const meta = [L.type, L.code ? `code ${L.code}` : "", L.added ? "ajouté sur place" : (L.manual ? "ajouté depuis la recherche" : "")].filter(Boolean).join(" · ");
+function lineCardHtml(L, spread = 0) {
+  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "", L.added ? "ajouté sur place" : (L.manual ? "ajouté depuis la recherche" : "")].filter(Boolean).join(" · ");
   const box = (id, attrs, checked, label) => `<div class="task"><input type="checkbox" id="${esc(id)}" ${attrs}${checked ? " checked" : ""}><label for="${esc(id)}">${label}</label></div>`;
   const tasks = L.tasks.length
     ? L.tasks.map((x, ti) => Array.from({ length: x.qty }, (_, u) => box(`u-${L.id}-${ti}-${u}`, `data-l="${esc(L.id)}" data-t="${ti}" data-u="${u}"`, x.done[u],
@@ -2327,8 +2375,10 @@ function lineCardHtml(L) {
   const cmt = L.comment
     ? `<label class="visually-hidden" for="c-${esc(L.id)}">Commentaire</label><textarea id="c-${esc(L.id)}" rows="1" data-comment="${esc(L.id)}">${esc(L.comment)}</textarea>`
     : `<button type="button" class="linkish cmt-btn" data-cmt="${esc(L.id)}">Ajouter un commentaire</button>`;
+  const pos = spread > 15 && L.lat != null
+    ? `<p class="line-pos"><a href="https://www.google.com/maps/search/?api=1&query=${L.lat.toFixed(6)},${L.lon.toFixed(6)}" target="_blank" rel="noopener">${ic("pin")}Point exact de ce mobilier (Google Maps)</a></p>` : "";
   return `<div class="line-card${lineComplete(L) ? " closed" : ""}" data-line="${esc(L.id)}">
-    <h3>${esc(L.name)}</h3>${meta ? `<div class="line-meta">${esc(meta)}</div>` : ""}${obs}
+    <h3>${esc(L.name)}</h3>${meta ? `<div class="line-meta">${esc(meta)}</div>` : ""}${pos}${obs}
     ${tasks}${cmt}
   </div>`;
 }
@@ -2825,7 +2875,8 @@ function newMap(Lf, el, interactive) {
   return { map, group };
 }
 const ll = p => [p.lat, p.lon];
-const popupHtml = (t, s, n) => `<strong>${n ? n + ". " : ""}${esc(s.name)}</strong><br>${esc(s.commune)}<br><small>${esc(siteSummary(t, s))}</small>`;
+const ficheBtn = s => `<br><button type="button" class="pop-site" data-site="${esc(s.id)}" aria-haspopup="dialog">Voir la fiche</button>`;
+const popupHtml = (t, s, n) => `<strong>${n ? n + ". " : ""}${esc(s.name)}</strong><br>${esc(s.commune)}<br><small>${esc(siteSummary(t, s))}</small>${ficheBtn(s)}`;
 function fitTo(map, pts, inline) {   // marges : bouton « Agrandir » en haut à droite, zoom en haut à gauche, mentions en bas
   if (!pts.length) return;
   map.fitBounds(pts.map(ll), inline
@@ -2870,7 +2921,7 @@ function planLayers(Lf, group, t, v, o) {
 }
 
 // ---------------------------------------------------------------- carte de l'écran « Aujourd'hui » (aperçu fixe, un toucher l'agrandit)
-const MAPS = { today: null, plan: null, full: null };
+const MAPS = { today: null, plan: null, full: null, site: null };
 let TODAY_SIG = "", TODAY_TOK = 0, PLAN_SIG = "", PLAN_TOK = 0;
 async function drawTodayMap(t, sites, firstId) {
   const box = $("today-map-box"), placed = sites.filter(s => s.lat != null);
@@ -2906,7 +2957,7 @@ function runView(t, day, cur) {
 function runLayers(Lf, group, t, v, o) {
   for (const s of v.done) {
     const m = Lf.circleMarker(ll(s), { radius: 5.5, color: "#fff", weight: 1.5, fillColor: MAP_COLORS.rest, fillOpacity: 1, className: "map-dot done", interactive: !!o.popups });
-    if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait`);
+    if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait${ficheBtn(s)}`);
     m.addTo(group);
   }
   if (v.todo.length) Lf.polyline(o.route || v.routePts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9,
@@ -3223,6 +3274,138 @@ $("works-list").addEventListener("click", e => {
   const b = e.target.closest("[data-work]"), w = b && WORKS[+b.dataset.work];
   if (w) openSetMap(w.remark ? `Remarque : ${w.label}` : capFirst(w.label), w.sites, !w.remark);
 });
+
+// ---------------------------------------------------------------- fiche d'un arrêt : état, travaux et position de chaque mobilier
+// S'ouvre depuis la liste d'Aujourd'hui, les arrêts restants (onglet Bon) et les épingles des cartes, avant comme pendant
+// la tournée. Un arrêt regroupe parfois plusieurs mobiliers proches (quais d'une gare routière, à moins de 150 m et de même
+// nom) : il reste un seul arrêt pour l'itinéraire, mais la fiche montre chaque mobilier avec son épingle numérotée, son type
+// (abri ou poteau), ses travaux et ses liens Google Maps / Waze vers son point exact.
+function kindOf(L) {                     // abri ou poteau : d'après les prestations, sinon d'après le type de mobilier
+  const g = new Set(L.tasks.map(x => workGroup(x.label)));
+  if (g.has("Abris")) return "abri";
+  if (g.has("Poteaux")) return "poteau";
+  const ty = plainTxt(L.type);
+  return /\b(abri|hut)\b/.test(ty) ? "abri" : /\bpoteau\b/.test(ty) ? "poteau" : "";
+}
+function mobilierTxt(L) {                // « Poteau · MDO Elite », « Abri · HUT », « Abri » si le type le dit déjà
+  const k = kindOf(L), ty = String(L.type || "").trim();
+  if (!k) return capFirst(ty);
+  return !ty || plainTxt(ty).includes(k) ? capFirst(ty || k) : `${capFirst(k)} · ${ty}`;
+}
+// Libellé complet en mots (« AB fond de CH PVC » → « Abri : fond de cadre horaire PVC »)
+const readableTask = label => capFirst(String(label).replace(/\bCH\b/g, "cadre horaire").replace(/^AB\s+/i, "abri : ").trim());
+function siteSpread(lines) {             // plus grand écart entre deux mobiliers d'un même arrêt
+  const p = lines.filter(L => L.lat != null);
+  let m = 0;
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) m = Math.max(m, dist(p[i], p[j]));
+  return m;
+}
+const longDay = x => new Date(x).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const clockOf = iso => { const d = new Date(iso); return fmtClock(d.getHours() * 60 + d.getMinutes()); };
+function siteState(t, s) {
+  if (s.done) return { cls: "done", txt: `Fait le ${fmtDay(s.doneAt)} à ${clockOf(s.doneAt)}` };
+  const day = curDay(t);
+  if (day && daySites(t, day).some(x => x.id === s.id)) {
+    const cur = currentSite(t, day);
+    return { cls: "today", txt: cur && cur.id === s.id ? "Arrêt en cours" : "Dans la journée en cours" };
+  }
+  if (s.lat == null) return { cls: "warn", txt: "À faire · position manquante (voir « À vérifier » dans l'onglet Bon)" };
+  const d = t.draft;
+  if (!day && d && d.sel.includes(s.id)) return { cls: "today", txt: sameDay(new Date(d.date), new Date()) ? "Prévu aujourd'hui" : `Prévu ${longDay(d.date)}` };
+  const p = currentPlan(t), j = p.days.findIndex(x => x.includes(s.id));
+  if (j > 0 && p.dates && p.dates[j]) return { cls: "", txt: `À faire · prévu vers ${longDay(p.dates[j])} (jour ${j + 1} du calendrier)` };
+  return { cls: "", txt: "À faire" };
+}
+
+function siteLineHtml(L, i) {
+  const works = L.tasks.length
+    ? `<ul class="site-works">${L.tasks.map(x => {
+        const n = x.done.filter(Boolean).length;
+        return `<li>${esc(readableTask(x.label))}${x.qty > 1 ? ` <strong>×${x.qty}</strong>` : ""}${x.note ? ` — ${esc(x.note)}` : ""}` +
+          `${n && !L.status ? ` <span class="done-n">· ${n}/${x.qty} fait${n > 1 ? "s" : ""}</span>` : ""}${x.c && x.c !== "+" ? ` <span class="code">· ${esc(x.c)}</span>` : ""}</li>`;
+      }).join("")}</ul>`
+    : `<p class="site-note">Aucune prestation cochée : contrôle du mobilier.</p>`;
+  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "sans code", L.added ? "ajouté sur place" : L.manual ? "ajouté depuis la recherche" : ""].filter(Boolean).join(" · ");
+  const obs = [L.obsM && `Remarque Métropole : ${L.obsM}`, L.obsU && `Remarque Urbanéo : ${L.obsU}`, L.verif && `Vérification : ${L.verif}`, L.note && `Note : ${L.note}`]
+    .filter(Boolean).map(o => `<p class="site-note">${esc(o)}</p>`).join("");
+  const flags = L.flags.filter(f => f.k !== "pos_manuel").map(f => `<p class="flag">${esc(f.t)}</p>`).join("");
+  const state = L.status ? `<p class="site-note"><strong>${esc(capFirst(lineStatusText(L)))}</strong>${L.comment ? ` · « ${esc(L.comment)} »` : ""}</p>` : "";
+  const nav = L.lat != null ? actionsHtml(navItem(L, L.name, prettyCommune(L.commune), L.code), "view") : `<p class="flag">Position manquante : pas d'épingle sur la carte.</p>`;
+  return `<section class="site-line" data-line="${esc(L.id)}" aria-labelledby="sl-${esc(L.id)}">
+    <h2 id="sl-${esc(L.id)}"><span class="pin-n" aria-hidden="true">${i + 1}</span>${esc(L.name)}</h2>
+    <p class="line-meta">${esc(meta)}</p>${works}${obs}${flags}${state}${nav}
+  </section>`;
+}
+
+let SITE_ID = null, SITE_TOK = 0;
+function renderSite(t, s) {
+  const lines = linesOf(t, s), st = siteState(t, s), spread = siteSpread(lines);
+  const codes = [...new Set(lines.map(L => L.code).filter(Boolean))];
+  $("site-title").textContent = s.name;
+  $("site-sub").textContent = [s.commune || "Commune inconnue", plural(lines.length, "mobilier"),
+    codes.length ? `${codes.length > 1 ? "codes" : "code"} ${codes.join(", ")}` : "sans code"].join(" · ");
+  const se = $("site-state");
+  se.className = "site-state" + (st.cls ? " " + st.cls : "");
+  se.textContent = st.txt;
+  $("site-hint").hidden = spread <= 15;
+  $("site-hint").textContent = `Mobiliers jusqu'à ${fmtKm(spread)} les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.`;
+  $("site-lines").innerHTML = lines.map(siteLineHtml).join("");
+}
+function openSite(id) {
+  const t = curTour(), s = t && siteById(t, id);
+  if (!s) return;
+  SITE_ID = id;
+  renderSite(t, s);
+  const dlg = $("dlg-site");
+  if (!dlg.open) dlg.showModal();
+  $("site-body").scrollTop = 0;
+  drawSiteMap(t, s);
+}
+async function drawSiteMap(t, s) {
+  const box = $("site-map-box"), lines = linesOf(t, s), placed = lines.map((L, i) => ({ L, i })).filter(x => x.L.lat != null);
+  box.hidden = !placed.length;
+  if (!placed.length) return;
+  const tok = ++SITE_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== SITE_TOK || !$("dlg-site").open) return;
+  if (!MAPS.site) MAPS.site = newMap(Lf, $("site-map"), true);
+  const M = MAPS.site;
+  M.map.invalidateSize(false);
+  M.group.clearLayers();
+  for (const { L, i } of placed) {
+    const m = Lf.marker([L.lat, L.lon], { icon: Lf.divIcon({ className: "map-pin", html: String(i + 1), iconSize: [28, 28] }),
+      title: `${i + 1}. ${L.name}`, keyboard: false, zIndexOffset: 1000 - i });
+    m.on("click", () => { const sec = $("site-lines").querySelector(`[data-line="${CSS.escape(L.id)}"]`); if (sec) sec.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    m.addTo(M.group);
+  }
+  fitSite(M, placed.map(x => x.L), false);
+  placeMe(M);
+  await refreshRunPos(false);              // position déjà autorisée : point bleu sans rien demander
+  if (tok === SITE_TOK) placeMe(M);
+}
+function fitSite(M, pts, withMe) {
+  const all = withMe && RUN_POS ? [...pts, RUN_POS] : pts;
+  if (all.length === 1) M.map.setView(ll(all[0]), 17, { animate: false });
+  else M.map.fitBounds(all.map(ll), { paddingTopLeft: [48, 52], paddingBottomRight: [24, 28], maxZoom: 18, animate: false });
+}
+$("site-close").addEventListener("click", () => $("dlg-site").close());
+$("dlg-site").addEventListener("close", () => { SITE_ID = null; SITE_TOK++; });
+$("site-locate").addEventListener("click", async () => {
+  await refreshRunPos(true);
+  const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
+  if (!s || !MAPS.site) return;
+  placeMe(MAPS.site);
+  if (RUN_POS) fitSite(MAPS.site, linesOf(t, s).filter(L => L.lat != null), true);
+});
+$("site-lines").addEventListener("click", e => { if (e.target.closest("a[data-action], .coords")) onCardClick(e); });
+// Liste d'Aujourd'hui, arrêts restants, bulle d'une épingle (Leaflet arrête certains événements : écoute en capture)
+document.addEventListener("click", e => {
+  const b = e.target.closest(".site-row[data-site], .pop-site[data-site]");
+  if (!b) return;
+  e.preventDefault();
+  openSite(b.dataset.site);
+}, true);
 
 // ---------------------------------------------------------------- import du bon de commande
 async function importFile(file) {
@@ -3633,8 +3816,9 @@ function renderTour() {
   const rank = new Map(plan.order.map((id, i) => [id, i]));
   const restSorted = rest.slice().sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e9) - (rank.has(b.id) ? rank.get(b.id) : 1e9) || a.name.localeCompare(b.name, "fr"));
   $("rest-sum").textContent = `Arrêts restants (${rest.length})`;
-  $("rest-list").innerHTML = `<ul class="mini">${restSorted.map((s, i) => `<li><span class="n">${i + 1}</span><span class="txt">${esc(s.name)}
-      <small>${esc(s.commune)} · ${esc(siteSummary(t, s))}${s.lat == null ? " · position manquante" : ""}</small></span></li>`).join("")}</ul>`;
+  $("rest-list").innerHTML = `<ul class="mini">${restSorted.map((s, i) => `<li class="row"><button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog">
+      <span class="n">${i + 1}</span><span class="txt">${esc(s.name)}
+      <small>${esc(s.commune)} · ${esc(siteSummary(t, s))}${s.lat == null ? " · position manquante" : ""}</small></span>${ic("chev")}</button></li>`).join("")}</ul>`;
 }
 
 $("panel-tour").addEventListener("click", async e => {

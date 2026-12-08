@@ -62,6 +62,12 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche. Carte de la journée en
   cours : arrêt en cours en vert, la suite numérotée, arrêts faits en gris, point bleu de la position (si la localisation
   est autorisée, demandée au démarrage de la journée), « Ma position », plein écran
+- Fiche d'un arrêt : toucher un arrêt dans la liste d'Aujourd'hui, dans « Arrêts restants » (onglet Bon) ou « Voir la fiche »
+  dans la bulle d'une épingle, avant comme pendant la tournée. État (prévu, en cours, fait), et pour chaque mobilier : type
+  (abri ou poteau, d'après les prestations), travaux en mots avec les quantités, remarques, points à vérifier, épingle
+  numérotée sur la carte de la fiche, Google Maps / Waze / Copier vers son point exact. Les mobiliers proches et de même nom
+  (quais d'une gare routière) restent un seul arrêt pour l'itinéraire ; pendant la journée, chaque carte de mobilier a son
+  lien « point exact » dès qu'ils sont à plus de 15 m les uns des autres
 - Garde-fous contre les erreurs : « Annuler » pendant 10 s après « Terminé » ou « Passer », « Rouvrir » sur un arrêt fait ;
   un 2e appui dans les 0,6 s qui suivent une validation est ignoré ; valider à plus de 300 m de l'arrêt (et à plus de
   2 fois la précision du GPS) demande « Es-tu au bon arrêt ? » ; heures impossibles refusées avec un message ; un bon déjà
