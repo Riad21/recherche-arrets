@@ -41,11 +41,12 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   la ligne TOTAL est ignorée
 - Rapprochement avec la liste des arrêts (même fichier que la V2) : position par le code quand la feuille n'en a pas,
   alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
-- Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : heure de retour, « Commencer par » une ville,
-  carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier arrêt et retirer / ajouter
-  les arrêts les plus proches), « Bon » (calendrier prévu avec sa carte, à vérifier, à refaire, journées, réglages repliés)
-  et « Recherche »
-- « Commencer par » : la ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
+- Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : heure de retour, « Commencer par », filtre
+  « Travaux », « À charger », carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier
+  arrêt, l'ordre à la main et retirer / ajouter les arrêts les plus proches), « Bon » (calendrier prévu avec sa carte, à
+  vérifier, à refaire, journées, réglages repliés) et « Recherche »
+- « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Réordonner depuis ma position »
+  fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. La ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
   choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto ». Sous les villes,
   le coût du choix par rapport à « Auto » (journées, minutes de route sur tout le bon). « Auto » essaie la boucle la plus
   courte et chaque ville en premier, et garde le moins de journées puis le moins de route (idée « et si… ? » reprise
@@ -55,13 +56,28 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   pendant la tournée ; toucher une ligne ouvre la carte de ses arrêts (chiffre = quantité restante). Remarques de la
   Métropole et d'Urbanéo regroupées quand le texte est identique. Ligne TOTAL de la feuille contrôlée (total de page ou
   général) : un écart est signalé à l'import et dans la carte
+- Filtre « Travaux » (ex. les vitres, transportées en une fois) : seuls les arrêts qui ont ce travail sont prévus, sur
+  plusieurs villes si besoin, et chaque arrêt retenu est fait en entier (ses autres travaux aussi). « À charger » donne les
+  quantités de la journée par type de travaux
+- Ordre à la main dans « Modifier la journée » : « Monter », « Descendre », « En premier », puis « Revenir à l'ordre
+  automatique »
+- Urgences (annoncées par SMS ou par téléphone) : « Marquer urgent » dans la fiche d'un arrêt du bon, ou « Ajouter en
+  urgence » depuis la recherche pour un arrêt hors du bon (avec la description du travail). L'arrêt passe en tête de la
+  prochaine journée, ou juste après l'arrêt en cours si la journée est commencée ; étiquette « Urgent » dans les listes.
+  Un urgent sans position est ajouté en tête au lancement, position à enregistrer sur place
 - Les temps de trajet se calculent tout seuls (import, changement de dépôt, retour du réseau) ; plus de bouton à toucher
-- Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (×2 = deux cases) puis « Terminé ».
-  Statut déduit : tout coché = fait ; sinon « Qu'est-ce qui bloque ? » demande un motif (et un commentaire) seulement
-  pour les mobiliers incomplets. « Maintenant » sur un arrêt suivant recalcule la suite à partir de lui.
+- Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (quantité 2 = deux cases), puis
+  « Arrêt terminé », « Pas tout fait » ou « Faire plus tard » (fin de journée). Statut déduit : tout coché = fait ; sinon
+  « Tout a été fait ? » (« Oui, tout est fait » coche tout), puis « Ce qui n'a pas été fait » : une raison en gros bouton
+  (pièce manquante, accès impossible, déjà fait, autre raison) et un commentaire pour le chef. « Maintenant » sur un arrêt
+  suivant recalcule la suite à partir de lui.
   « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche. Carte de la journée en
   cours : arrêt en cours en vert, la suite numérotée, arrêts faits en gris, point bleu de la position (si la localisation
-  est autorisée, demandée au démarrage de la journée), « Ma position », plein écran
+  est autorisée, demandée au démarrage de la journée), « Ma position », plein écran. Google Maps, Waze et Street View
+  (voir l'arrêt et l'endroit avant d'y aller)
+- Voix : à chaque arrêt, l'application lit l'arrêt, la commune, le mobilier et les travaux (synthèse vocale du téléphone,
+  voix française), lecture automatique comme un GPS ; bouton « Voix » pour couper le son (choix gardé, clé `ra3_voix`),
+  « Réécouter », texte lu affiché à l'écran
 - Fiche d'un arrêt : toucher un arrêt dans la liste d'Aujourd'hui, dans « Arrêts restants » (onglet Bon) ou « Voir la fiche »
   dans la bulle d'une épingle, avant comme pendant la tournée. État (prévu, en cours, fait), et pour chaque mobilier : type
   (abri ou poteau, d'après les prestations), travaux en mots avec les quantités, remarques, points à vérifier, épingle
@@ -70,12 +86,13 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   lien « point exact » dès qu'ils sont à plus de 15 m les uns des autres
 - Garde-fous contre les erreurs : « Annuler » pendant 10 s après « Terminé » ou « Passer », « Rouvrir » sur un arrêt fait ;
   un 2e appui dans les 0,6 s qui suivent une validation est ignoré ; valider à plus de 300 m de l'arrêt (et à plus de
-  2 fois la précision du GPS) demande « Es-tu au bon arrêt ? » ; heures impossibles refusées avec un message ; un bon déjà
+  2 fois la précision du GPS) demande « Vérifier l'arrêt » ; heures impossibles refusées avec un message ; un bon déjà
   importé est reconnu (empreinte des lignes) ; « Annuler la journée » remet ses arrêts à faire, « Rétablir » pendant 10 s
-- Prise en main (intérimaires) : guide en 3 écrans au premier lancement, bouton « ? » pour le revoir ; prestations écrites
+- Prise en main : textes au ton professionnel (infinitif, sans tutoiement), écran d'import qui décrit le fichier attendu,
+  guide en 4 écrans au premier lancement, bouton « ? » pour le revoir ; prestations écrites
   en mots dans les listes ; bouton technique rangé dans les réglages ; le texte suit la taille choisie dans le téléphone
   (Dynamic Type sur iPhone, tailles en `rem`) ; noms lus par VoiceOver / TalkBack et contrastes vérifiés par les tests
-- Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 × 50 au-delà de 100 points),
+- Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 sur 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   remplies dans l'ordre (chacune prend le plus d'arrêts que ses horaires permettent, la dernière reçoit le reste ; le
   « split » au moins de journées reste en garde-fou) selon le temps moyen par arrêt, mesuré à chaque fin de journée.
@@ -85,8 +102,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Horaires par jour de la semaine (départ / retour au dépôt / pause, clé `ra3_horaires`, par défaut lun.–jeu. 6 h 30–14 h 30
   avec 30 min de pause, ven. 7 h–12 h) : chaque journée du découpage a sa propre durée ; ceux du jour se changent à la préparation
 - Dépôt par défaut : dépôt Urbanéo de La Seyne-sur-Mer (43.1165564, 5.8559871), modifiable
-- Compte rendu CSV (une ligne par ligne du bon : unités faites par prestation, statut, motif, commentaire, date de passage,
-  journée, ajouts sur place), partagé par la feuille de partage du téléphone ou téléchargé
+- Journée terminée : carte en haut d'« Aujourd'hui » (bilan faits / pas tout faits / reportés, horaires, à refaire),
+  détail de la journée (carte des arrêts par état, travaux faits, liste des arrêts) et « Journées réalisées » pour tout le bon
+- Compte rendu : résumé de la journée en texte, prêt à coller dans un message, et fichier CSV (une ligne par ligne du bon :
+  unités faites par prestation, statut, motif, commentaire, date de passage, journée, ajouts sur place), envoyés ensemble par
+  la feuille de partage du téléphone ; sinon résumé copié et CSV téléchargé
 - Barre d'état iOS 26/27 : pas de `apple-mobile-web-app-status-bar-style` (avec `black-translucent`, iOS garde un flou blanc
   au-dessus de la page) ; WebKit remplit alors la barre d'état avec la couleur de l'en-tête fixe. Le réglage est lu à
   l'installation : supprimer l'icône de l'écran d'accueil et la rajouter

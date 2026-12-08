@@ -31,7 +31,7 @@
   .ios-app { --top-extra:calc(min(env(safe-area-inset-top, 0px), 1px) * 34); }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  /* Tailles de texte en rem : elles suivent le réglage du téléphone. 17 px par défaut (16 × 106,25 %) ;
+  /* Tailles de texte en rem : elles suivent le réglage du téléphone. 17 px par défaut (16 px à 106,25 %) ;
      sur iPhone, taille choisie dans Réglages > Luminosité et affichage > Taille du texte (Dynamic Type). */
   html { background:var(--accent); scroll-padding-top:var(--header-h); font-size:106.25%; }
   @supports (font: -apple-system-body) and (-webkit-touch-callout: none) { html { font:-apple-system-body; } }
@@ -171,6 +171,8 @@
   .finish h2 { margin:0 0 6px; font-size:calc(22rem / 17); }
 
   footer { text-align:center; color:var(--mute); font-size:calc(12rem / 17); background:var(--bg); padding:10px 10px max(20px, env(safe-area-inset-bottom, 0px)); }
+  #foot p { margin:4px 0 0; }
+  #foot .foot-by { font-weight:600; color:var(--ink, inherit); }
   #liste { font-weight:600; color:var(--ink); margin-bottom:4px; }
   .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:8px 12px; min-block-size:44px; }
   #install { margin:8px auto 0; }
@@ -351,6 +353,85 @@
   .site-note { margin:4px 0; color:var(--ink); font-size:calc(14rem / 17); }
   .line-pos { margin:2px 0 6px; font-size:calc(14rem / 17); }
   .line-pos a { display:inline-flex; align-items:center; gap:6px; min-block-size:40px; color:var(--accent); font-weight:600; }
+  /* V3.7 : urgences, départ, travaux, à charger, journée faite, voix, écran de l'arrêt */
+  .nopos-hint { color:#991b1b; font-weight:600; }
+  .tag-urgent { display:inline-block; margin-inline-start:6px; padding:0 6px; border-radius:6px; background:#fee2e2; color:#991b1b; font-weight:700; font-size:calc(13rem / 17); vertical-align:middle; }
+  .today-list small.tasks { color:var(--ink); }
+  .work-box { margin:10px 0 4px; }
+  .work-box select, .first-pick select { inline-size:100%; }
+  .first-pick { margin-top:8px; }
+  .load { margin:10px 0; border:1px solid var(--line); border-radius:12px; padding:0 12px; background:#fff; }
+  .load summary { min-block-size:var(--target-size); display:flex; align-items:center; font-weight:700; cursor:pointer; }
+  .load-list { list-style:none; margin:0 0 10px; padding:0; }
+  .load-list li { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--line); }
+  .import-card .steps { margin:10px 0 14px; padding-inline-start:1.4em; display:flex; flex-direction:column; gap:8px; }
+  .done-card { background:#f0fdf4; border-color:#bbf7d0; }
+  .done-head { display:flex; align-items:center; gap:10px; }
+  .done-head h2 { margin:0; }
+  .done-ic { inline-size:36px; block-size:36px; border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; flex:none; }
+  .done-count { font-weight:700; margin:8px 0 2px; }
+  .done-sub { color:#14532d; margin:0 0 10px; }
+  .done-card .btn + .btn { margin-top:8px; }
+  .row-link { display:flex; align-items:center; gap:10px; inline-size:100%; min-block-size:52px; margin:12px 0 0; padding:0 14px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--ink); font:inherit; font-weight:600; text-align:start; }
+  .row-link span { flex:1; }
+  .edit-row { flex-wrap:wrap; }
+  .edit-row .ord { flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding-inline-start:38px; }
+  .edit-row .ord button { display:inline-flex; align-items:center; gap:4px; min-block-size:36px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--accent); font:inherit; font-size:calc(14rem / 17); font-weight:600; }
+  .edit-row .ord button:disabled { opacity:.45; }
+  .voice-btn { display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0 12px; border:0; border-radius:12px; background:#e8eef4; color:var(--accent); font:inherit; font-weight:700; }
+  .voice-btn[aria-pressed="false"] { background:#fff; border:1px solid var(--line); color:var(--mute); }
+  .speech { margin:8px 0; padding:8px 12px; border-radius:12px; background:#e8eef4; color:var(--accent); font-size:calc(15rem / 17); }
+  .now-head { display:flex; align-items:flex-start; gap:10px; }
+  .now-id { flex:1; min-inline-size:0; }
+  .listen-btn { flex:none; display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0 10px; border:1px solid var(--accent); border-radius:12px; background:#fff; color:var(--accent); font:inherit; font-weight:600; font-size:calc(15rem / 17); }
+  .actions { flex-wrap:wrap; }
+  .actions .sv { flex-basis:100%; background:#fff; color:var(--accent); border:2px solid var(--accent); }
+  .now-more { margin:12px 0 0; border:1px solid var(--line); border-radius:12px; padding:0 12px; }
+  .now-more summary { min-block-size:48px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
+  .now-more[open] { padding-bottom:12px; }
+  .now-more > * + * { margin-top:8px; }
+  .now-actions { position:sticky; bottom:0; z-index:2; margin:12px -14px -14px; padding:10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); border-radius:0 0 16px 16px; display:flex; flex-direction:column; gap:8px; }
+  .now-actions .done-btn, .now-actions .skip-btn { margin:0; }
+  .now-actions .two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .now-actions .two .btn { min-block-size:48px; }
+  .reason-left { list-style:none; margin:0 0 10px; padding:0; }
+  .reason-left li { display:flex; gap:8px; align-items:flex-start; padding:4px 0; color:var(--ink); }
+  .reason-left li .ic { color:var(--danger); flex:none; margin-top:2px; }
+  .reason-left small { display:block; color:var(--mute); }
+  .reason-grid { border:0; margin:0 0 10px; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .reason-grid legend { font-weight:700; margin-bottom:6px; padding:0; color:var(--ink); }
+  .reason-grid label { position:relative; display:block; }
+  .reason-grid input { position:absolute; inset:0; inline-size:100%; block-size:100%; margin:0; opacity:0; }
+  .reason-grid span { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-block-size:68px; padding:6px; border:2px solid #c9d2da; border-radius:12px; background:#fff; color:var(--ink); font-weight:600; text-align:center; }
+  .reason-grid input:checked + span { border:3px solid var(--accent); background:#e8eef4; color:var(--accent); font-weight:700; }
+  .reason-grid input:focus-visible + span { outline:3px solid #2563eb; outline-offset:2px; }
+  .urgent-btn { margin-top:8px; inline-size:100%; min-block-size:44px; border:2px solid #b91c1c; border-radius:12px; background:#fff; color:#991b1b; font:inherit; font-weight:700; }
+  .site-state-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .site-state-row .site-state { margin:0; }
+  .urgent-toggle { min-block-size:36px; padding:0 12px; border:2px solid #b91c1c; border-radius:99px; background:#fff; color:#991b1b; font:inherit; font-weight:700; font-size:calc(14rem / 17); }
+  .urgent-toggle[aria-pressed="true"] { background:#fee2e2; }
+  .day-date { margin:0; font-size:calc(22rem / 17); font-weight:800; color:var(--ink); }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; min-block-size:36px; padding:0 12px; border-radius:99px; background:#eef2f6; border:1px solid var(--line); color:var(--ink); font-weight:700; }
+  .pill.ok { background:#f0fdf4; border-color:#bbf7d0; color:#14532d; }
+  .pill.ko { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  .day-h { font-size:calc(18rem / 17); margin:14px 0 8px; color:var(--ink); }
+  .tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; color:var(--ink); }
+  .tile b { font-size:calc(24rem / 17); }
+  .day-list { list-style:none; margin:0 0 12px; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .day-list li + li { border-top:1px solid var(--line); }
+  .day-list .site-row { padding:10px 12px; }
+  .day-list .st { flex:none; display:grid; place-items:center; inline-size:28px; block-size:28px; border-radius:50%; }
+  .day-list .ok .st { background:#dcfce7; color:#15803d; }
+  .day-list .ko .st { background:#fee2e2; color:#b91c1c; }
+  .day-list .later .st { background:#eef2f6; color:var(--mute); }
+  .leaflet-marker-icon.map-pin.day-ok { background:#15803d; }
+  .leaflet-marker-icon.map-pin.day-ko { background:#b91c1c; }
+  .leaflet-marker-icon.map-pin.day-later { background:#5b6b7a; }
+  .lg.day-ok { background:#15803d; } .lg.day-ko { background:#b91c1c; } .lg.day-later { background:#5b6b7a; }
+  .day-legend { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:6px 0 0; color:var(--mute); }
+  .days-progress { font-weight:700; margin:0 0 6px; color:var(--ink); }
   .map-open { position:absolute; z-index:1001; top:8px; right:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
               background:#fff; color:var(--ink); font-weight:600; font-size:min(calc(14rem / 17), 18px); box-shadow:0 1px 3px rgb(0 0 0 / .2); }
   /* Leaflet charge sa feuille de style après celle-ci : sélecteurs un cran plus précis pour garder la main */
@@ -383,7 +464,9 @@
   .map-days { flex:none; padding:8px max(12px, env(safe-area-inset-left, 0px)) 6px; background:#fff; border-bottom:1px solid var(--line); }
   .map-full { flex:1 1 auto; min-block-size:0; }
   .map-dlg .map-legend { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
-  .leaflet-container .leaflet-popup-content { font-size:calc(14rem / 17); line-height:1.4; margin:10px 14px; }
+  .leaflet-container .leaflet-popup-content { font-size:calc(14rem / 17); line-height:1.4; margin:10px 30px 10px 14px; }
+  .leaflet-container a.leaflet-popup-close-button { display:grid; place-items:center; inline-size:30px; block-size:30px; color:var(--mute); }
+  .leaflet-container a.leaflet-popup-close-button .ic { inline-size:16px; block-size:16px; }
   .map-bar h1 { overflow-wrap:anywhere; }
   .city-cost { margin:0 0 2px; }
 
@@ -445,6 +528,17 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8"/></symbol>
+  <symbol id="i-noentry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-street" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M9.5 21v-6.5H8V11a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3.5h-1.5V21"/><path d="M4 17.5c-1 .5-1.5 1-1.5 1.5 0 1.7 4.3 3 9.5 3s9.5-1.3 9.5-3c0-.5-.5-1-1.5-1.5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
 </svg>
 
@@ -478,10 +572,24 @@
 
 <main>
   <section id="panel-today" role="tabpanel" aria-labelledby="tab-today">
-    <div class="card" id="today-empty" hidden>
-      <h2 class="today-title">Commence par importer le bon de commande</h2>
-      <p class="hint">Le fichier CSV du bon : chaque ligne devient des tâches à cocher sur place, et l'app prépare tes journées.</p>
-      <button type="button" class="primary btn wide" id="today-import"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer un bon (CSV)</button>
+    <div class="card import-card" id="today-empty" hidden>
+      <h2 class="today-title">Importer un bon de commande</h2>
+      <p>Fichier attendu : export CSV du bon de commande, reçu par mail ou par messagerie.</p>
+      <ol class="steps">
+        <li>Enregistrer le fichier dans Fichiers (iPhone) ou dans Téléchargements (Android).</li>
+        <li>Toucher « Importer un bon ».</li>
+        <li>Sélectionner le fichier : les lignes sont vérifiées et les journées proposées.</li>
+      </ol>
+      <button type="button" class="primary btn wide" id="today-import"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer un bon</button>
+      <p class="hint">Les données restent sur ce téléphone.</p>
+    </div>
+
+    <div class="card done-card" id="today-done" hidden>
+      <div class="done-head"><span class="done-ic" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span><h2 id="today-done-title">Journée terminée</h2></div>
+      <p class="done-count" id="today-done-count"></p>
+      <p class="done-sub" id="today-done-sub"></p>
+      <button type="button" class="primary btn wide" id="today-done-view">Voir la journée</button>
+      <button type="button" class="secondary btn wide" id="today-done-send"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Envoyer le compte rendu</button>
     </div>
 
     <div class="card now" id="today-running" hidden>
@@ -499,17 +607,26 @@
       <div class="cities" id="today-cities" role="group" aria-labelledby="cities-label" hidden>
         <p class="cities-label" id="cities-label">Commencer par</p>
         <div class="chip-row" id="city-row"></div>
+        <label class="field first-pick" id="first-pick-box" hidden>Premier arrêt<select id="first-pick"></select></label>
         <p class="hint city-cost" id="city-cost" hidden></p>
       </div>
+      <div class="work-box" id="work-box" hidden>
+        <label class="field">Travaux<select id="work-pick"></select></label>
+        <p class="hint" id="work-hint" hidden>Seuls les arrêts avec ce type de travaux sont prévus. Chaque arrêt retenu est fait en entier.</p>
+      </div>
+      <details class="load" id="today-load" hidden><summary id="today-load-sum">À charger pour la journée</summary><ul class="load-list" id="today-load-list"></ul></details>
       <div class="map-box" id="today-map-box" hidden>
         <div class="map" id="today-map"></div>
         <button type="button" class="map-open btn" aria-label="Agrandir la carte de la journée"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
       </div>
+      <p class="hint nopos-hint" id="today-nopos" hidden></p>
       <ol class="today-list" id="today-list"></ol>
       <button type="button" class="linkish today-more" id="today-more" aria-controls="today-list" hidden></button>
       <button type="button" class="primary go btn wide big" id="today-start"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button>
       <button type="button" class="secondary btn wide" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
     </div>
+
+    <button type="button" class="row-link" id="today-days" hidden><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Journées réalisées</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
 
     <div class="card" id="today-editor" hidden>
       <h2 class="today-title">Modifier la journée</h2>
@@ -529,7 +646,8 @@
       <p class="hint">Les plus proches du trajet du jour d'abord.</p>
       <ul class="mini" id="edit-add"></ul>
       <button type="button" class="linkish" id="edit-more">Voir tous les arrêts restants</button>
-      <button type="button" class="linkish" id="edit-reset">Revenir à la proposition de l'app</button>
+      <button type="button" class="linkish" id="edit-auto" hidden>Revenir à l'ordre automatique</button>
+      <button type="button" class="linkish" id="edit-reset">Revenir à la proposition de l'application</button>
       <button type="button" class="primary btn wide" id="edit-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
     </div>
 
@@ -549,7 +667,7 @@
       <input type="file" id="import-file" accept=".csv,text/csv,text/plain" hidden>
     </div>
 
-    <p class="empty" id="tour-empty">Aucun bon. Importe un bon de commande (CSV).</p>
+    <p class="empty" id="tour-empty">Aucun bon. Importer un bon de commande (CSV).</p>
 
     <div id="tour-body">
       <div class="card">
@@ -598,8 +716,10 @@
   <section id="run" hidden aria-labelledby="run-title">
     <div class="run-top">
       <strong id="run-title">Journée</strong>
+      <button type="button" class="voice-btn" id="run-voice" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-voice" id="run-voice-ic"/></svg><span id="run-voice-lbl">Voix</span></button>
       <button type="button" class="icon-btn" id="run-exit" aria-label="Revenir à l'accueil (la journée reste en cours)"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
     </div>
+    <p class="speech" id="run-speech" role="status" hidden></p>
     <div class="run-count" id="run-count"></div>
     <p class="hint" id="run-eta"></p>
     <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
@@ -611,16 +731,33 @@
 
     <div id="run-current">
       <div class="card now">
-        <div class="label" id="now-label">Prochain arrêt</div>
-        <h2 id="now-name"></h2>
-        <div class="commune" id="now-commune"></div>
+        <div class="now-head">
+          <div class="now-id">
+            <div class="label" id="now-label">Prochain arrêt</div>
+            <h2 id="now-name"></h2>
+            <div class="commune" id="now-commune"></div>
+          </div>
+          <button type="button" class="listen-btn" id="now-listen"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg>Réécouter</button>
+        </div>
         <div class="leg" id="now-leg"></div>
         <div id="now-pos"></div>
         <div id="now-lines"></div>
-        <button type="button" class="done-btn btn" id="now-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
-        <button type="button" class="secondary btn wide" id="now-addtask" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tâche en plus</button>
-        <div id="now-sisters"></div>
-        <button type="button" class="skip-btn btn" id="now-skip"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg>Passer pour l'instant</button>
+        <details class="now-more" id="now-more">
+          <summary>Plus : autres quais, tâche en plus, coordonnées, à proximité</summary>
+          <div id="now-coords"></div>
+          <button type="button" class="secondary btn wide" id="now-addtask"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tâche en plus</button>
+          <div id="now-sisters"></div>
+          <button type="button" class="secondary btn wide" id="now-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Réordonner depuis ma position</button>
+          <h3 class="run-section" id="near-title" hidden>À proximité (prévus un autre jour)</h3>
+          <ul class="mini" id="run-near"></ul>
+        </details>
+        <div class="now-actions">
+          <button type="button" class="done-btn btn" id="now-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Arrêt terminé</button>
+          <div class="two">
+            <button type="button" class="secondary btn" id="now-partial">Pas tout fait</button>
+            <button type="button" class="skip-btn btn" id="now-skip">Faire plus tard</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="card finish" id="run-finish" hidden>
@@ -633,8 +770,6 @@
 
     <h3 class="run-section" id="next-title">Ensuite</h3>
     <ul class="mini" id="run-next"></ul>
-    <h3 class="run-section" id="near-title" hidden>À proximité (prévus un autre jour)</h3>
-    <ul class="mini" id="run-near"></ul>
     <h3 class="run-section" id="done-title">Faits aujourd'hui</h3>
     <ul class="mini" id="run-done"></ul>
   </section>
@@ -642,7 +777,7 @@
 
 <footer>
   <div id="liste"></div>
-  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM (© OpenStreetMap) · Cartes : Leaflet, Plan IGN (© IGN, Licence Ouverte)</div>
+  <div id="foot"><p class="foot-by">Conception et développement : Riad DRAOUI</p><p>Données : RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) et contributeurs OpenStreetMap (ODbL). Itinéraires : OSRM (© OpenStreetMap). Cartes : Leaflet, Plan IGN (© IGN, Licence Ouverte).</p></div>
   <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
 </footer>
 
@@ -653,9 +788,9 @@
 
 <dialog id="dlg-name" aria-labelledby="dlg-name-title">
   <form method="dialog">
-    <h1 id="dlg-name-title">Nouvelle liste</h1>
-    <label class="visually-hidden" for="dlg-name-input">Nom de la liste</label>
-    <input type="text" id="dlg-name-input" maxlength="60" autocomplete="off" placeholder="ex. Lundi — Bouc-Bel-Air" autofocus>
+    <h1 id="dlg-name-title">Nouvelle tournée</h1>
+    <label class="visually-hidden" for="dlg-name-input">Nom de la tournée</label>
+    <input type="text" id="dlg-name-input" maxlength="60" autocomplete="off" placeholder="Ex. : Lundi, Bouc-Bel-Air" autofocus>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
       <button value="ok" class="ok">Valider</button>
@@ -665,7 +800,7 @@
 
 <dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
   <form method="dialog">
-    <h1 id="dlg-delete-title">Supprimer la liste ?</h1>
+    <h1 id="dlg-delete-title">Supprimer la tournée ?</h1>
     <p id="dlg-delete-text"></p>
     <div class="dlg-actions">
       <button value="delete" class="del">Supprimer</button>
@@ -705,7 +840,7 @@
 <dialog id="dlg-depot" aria-labelledby="dlg-depot-title">
   <form method="dialog">
     <h1 id="dlg-depot-title">Position du dépôt</h1>
-    <p>Chaque journée part du dépôt et y revient. Le plus simple : appuie sur « Ma position » quand tu es au dépôt.</p>
+    <p>Chaque journée part du dépôt et y revient. Le plus simple : toucher « Ma position » depuis le dépôt.</p>
     <label class="field">Nom<input type="text" id="depot-name" maxlength="60" autocomplete="off"></label>
     <label class="field">Coordonnées (latitude, longitude)<input type="text" id="depot-coords" autocomplete="off" inputmode="decimal" placeholder="43.1000, 5.8830"></label>
     <p class="hint" id="depot-msg"></p>
@@ -720,7 +855,7 @@
 <dialog id="dlg-hours" aria-labelledby="dlg-hours-title">
   <form method="dialog">
     <h1 id="dlg-hours-title">Horaires habituels</h1>
-    <p>Départ du dépôt, retour au dépôt et pause. Laisse vide un jour non travaillé. Le jour même, tu peux encore changer les heures dans « Modifier la journée ».</p>
+    <p>Départ du dépôt, retour au dépôt et pause. Laisser vide un jour non travaillé. Le jour même, les heures restent modifiables dans « Modifier la journée ».</p>
     <table class="hours">
       <thead><tr><th scope="col">Jour</th><th scope="col">Départ</th><th scope="col">Retour</th><th scope="col">Pause</th></tr></thead>
       <tbody id="hours-body"></tbody>
@@ -733,11 +868,19 @@
   </form>
 </dialog>
 
-<dialog id="dlg-block" aria-labelledby="dlg-block-title">
+<dialog id="dlg-reason" aria-labelledby="reason-title">
   <form method="dialog">
-    <h1 id="dlg-block-title">Qu'est-ce qui bloque ?</h1>
-    <div id="block-list"></div>
-    <p class="err" id="block-err" hidden>Choisis un motif pour chaque mobilier.</p>
+    <h1 id="reason-title">Ce qui n'a pas été fait</h1>
+    <ul class="reason-left" id="reason-left"></ul>
+    <fieldset class="reason-grid"><legend>Raison</legend>
+      <label><input type="radio" name="reason" value="piece"><span><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Pièce manquante</span></label>
+      <label><input type="radio" name="reason" value="inaccessible"><span><svg class="ic" aria-hidden="true"><use href="#i-noentry"/></svg>Accès impossible</span></label>
+      <label><input type="radio" name="reason" value="deja_fait"><span><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg>Déjà fait</span></label>
+      <label><input type="radio" name="reason" value="autre"><span><svg class="ic" aria-hidden="true"><use href="#i-bubble"/></svg>Autre raison</span></label>
+    </fieldset>
+    <label class="field">Commentaire pour le chef (facultatif)<textarea id="reason-cmt" rows="2" placeholder="Ex. : plexi absent du camion"></textarea></label>
+    <p class="err" id="reason-err" role="alert" hidden>Choisir une raison.</p>
+    <p class="hint">Les travaux non faits passent dans « À refaire » (onglet Bon), pour être remis dans une prochaine journée.</p>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Revenir à l'arrêt</button>
       <button value="ok" class="ok">Valider l'arrêt</button>
@@ -762,7 +905,7 @@
   </div>
   <div class="site-body" id="site-body">
     <p class="site-sub" id="site-sub"></p>
-    <p class="site-state" id="site-state"></p>
+    <div class="site-state-row"><p class="site-state" id="site-state"></p><button type="button" class="urgent-toggle" id="site-urgent" aria-pressed="false">Marquer urgent</button></div>
     <div class="map-box site-map-box" id="site-map-box" hidden>
       <div class="map" id="site-map"></div>
       <button type="button" class="map-locate" id="site-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
@@ -770,6 +913,52 @@
     <p class="site-hint" id="site-hint" hidden></p>
     <div id="site-lines"></div>
   </div>
+</dialog>
+
+<dialog id="dlg-day" class="map-dlg site-dlg" aria-labelledby="day-title">
+  <div class="map-bar">
+    <h1 id="day-title">Journée</h1>
+    <button type="button" class="map-close btn" id="day-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="site-body" id="day-body">
+    <p class="day-date" id="day-date"></p>
+    <p class="site-sub" id="day-hours"></p>
+    <div class="pills" id="day-counts"></div>
+    <div class="map-box site-map-box" id="day-map-box" hidden><div class="map" id="day-map"></div></div>
+    <p class="map-legend day-legend"><span class="lg day-ok"></span>fait <span class="lg day-ko"></span>pas tout fait <span class="lg day-later"></span>reporté</p>
+    <h2 class="day-h">Travaux faits</h2>
+    <div class="tiles" id="day-works"></div>
+    <h2 class="day-h">Arrêts</h2>
+    <ul class="day-list" id="day-list"></ul>
+    <button type="button" class="primary btn wide" id="day-send"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Envoyer le compte rendu</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-days" class="map-dlg site-dlg" aria-labelledby="days-title">
+  <div class="map-bar">
+    <h1 id="days-title">Journées réalisées</h1>
+    <button type="button" class="map-close btn" id="days-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="site-body">
+    <p class="site-sub">Bon en cours</p>
+    <p class="days-progress" id="days-progress"></p>
+    <progress class="run-prog" id="days-bar" max="1" value="0" aria-labelledby="days-progress"></progress>
+    <ul class="day-list" id="days-all"></ul>
+  </div>
+</dialog>
+
+<dialog id="dlg-urgent" aria-labelledby="urgent-title">
+  <form method="dialog">
+    <h1 id="urgent-title">Ajouter une intervention urgente</h1>
+    <p id="urgent-where"></p>
+    <label class="field">Travail à faire<textarea id="urgent-what" rows="3" placeholder="Ex. : vitre cassée à remplacer"></textarea></label>
+    <p class="err" id="urgent-err" role="alert" hidden>Décrire le travail à faire.</p>
+    <p class="hint">L'arrêt passe en tête de la prochaine journée, ou juste après l'arrêt en cours si une journée est commencée.</p>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok">Ajouter en urgence</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title" aria-describedby="dlg-confirm-text">
@@ -993,7 +1182,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.6.0";
+const APP_VERSION = "3.7.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1053,7 +1242,7 @@ function idleStatus() {
   if (currentView === "run") return;
   if (currentView === "tour" || currentView === "today") {
     const t = curTour();
-    setStatus(t ? `${t.name} · ${plural(remainingSites(t).length, "arrêt restant", "arrêts restants")}` : "Aucun bon de commande pour l'instant");
+    setStatus(t ? `${t.name} : ${plural(remainingSites(t).length, "arrêt restant", "arrêts restants")}` : "Aucun bon de commande pour l'instant");
     return;
   }
   if (!GROUPS.length) return;
@@ -1161,7 +1350,7 @@ async function checkForUpdate(hasLocal) {
     setTimeout(idleStatus, 4000);
   } catch (e) {
     if (!hasLocal) {
-      setStatus("Échec du téléchargement de la liste. Vérifie ta connexion.");
+      setStatus("Échec du téléchargement de la liste. Vérifier la connexion.");
       toast("La liste n'a pas pu être téléchargée.", "Réessayer", () => checkForUpdate(false));
     }
   } finally { hideProgress(); busy = false; }
@@ -1179,7 +1368,7 @@ async function start() {
     await checkForUpdate(false);
     if (GROUPS.length) log("ouverture");
   } else {
-    setStatus("Hors ligne : ouvre l'application une première fois avec du réseau pour télécharger la liste.");
+    setStatus("Hors ligne : ouvrir l'application une première fois avec du réseau pour télécharger la liste.");
   }
 }
 
@@ -1191,8 +1380,8 @@ document.addEventListener("visibilitychange", () => {
 
 function updateFooter() {
   if (!GROUPS.length) { $("liste").textContent = ""; return; }
-  $("liste").textContent = `Liste du ${frDate(DATA_VERSION)} · ${fmtInt(GROUPS.length)} arrêts` +
-    (JUST_UPDATED ? " · mise à jour" : "") + (DATA_STORED && SW_READY ? " · disponible hors ligne" : "");
+  $("liste").textContent = `Liste du ${frDate(DATA_VERSION)}, ${fmtInt(GROUPS.length)} arrêts` +
+    (JUST_UPDATED ? ", mise à jour" : "") + (DATA_STORED && SW_READY ? ", disponible hors ligne" : "");
 }
 
 // ---------------------------------------------------------------- service worker (portée /v3/ uniquement)
@@ -1321,7 +1510,7 @@ function parseLatLon(x, y) {
   if (isLat(a) && isLon(b)) return { lat: a, lon: b };     // colonnes inversées sur la feuille
   return null;
 }
-function parseLatLonText(s) {     // saisie libre : « 43.1, 5.883 » · « 43,1 ; 5,883 » · « 43.1 5.883 »
+function parseLatLonText(s) {     // saisie libre : « 43.1, 5.883 », « 43,1 ; 5,883 » ou « 43.1 5.883 »
   s = String(s || "").trim();
   let parts;
   if (s.includes(";")) parts = s.split(";");
@@ -1336,7 +1525,7 @@ function parseLatLonText(s) {     // saisie libre : « 43.1, 5.883 » · « 43,1
 async function readFileText(file) {
   const buf = await file.arrayBuffer();
   const u8 = new Uint8Array(buf.slice(0, 4));
-  if (u8[0] === 0x50 && u8[1] === 0x4B) throw new Error("C'est un fichier Excel (.xlsx). Dans Excel ou Numbers : Exporter → CSV (séparateur point-virgule), puis importe ce fichier.");
+  if (u8[0] === 0x50 && u8[1] === 0x4B) throw new Error("C'est un fichier Excel (.xlsx). Dans Excel ou Numbers : Exporter → CSV (séparateur point-virgule), puis importer ce fichier.");
   try { return new TextDecoder("utf-8", { fatal: true }).decode(buf).replace(/^﻿/, ""); }
   catch { return new TextDecoder("windows-1252").decode(buf); }
 }
@@ -1508,8 +1697,8 @@ function resolveLine(L) {
     } else {
       L.lat = L.lon = null; L.pos = null;
       L.flags.push({ k: "sans_pos", block: true, t: cands.length
-        ? `Position introuvable : ${cands.length} arrêts « ${cands[0].name} » possibles, trop éloignés pour choisir. Place-la sur place avec « Ma position ».`
-        : "Position introuvable (ni coordonnées, ni code reconnu). Place-la sur place avec « Ma position »." });
+        ? `Position introuvable : ${cands.length} arrêts « ${cands[0].name} » possibles, trop éloignés pour choisir : position à enregistrer une fois sur place.`
+        : "Position introuvable (ni coordonnées, ni code reconnu) : position à enregistrer une fois sur place." });
     }
   }
   if (!L.tasks.length && !L.manual) L.flags.push({ k: "vide", t: "Aucune prestation cochée sur la feuille." });
@@ -1583,6 +1772,7 @@ const linesOf = (t, s) => s.lineIds.map(id => lineById(t, id)).filter(Boolean);
 const curDay = t => (t && t.days.find(d => !d.ended)) || null;
 const remainingSites = t => t ? t.sites.filter(s => !s.done && s.lineIds.length) : [];
 const plannable = t => remainingSites(t).filter(s => s.lat != null);
+const urgentNoPos = t => remainingSites(t).filter(s => s.urgent && s.lat == null);
 const unitsOf = L => L.tasks.reduce((n, x) => n + x.qty, 0);
 const isRedo = L => (L.status === "partiel" || L.status === "non_fait") && L.motif !== "deja_fait";
 function newTour(name, extra = {}) {
@@ -1605,10 +1795,37 @@ function tourStats(t) {
   }
   return r;
 }
-function siteSummary(t, s) {         // « 2 mobiliers · Fond de cadre, Plexi ×2 » : des mots plutôt que les numéros de la feuille
+function siteTasks(t, s) {           // « Fond de cadre, plexi (2) » : des mots plutôt que les numéros de la feuille
+  const n = new Map();
+  for (const l of linesOf(t, s)) for (const x of l.tasks) n.set(taskWord(x), (n.get(taskWord(x)) || 0) + x.qty);
+  return n.size ? [...n].map(([w, q]) => w + (q > 1 ? ` (${q})` : "")).join(", ") : "contrôle du mobilier";
+}
+function siteSummary(t, s) {         // « 2 mobiliers : fond de cadre, plexi (2) »
+  const n = linesOf(t, s).length;
+  return n > 1 ? `${plural(n, "mobilier")} : ${siteTasks(t, s)}` : siteTasks(t, s);
+}
+function siteKindTxt(t, s) {         // « poteau », « abri » ou « 3 mobiliers »
   const lines = linesOf(t, s);
-  const tasks = lines.flatMap(l => l.tasks.map(x => taskWord(x) + (x.qty > 1 ? " ×" + x.qty : "")));
-  return [lines.length > 1 ? plural(lines.length, "mobilier") : "", tasks.length ? tasks.join(", ") : "contrôle du mobilier"].filter(Boolean).join(" · ");
+  return lines.length > 1 ? plural(lines.length, "mobilier") : lines.length ? kindOf(lines[0]) : "";
+}
+const placeTxt = (t, s) => [s.commune, siteKindTxt(t, s)].filter(Boolean).join(", ");
+const urgentTag = s => s.urgent ? ` <span class="tag-urgent">Urgent</span>` : "";
+
+// Tournée par type de travaux (ex. des vitres transportées une seule fois) : seuls les arrêts qui en ont, faits en entier
+const workKey = t => (t && t.cfg.work) || "";
+function workOptions(t) {            // types de travaux restants, avec le nombre d'arrêts concernés
+  const ok = new Set(plannable(t).map(s => s.id));
+  return [...workRows(t.lines).values()].flat()
+    .map(r => ({ key: r.key, label: capFirst(r.label), n: [...r.sites].filter(([id, q]) => q > 0 && ok.has(id)).length }))
+    .filter(o => o.n > 0).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "fr"));
+}
+function planSites(t) {              // arrêts à planifier : tous, ou ceux qui ont le type de travaux choisi
+  const all = plannable(t), key = workKey(t);
+  if (!key) return all;
+  const row = [...workRows(t.lines).values()].flat().find(r => r.key === key);
+  const ids = row ? new Set([...row.sites].filter(([, q]) => q > 0).map(([id]) => id)) : null;
+  const out = ids ? all.filter(s => ids.has(s.id)) : [];
+  return out.length ? out : all;
 }
 
 // ---------------------------------------------------------------- dépôt (départ et retour de chaque journée)
@@ -1629,7 +1846,7 @@ const OSRM_URL = (() => {
   return "https://router.project-osrm.org";
 })();
 let OSRM_GAP = 1100;          // serveur de démonstration OSRM : 1 requête par seconde au plus
-const OSRM_BLOCK = 50;        // au-delà de 100 points, la matrice est demandée par blocs de 50 × 50
+const OSRM_BLOCK = 50;        // au-delà de 100 points, la matrice est demandée par blocs de 50 sur 50
 let OSRM_NEXT = 0;            // créneaux réservés dans l'ordre : matrice et tracés de carte ne se chevauchent pas
 async function osrmSlot() {
   const at = Math.max(Date.now(), OSRM_NEXT);
@@ -1641,7 +1858,7 @@ function timeoutSignal(ms) {
   if (AbortSignal.timeout) return AbortSignal.timeout(ms);
   const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal;
 }
-function estLeg(a, b) {       // secours sans réseau : vol d'oiseau × 1,3, vitesse selon la distance
+function estLeg(a, b) {       // secours sans réseau : vol d'oiseau multiplié par 1,3, vitesse selon la distance
   const d = haversine(a, b) * 1.3;
   const v = d < 3000 ? 30 : d < 20000 ? 50 : 75;
   return { d, t: d / (v / 3.6) };
@@ -1856,7 +2073,7 @@ function getHours() {
 function setHours(h) { try { localStorage.setItem(HOURS_KEY, JSON.stringify(h)); } catch {} }
 const toMin = v => { const m = /^(\d{1,2})[:h](\d{2})/.exec(String(v || "").trim()); return m ? +m[1] * 60 + +m[2] : null; };
 const hhmm = min => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-const fmtClock = min => `${Math.floor(min / 60)} h${min % 60 ? " " + String(min % 60).padStart(2, "0") : ""}`;
+const fmtClock = m => { const min = ((Math.round(m) % 1440) + 1440) % 1440; return `${Math.floor(min / 60)} h${min % 60 ? " " + String(min % 60).padStart(2, "0") : ""}`; };
 const minutesNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 function hoursOf(date) {
@@ -1905,10 +2122,10 @@ function planDays(t, n) {
 const cityOf = s => String(s.commune || "").split(" / ")[0].trim() || "Sans commune";
 function cityCounts(t) {
   const m = new Map();
-  for (const s of plannable(t)) { const c = cityOf(s); m.set(c, (m.get(c) || 0) + 1); }
+  for (const s of planSites(t)) { const c = cityOf(s); m.set(c, (m.get(c) || 0) + 1); }
   return m;
 }
-const startCity = t => { const c = t && t.cfg.startCity; return c && plannable(t).some(s => cityOf(s) === c) ? c : null; };
+const startCity = t => { const c = t && t.cfg.startCity; return c && planSites(t).some(s => cityOf(s) === c) ? c : null; };
 
 // Ordre le plus court start → arrêts → end. Pendant l'optimisation, chaque changement de ville coûte 10 min de plus :
 // une ville est faite d'un bloc au lieu d'être coupée en deux (ex. Fos à l'aller vers Port-Saint-Louis et au retour).
@@ -1931,10 +2148,21 @@ function planOrder(t, sites, city) {
   for (const a of inCity) for (const r of rest) { const v = leg(t, a, r).t; if (v < best) { best = v; exit = a; } }
   return [...loopOrder(t, depot, inCity.filter(a => a !== exit), exit), exit, ...loopOrder(t, exit, rest, depot)];
 }
-function orderDay(t, sites, firstId) {     // ordre du jour : premier arrêt imposé si choisi, sinon la ville choisie d'abord
-  const first = firstId ? sites.find(s => s.id === firstId) : null;
-  if (first) return [first, ...orderFrom(t, first, sites.filter(s => s !== first))];
-  return planOrder(t, sites, startCity(t));
+function orderDay(t, sites, firstId, from, manual) {   // ordre à la main, sinon urgences, premier arrêt, position actuelle, ville
+  if (manual && manual.length) {
+    const byId = new Map(sites.map(s => [s.id, s])), seen = new Set(manual);
+    return [...manual.map(id => byId.get(id)).filter(Boolean), ...sites.filter(s => !seen.has(s.id))];
+  }
+  const depot = getDepot(), start = from || depot;
+  const urg = sites.filter(s => s.urgent), rest = sites.filter(s => !s.urgent);
+  const head = urg.length > 1 ? loopOrder(t, start, urg, depot) : urg;
+  const first = firstId ? rest.find(s => s.id === firstId) : null;
+  let tail;
+  if (first) tail = [first, ...orderFrom(t, first, rest.filter(s => s !== first))];
+  else if (head.length) tail = orderFrom(t, head[head.length - 1], rest);
+  else if (from) tail = loopOrder(t, from, rest, depot);
+  else tail = planOrder(t, rest, startCity(t));
+  return [...head, ...tail];
 }
 // Grands circuits candidats, gardés en mémoire tant que les arrêts restants, le dépôt et la matrice ne changent pas
 let ORDERS = { sig: "", m: new Map() };
@@ -1949,9 +2177,9 @@ function orderFrom(t, start, sites) {         // depuis un arrêt donné, puis r
   if (start.lat == null) return sites.slice();
   return loopOrder(t, start, sites, getDepot());
 }
-function dayStats(t, sites) {
+function dayStats(t, sites, start) {
   const depot = getDepot();
-  let travel = 0, km = 0, est = false, prev = depot;
+  let travel = 0, km = 0, est = false, prev = start || depot;
   for (const s of [...sites, depot]) { const l = leg(t, prev, s); travel += l.t; km += l.d; est = est || l.est; prev = s; }
   const service = sites.length * t.cfg.stopMin * 60;
   return { travel, km, service, total: travel + service, est };
@@ -1960,15 +2188,17 @@ function dayStats(t, sites) {
 // Plan du bon. Ville choisie : elle d'abord. Auto : la boucle la plus courte et chaque ville en premier sont essayées
 // (idée « et si… ? » d'OptiGuide : on relance l'optimisation et on compare), on garde le moins de journées puis le moins de route.
 function computePlan(t, firstBudget, cityArg) {
-  const sites = plannable(t), depot = getDepot();
-  if (!sites.length) return { order: [], days: [], dates: [], est: false };
-  const cal = planDays(t, sites.length);
+  const all = planSites(t), depot = getDepot();
+  if (!all.length) return { order: [], days: [], dates: [], est: false };
+  const urg = all.filter(s => s.urgent), sites = urg.length ? all.filter(s => !s.urgent) : all;
+  const head = urg.length > 1 ? loopOrder(t, depot, urg, depot) : urg;        // urgences : en tête de la première journée
+  const cal = planDays(t, all.length);
   if (firstBudget) cal[0] = { ...cal[0], budget: firstBudget };
   const budgets = cal.map(c => c.budget), svc = t.cfg.stopMin * 60;
   const city = cityArg !== undefined ? cityArg : startCity(t);
   let best = null;
   for (const c of city ? [city] : [null, ...cityCounts(t).keys()]) {
-    const order = giantOrder(t, sites, c);
+    const order = [...head, ...(sites.length ? giantOrder(t, sites, c) : [])];
     const { dur, est } = costMatrix(t, [depot, ...order, depot]);
     const segs = splitDays(order.map((_, i) => i + 1), dur, budgets, svc), end = dur.length - 1;
     let drive = 0;
@@ -1998,7 +2228,7 @@ function cityCostText(t) {      // « Miramas d'abord : même nombre de jours, +
 const planSig = (t, city = startCity(t) || "") => {
   const h = hoursOf(new Date());
   return [pkey(getDepot()), t.cfg.stopMin, city, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
-    h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, plannable(t).map(s => s.id + "@" + pkey(s)).join(",")].join("|");
+    h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, planSites(t).map(s => s.id + "@" + pkey(s) + (s.urgent ? "!" : "")).join(","), workKey(t)].join("|");
 };
 function currentPlan(t) {
   const sig = planSig(t);
@@ -2016,9 +2246,9 @@ function renderPlanCard(t) {
   if (document.activeElement !== $("stop-min")) $("stop-min").value = t.cfg.stopMin;
   const measured = t.days.filter(d => d.paceMin);
   $("pace-hint").textContent = measured.length
-    ? `Rythme mesuré sur ${plural(measured.length, "journée")} : ${t.cfg.stopMin} min par arrêt (trajets déduits). Tu peux le corriger.`
+    ? `Rythme mesuré sur ${plural(measured.length, "journée")} : ${t.cfg.stopMin} min par arrêt (trajets déduits), modifiable ci-dessous.`
     : "Mesuré à la fin de chaque journée : cette valeur se corrige toute seule.";
-  const sites = plannable(t), missing = matrixMissing(t);
+  const sites = planSites(t), missing = matrixMissing(t);
   $("plan-btn").hidden = !sites.length || MX_BUSY;
   $("plan-map-box").hidden = !sites.length;
   const out = $("plan-result");
@@ -2027,12 +2257,13 @@ function renderPlanCard(t) {
   if (PLAN_HL >= plan.days.length) PLAN_HL = -1;
   const byId = new Map(t.sites.map(s => [s.id, s]));
   const est = plan.est || missing;
-  out.innerHTML = `<p class="hint">≈ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")} restants.${est ? " Temps de trajet estimés (sans réseau)." : ""} Touche une journée pour la voir sur la carte.</p>
+  const wk = workOptions(t).find(o => o.key === workKey(t));
+  out.innerHTML = `<p class="hint">Environ ${plural(plan.days.length, "journée")} pour ${plural(sites.length, "arrêt")} restants${wk ? ` (travaux : ${esc(wk.label)})` : ""}.${est ? " Temps de trajet estimés (sans réseau)." : ""} Toucher une journée pour l'afficher sur la carte.</p>
     <ul class="mini days-legend">${plan.days.map((d, i) => {
       const communes = [...new Set(d.map(id => cityOf(byId.get(id))))];
       const date = new Date(plan.dates[i]);
       return `<li${i === PLAN_HL ? ' class="on"' : ""}><button type="button" class="day-btn" data-day="${i}" aria-pressed="${i === PLAN_HL}">
-        <span class="n">${i + 1}</span><span class="txt"><b>${esc(date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}</b> · ${plural(d.length, "arrêt")}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></button></li>`;
+        <span class="n">${i + 1}</span><span class="txt"><b>${esc(date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}</b>, ${plural(d.length, "arrêt")}<small>${esc(communes.slice(0, 4).join(", "))}${communes.length > 4 ? "…" : ""}</small></span></button></li>`;
     }).join("")}</ul>`;
   drawPlanMap(t, plan);
 }
@@ -2078,19 +2309,32 @@ function draftWindow(d) {          // départ réel (maintenant si on commence e
   return { start, secs: Math.max(1800, (d.e - start - d.p) * 60) };
 }
 function proposeDraft(t, d) {
+  d.manual = null; d.custom = false;
+  if (d.from) { d.sel = fromPosSelection(t, d); d.first = null; return; }
   const plan = computePlan(t, draftWindow(d).secs);
   d.sel = plan.days[0] ? plan.days[0].slice() : [];
   if (d.first && !d.sel.includes(d.first)) d.first = null;
-  d.custom = false;
+}
+function fromPosSelection(t, d) {   // départ de la position actuelle : les arrêts les plus proches d'abord, tant que la journée le permet
+  const { secs } = draftWindow(d), svc = t.cfg.stopMin * 60, depot = getDepot();
+  const order = orderDay(t, planSites(t), null, d.from, null), sel = [];
+  let used = 0, prev = d.from;
+  for (const s of order) {
+    const add = leg(t, prev, s).t + svc;
+    if (sel.length && used + add + leg(t, s, depot).t > secs) break;
+    sel.push(s.id); used += add; prev = s;
+  }
+  return sel;
 }
 function ensureDraft(t) {
   const next = planDays(t, 1)[0];
   let d = t.draft;
   if (!d || !sameDay(new Date(d.date), next.date)) {
-    d = t.draft = { date: next.date.toISOString(), s: next.h.s, e: next.h.e, p: next.h.p, sel: [], first: null, custom: false, sig: "" };
+    d = t.draft = { date: next.date.toISOString(), s: next.h.s, e: next.h.e, p: next.h.p, sel: [], first: null, from: null, manual: null, custom: false, sig: "" };
   }
   const ok = new Set(plannable(t).map(s => s.id));
   d.sel = d.sel.filter(id => ok.has(id));
+  if (d.manual) d.manual = d.manual.filter(id => d.sel.includes(id));
   if (d.first && !ok.has(d.first)) d.first = null;
   const sig = planSig(t) + `|${d.s}|${d.e}|${d.p}`;
   if (!d.custom && d.sig !== sig) { proposeDraft(t, d); d.sig = sig; }
@@ -2098,15 +2342,15 @@ function ensureDraft(t) {
 }
 function draftOrder(t, d) {
   const byId = new Map(plannable(t).map(s => [s.id, s]));
-  return orderDay(t, d.sel.map(id => byId.get(id)).filter(Boolean), d.first);
+  return orderDay(t, d.sel.map(id => byId.get(id)).filter(Boolean), d.first, d.from, d.manual);
 }
 function draftTimes(t, d, sites) {
-  const st = dayStats(t, sites), { start } = draftWindow(d);
+  const st = dayStats(t, sites, d.from), { start } = draftWindow(d);
   const back = start + Math.round(st.total / 60) + d.p;
   return { st, start, back, over: back - d.e };
 }
 
-let EDITING = false, EDIT_ALL = false;
+let EDITING = false, EDIT_ALL = false, FIRST_PICK = false;
 function renderToday() {
   const t = curTour();
   const hasLines = !!(t && t.lines.length);
@@ -2115,19 +2359,21 @@ function renderToday() {
   $("today-running").hidden = !day;
   if (day) {
     const sites = daySites(t, day), done = sites.filter(s => s.done && s.day === day.n).length;
-    $("today-run-title").textContent = `${done} / ${plural(sites.length, "arrêt")} faits`;
+    $("today-run-title").textContent = `${plural(done, "arrêt traité", "arrêts traités")} sur ${sites.length}`;
     const cur = currentSite(t, day);
-    $("today-run-sub").textContent = cur ? `Prochain : ${cur.name} (${cur.commune})` : "Tous les arrêts prévus sont faits : termine la journée.";
+    $("today-run-sub").textContent = cur ? `Arrêt suivant : ${cur.name} (${cur.commune})` : "Tous les arrêts prévus sont faits : terminer la journée.";
   }
+  renderDoneCard(t, day);
+  $("today-days").hidden = !(hasLines && t.days.some(x => x.ended));
   const showPlan = hasLines && !day && plannable(t).length > 0;
   $("today-card").hidden = !showPlan || EDITING;
   $("today-editor").hidden = !showPlan || !EDITING;
   $("today-progress").textContent = "";
   if (hasLines) {
-    const st = tourStats(t), rest = remainingSites(t).length;
-    $("today-progress").textContent = `${t.name} : ${st.treated} / ${plural(st.total, "ligne")} faites · ${plural(rest, "arrêt restant", "arrêts restants")}` +
-      (showPlan ? ` · ≈ ${plural(currentPlan(t).days.length, "jour")}` : "");
-    if (!day && !plannable(t).length && rest) $("today-progress").textContent += " (positions à placer : voir l'onglet Bon)";
+    const all = t.sites.filter(s => s.lineIds.length).length, rest = remainingSites(t).length;
+    $("today-progress").textContent = `${t.name} : ${plural(all - rest, "arrêt fait", "arrêts faits")} sur ${all}` +
+      (showPlan ? `, environ ${plural(currentPlan(t).days.length, "journée restante", "journées restantes")}` : "");
+    if (!day && !plannable(t).length && rest) $("today-progress").textContent += " (positions à placer dans l'onglet Bon)";
   }
   if (!showPlan) return;
   autoMatrix(t);
@@ -2140,37 +2386,70 @@ function renderToday() {
   const times = $("today-times");
   times.className = "today-times" + (tm.over > 0 ? " warn" : "");
   times.textContent = sites.length
-    ? `Départ ${fmtClock(tm.start)} · retour au dépôt vers ${fmtClock(tm.back)}` + (tm.over > 0 ? ` (${fmtMin(tm.over * 60)} après ${fmtClock(d.e)})` : "") +
-      (tm.st.est && !MX_BUSY ? " · temps estimés" : "")
-    : "Ajoute des arrêts avec « Modifier la journée ».";
-  renderCities(t);
+    ? `Départ ${fmtClock(tm.start)}${d.from ? " de la position actuelle" : ""}, retour au dépôt vers ${fmtClock(tm.back)}` +
+      (tm.over > 0 ? ` (${fmtMin(tm.over * 60)} après ${fmtClock(d.e)})` : "") + (tm.st.est && !MX_BUSY ? ", temps estimés" : "")
+    : "Ajouter des arrêts avec « Modifier la journée ».";
+  renderCities(t, d, sites);
+  renderWorkPick(t);
+  renderLoad(t, sites);
   const hide = i => i >= TODAY_SHOWN && !TODAY_ALL;
-  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && d.first ? ' class="first"' : ""}${hide(i) ? " hidden" : ""}>
+  $("today-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"${i === 0 && (d.first || d.manual) ? ' class="first"' : ""}${hide(i) ? " hidden" : ""}>
       <button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog"><span class="n">${i + 1}</span>
-      <span class="grow">${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span>${ic("chev")}</button></li>`).join("");
+      <span class="grow">${esc(s.name)}${urgentTag(s)}<small>${esc(placeTxt(t, s))}</small><small class="tasks">${esc(siteTasks(t, s))}</small></span>${ic("chev")}</button></li>`).join("");
   const more = $("today-more"), others = sites.length - TODAY_SHOWN;
   more.hidden = others <= 0;
   more.textContent = TODAY_ALL ? "Réduire la liste" : others === 1 ? "Voir l'autre arrêt" : `Voir les ${others} autres arrêts`;
   more.setAttribute("aria-expanded", String(TODAY_ALL));
-  $("today-start").disabled = !sites.length;
+  const np = urgentNoPos(t), npEl = $("today-nopos");
+  npEl.hidden = !np.length;
+  npEl.textContent = np.length ? `${np.length > 1 ? "Urgents sans position, ajoutés" : "Urgent sans position, ajouté"} en tête au lancement : ${np.map(s => s.name).join(", ")}. Position à enregistrer sur place.` : "";
+  $("today-start").disabled = !sites.length && !np.length;
   if (EDITING) renderEditor(t, d, sites, tm);
   else drawTodayMap(t, sites, d.first);
 }
 const TODAY_SHOWN = 3;          // arrêts visibles d'emblée sur l'écran du jour (la carte montre le reste)
 let TODAY_ALL = false;
-function renderCities(t) {      // « Commencer par » : Auto + les villes qui ont encore des arrêts
+function renderCities(t, d, sites) {   // « Commencer par » : Auto, la position actuelle, une ville, un arrêt choisi
   const counts = cityCounts(t), city = startCity(t);
   if (t.cfg.startCity && !city) { delete t.cfg.startCity; saveStore(); }
   const names = [...counts.keys()].sort((a, b) => a.localeCompare(b, "fr"));
-  $("today-cities").hidden = names.length < 2;
+  const mode = d.from ? "pos" : (d.first || FIRST_PICK) ? "stop" : city ? "city" : "auto";
+  $("today-cities").hidden = false;
+  const chip = (attrs, on, label, aria) => `<button type="button" class="chip" ${attrs} aria-pressed="${on}"${aria ? ` aria-label="${esc(aria)}"` : ""}>${label}</button>`;
   const row = $("city-row");
-  row.innerHTML = `<button type="button" class="chip" data-city="" aria-pressed="${!city}">Auto</button>` +
-    names.map(c => `<button type="button" class="chip" data-city="${esc(c)}" aria-pressed="${c === city}" aria-label="${esc(c)}, ${plural(counts.get(c), "arrêt")}">${esc(c)} <span class="k">${counts.get(c)}</span></button>`).join("");
+  row.innerHTML = chip('data-city=""', mode === "auto", "Auto") + chip('data-start="pos"', mode === "pos", "Ma position") +
+    names.map(c => chip(`data-city="${esc(c)}"`, mode === "city" && c === city, `${esc(c)} <span class="k">${counts.get(c)}</span>`, `${c}, ${plural(counts.get(c), "arrêt")}`)).join("") +
+    chip('data-start="stop"', mode === "stop", "Un arrêt");
   const on = row.querySelector('[aria-pressed="true"]');
   if (on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = Math.max(0, on.offsetLeft - 12);
+  $("first-pick-box").hidden = mode !== "stop";
+  if (mode === "stop" && document.activeElement !== $("first-pick")) {
+    $("first-pick").innerHTML = `<option value="">Choisir le premier arrêt</option>` +
+      [...sites].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(s => `<option value="${esc(s.id)}"${s.id === d.first ? " selected" : ""}>${esc(s.name)}, ${esc(s.commune)}</option>`).join("");
+  }
   const cost = $("city-cost");
-  cost.textContent = city && names.length > 1 ? cityCostText(t) : "";
+  cost.textContent = mode === "pos" ? `Ordre calculé depuis la position relevée à ${clockOf(d.from.at)}.`
+    : mode === "city" && names.length > 1 ? cityCostText(t) : "";
   cost.hidden = !cost.textContent;
+}
+function renderWorkPick(t) {         // « Travaux » : tous, ou un seul type (ex. les vitres transportées une seule fois)
+  const opts = workOptions(t);
+  if (workKey(t) && !opts.some(o => o.key === workKey(t))) { delete t.cfg.work; saveStore(); }
+  const key = workKey(t), sel = $("work-pick");
+  $("work-box").hidden = opts.length < 2 && !key;
+  if (document.activeElement !== sel) {
+    sel.innerHTML = `<option value="">Tous les travaux</option>` +
+      opts.map(o => `<option value="${esc(o.key)}"${o.key === key ? " selected" : ""}>${esc(o.label)} (${plural(o.n, "arrêt")})</option>`).join("");
+  }
+  $("work-hint").hidden = !key;
+}
+function renderLoad(t, sites) {      // « À charger » : les quantités de la journée par type de travaux
+  const rows = [...workRows(sites.flatMap(s => linesOf(t, s))).values()].flat()
+    .map(r => ({ label: capFirst(r.label), n: r.qty - r.done })).filter(r => r.n > 0);
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  $("today-load").hidden = !total;
+  $("today-load-sum").textContent = `À charger pour la journée (${total})`;
+  $("today-load-list").innerHTML = rows.map(r => `<li><span>${esc(r.label)}</span><b>${r.n}</b></li>`).join("");
 }
 
 function renderEditor(t, d, sites, tm) {
@@ -2178,23 +2457,30 @@ function renderEditor(t, d, sites, tm) {
   const sel = $("today-first");
   if (document.activeElement !== sel) {
     sel.innerHTML = `<option value="">Automatique</option>` +
-      [...sites].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(s => `<option value="${esc(s.id)}"${s.id === d.first ? " selected" : ""}>${esc(s.name)} · ${esc(s.commune)}</option>`).join("");
+      [...sites].sort((a, b) => a.name.localeCompare(b.name, "fr")).map(s => `<option value="${esc(s.id)}"${s.id === d.first ? " selected" : ""}>${esc(s.name)}, ${esc(s.commune)}</option>`).join("");
   }
   const est = $("edit-estimate");
   est.className = "estimate" + (tm.over > 0 ? " warn" : "");
   est.textContent = sites.length
-    ? `${plural(sites.length, "arrêt")} · retour au dépôt vers ${fmtClock(tm.back)}` + (tm.over > 0 ? `, ${fmtMin(tm.over * 60)} après ${fmtClock(d.e)}.` : `, marge de ${fmtMin(Math.max(60, -tm.over * 60))} avant ${fmtClock(d.e)}.`)
+    ? `${plural(sites.length, "arrêt")}, retour au dépôt vers ${fmtClock(tm.back)}` + (tm.over > 0 ? `, ${fmtMin(tm.over * 60)} après ${fmtClock(d.e)}.` : `, marge de ${fmtMin(Math.max(60, -tm.over * 60))} avant ${fmtClock(d.e)}.`)
     : "Aucun arrêt choisi.";
-  $("edit-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}"><span class="n">${i + 1}</span>
-      <span class="txt">${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span>
-      <button type="button" data-rm aria-label="Retirer ${esc(s.name)}">Retirer</button></li>`).join("");
+  const last = sites.length - 1;
+  $("edit-list").innerHTML = sites.map((s, i) => `<li data-site="${esc(s.id)}" class="edit-row"><span class="n">${i + 1}</span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(placeTxt(t, s))}, ${esc(siteTasks(t, s))}</small></span>
+      <button type="button" data-rm aria-label="Retirer ${esc(s.name)}">Retirer</button>
+      <span class="ord" role="group" aria-label="Ordre de ${esc(s.name)}">
+        <button type="button" data-mv="up"${i === 0 ? " disabled" : ""} aria-label="Monter ${esc(s.name)}">${ic("up")}Monter</button>
+        <button type="button" data-mv="down"${i === last ? " disabled" : ""} aria-label="Descendre ${esc(s.name)}">${ic("down")}Descendre</button>
+        <button type="button" data-mv="top"${i === 0 ? " disabled" : ""} aria-label="Mettre ${esc(s.name)} en premier">En premier</button>
+      </span></li>`).join("");
+  $("edit-auto").hidden = !(d.manual && d.manual.length);
   const inDay = new Set(d.sel);
   const ref = sites.length ? sites : [getDepot()];
   const rest = plannable(t).filter(s => !inDay.has(s.id)).map(s => ({ s, dd: Math.min(...ref.map(r => dist(r, s))) }))
     .sort((a, b) => a.dd - b.dd);
   const shown = EDIT_ALL ? rest : rest.slice(0, 10);
   $("edit-add").innerHTML = shown.map(({ s, dd }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("plus")}</span>
-      <span class="txt">${esc(s.name)}<small>${esc(s.commune)} · à ${fmtKm(dd)} · ${esc(siteSummary(t, s))}</small></span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(s.commune)}, à ${fmtKm(dd)}, ${esc(siteTasks(t, s))}</small></span>
       <button type="button" data-add aria-label="Ajouter ${esc(s.name)}">Ajouter</button></li>`).join("") ||
     `<li><span class="txt">Tous les arrêts restants sont déjà dans la journée.</span></li>`;
   $("edit-more").hidden = EDIT_ALL || rest.length <= 10;
@@ -2203,12 +2489,67 @@ function renderEditor(t, d, sites, tm) {
 
 // ---------------------------------------------------------------- journée en cours (écran type « course acceptée »)
 const STATUS = [["fait", "Fait"], ["partiel", "Partiel"], ["non_fait", "Non fait"]];
-const MOTIFS = [["piece", "Pièce manquante"], ["inaccessible", "Inaccessible"], ["deja_fait", "Déjà fait"], ["travaux", "Travaux en cours"], ["autre", "Autre"]];
+const MOTIFS = [["piece", "Pièce manquante"], ["inaccessible", "Accès impossible"], ["deja_fait", "Déjà fait"], ["travaux", "Travaux en cours"], ["autre", "Autre raison"]];
 const STATUS_TXT = Object.fromEntries(STATUS), MOTIF_TXT = Object.fromEntries(MOTIFS);
 let RUN_ENDED_DAY = null;       // numéro de la journée qui vient d'être terminée (écran de fin)
 let SISTERS = [];               // autres quais affichés pour l'arrêt en cours
 
 const daySites = (t, day) => day.order.map(id => siteById(t, id)).filter(Boolean);
+
+// ---------------------------------------------------------------- voix : l'arrêt et ses travaux lus à chaque nouvel arrêt, comme un GPS
+// Synthèse vocale du téléphone (sans réseau). Activée par défaut ; « Voix » coupe ou remet le son (choix gardé) ; « Réécouter » relit.
+const VOICE_KEY = "ra3_voix";
+const voiceOn = () => { try { return localStorage.getItem(VOICE_KEY) !== "0"; } catch { return true; } };
+let SPOKEN_ID = null;
+function speechText(t, s) {
+  const lines = linesOf(t, s), parts = [];
+  if (s.urgent) parts.push("Urgent.");
+  parts.push(`${$("now-label").textContent}.`, `${s.name}, à ${s.commune || "commune inconnue"}.`);
+  if (lines.length > 1) parts.push(`${lines.length} mobiliers.`);
+  else if (lines.length && kindOf(lines[0])) parts.push(`${capFirst(kindOf(lines[0]))}.`);
+  const tasks = lines.flatMap(L => L.tasks.map(x => {
+    const left = x.qty - x.done.filter(Boolean).length;
+    return left > 0 ? readableTask(x.label) + (left > 1 ? `, ${left} fois` : "") : "";
+  })).filter(Boolean);
+  parts.push(tasks.length ? `Travaux : ${tasks.join(". ")}.` : "Contrôle du mobilier.");
+  return parts.join(" ");
+}
+function speak(text) {
+  const el = $("run-speech"), on = voiceOn();
+  el.hidden = !text || !on;
+  el.innerHTML = text && on ? `<strong>Lecture :</strong> « ${esc(text)} »` : "";
+  if (!text || !on || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+    u.lang = "fr-FR";
+    const v = voices.find(x => /^fr\b/i.test(x.lang) && x.localService) || voices.find(x => /^fr\b/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function announceStop(t, s, force) {        // une seule lecture par arrêt, sauf « Réécouter »
+  if (!s || (!force && SPOKEN_ID === s.id)) return;
+  SPOKEN_ID = s.id;
+  speak(speechText(t, s));
+}
+function renderVoiceBtn() {
+  const on = voiceOn(), b = $("run-voice");
+  b.setAttribute("aria-pressed", String(on));
+  b.setAttribute("aria-label", on ? "Voix activée : toucher pour couper le son" : "Voix coupée : toucher pour la remettre");
+  $("run-voice-lbl").textContent = on ? "Voix" : "Voix coupée";
+  $("run-voice-ic").setAttribute("href", on ? "#i-voice" : "#i-mute");
+}
+$("run-voice").addEventListener("click", () => {
+  const on = !voiceOn();
+  try { localStorage.setItem(VOICE_KEY, on ? "1" : "0"); } catch {}
+  if (!on && "speechSynthesis" in window) speechSynthesis.cancel();
+  renderVoiceBtn();
+  if (!on) speak("");
+  const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
+  if (on && s) announceStop(t, s, true); else announce(on ? "Voix activée" : "Voix coupée");
+});
+$("now-listen").addEventListener("click", () => { const t = curTour(), day = curDay(t), s = day && currentSite(t, day); if (s) announceStop(t, s, true); });
 const currentSite = (t, day) => daySites(t, day).find(s => !s.done) || null;
 function runDay(t) {
   if (!t) return null;
@@ -2274,10 +2615,11 @@ function renderRun() {
   const doneToday = sites.filter(s => s.done && s.day === day.n);
   const cur = day.ended ? null : currentSite(t, day);
   const stt = tourStats(t);
-  $("run-title").textContent = `${t.name} · jour ${day.n}`;
-  $("run-count").textContent = `${doneToday.length} / ${plural(sites.length, "arrêt")} aujourd'hui · tournée : ${stt.treated} / ${plural(stt.total, "ligne")}`;
+  $("run-title").textContent = `${t.name}, journée ${day.n}`;
+  $("run-count").textContent = `${doneToday.length} / ${sites.length} ${sites.length > 1 ? "arrêts traités" : "arrêt traité"} aujourd'hui`;
+  renderVoiceBtn();
   $("run-prog").value = sites.length ? doneToday.length / sites.length : 0;
-  setStatus(day.ended ? `Journée ${day.n} terminée` : `Journée en cours · ${doneToday.length} / ${sites.length}`);
+  setStatus(day.ended ? `Journée ${day.n} terminée` : `Journée en cours : ${doneToday.length} / ${sites.length}`);
   const eta = $("run-eta");
   eta.className = "hint";
   eta.textContent = "";
@@ -2288,7 +2630,7 @@ function renderRun() {
     for (const s of rest) { if (s.lat != null) { secs += leg(t, prev, s).t; prev = s; } secs += service; }
     secs += leg(t, prev, getDepot()).t;
     const back = new Date(Date.now() + secs * 1000), backMin = back.getHours() * 60 + back.getMinutes();
-    eta.textContent = `Retour au dépôt estimé vers ${fmtHour(back)} (pause non comptée)` + (day.e ? ` · fin prévue ${fmtClock(day.e)}` : "");
+    eta.textContent = `Retour au dépôt estimé vers ${fmtHour(back)} (pause non comptée)` + (day.e ? `, fin prévue ${fmtClock(day.e)}` : "");
     if (day.e && sameDay(back, new Date()) && backMin > day.e) eta.className = "hint warn";
   }
   $("run-current").hidden = !cur;
@@ -2301,7 +2643,7 @@ function renderRun() {
 
   const upcoming = sites.filter(s => !s.done && s !== cur);
   $("run-next").innerHTML = upcoming.map(s => `<li data-site="${esc(s.id)}"><span class="n">${sites.indexOf(s) + 1}</span>
-      <span class="txt">${esc(s.name)}<small>${esc(s.commune)} · ${esc(siteSummary(t, s))}</small></span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(s.commune)} : ${esc(siteSummary(t, s))}</small></span>
       ${day.ended ? "" : `<button type="button" data-now aria-label="Faire ${esc(s.name)} maintenant">Maintenant</button>`}</li>`).join("");
   $("next-title").hidden = !upcoming.length;
   $("next-title").textContent = day.ended ? "Reportés à une prochaine journée" : "Ensuite";
@@ -2320,7 +2662,7 @@ function renderRun() {
       .filter(x => x.d <= 3000).sort((a, b) => a.d - b.d).slice(0, 5);
   }
   $("run-near").innerHTML = near.map(({ s, d }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("pin")}</span>
-      <span class="txt">${esc(s.name)}<small>à ${fmtKm(d)} · ${esc(siteSummary(t, s))}</small></span>
+      <span class="txt">${esc(s.name)}<small>à ${fmtKm(d)} : ${esc(siteSummary(t, s))}</small></span>
       <button type="button" data-addday aria-label="Ajouter ${esc(s.name)} à aujourd'hui">Ajouter</button></li>`).join("");
   $("near-title").hidden = !near.length;
 }
@@ -2330,7 +2672,7 @@ function altHtml(lines) {
     const d = dist(L, L.alt), other = L.alt.src === "reseau" ? `position du quai ${L.code} dans le réseau` : "position indiquée sur la feuille";
     const ll = `${L.alt.lat.toFixed(6)},${L.alt.lon.toFixed(6)}`;
     return `<p class="pos-warn">${esc(L.name)} : la ${other} est à ${fmtKm(d)}. Si le mobilier n'est pas ici :
-      <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a> ·
+      <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a> ou
       <a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a></p>`;
   }).join("");
 }
@@ -2340,15 +2682,17 @@ function renderCurrent(t, day, s, sites, doneToday) {
   $("now-name").textContent = s.name;
   const lines = linesOf(t, s);
   const codes = [...new Set(lines.map(l => l.code).filter(Boolean))].join(" / ");
-  $("now-commune").textContent = (s.commune || "Commune inconnue") + (codes ? ` · code ${codes}` : "");
+  $("now-commune").innerHTML = esc([placeTxt(t, s) || "Commune inconnue", codes ? `code ${codes}` : ""].filter(Boolean).join(", ")) + urgentTag(s);
   const prevId = [...day.done].reverse().find(id => { const p = siteById(t, id); return p && p.done && p.lat != null; });
   const prev = prevId ? siteById(t, prevId) : null;
   if (s.lat != null) {
-    const l = leg(t, prev || getDepot(), s);
-    $("now-leg").innerHTML = `${ic("route")}<span>${l.est ? "≈ " : ""}${fmtKm(l.d)} · ${fmtMin(l.t)} depuis ${prev ? "l'arrêt précédent" : "le dépôt"}</span>`;
-    $("now-pos").innerHTML = actionsHtml(navItem(s, s.name, s.commune, codes), "nav") + altHtml(lines);
+    const l = leg(t, prev || day.from || getDepot(), s);
+    $("now-leg").innerHTML = `${ic("route")}<span>${l.est ? "environ " : ""}${fmtKm(l.d)}, ${fmtMin(l.t)} depuis ${prev ? "l'arrêt précédent" : day.from ? "le point de départ" : "le dépôt"}</span>`;
+    const item = navItem(s, s.name, s.commune, codes);
+    $("now-pos").innerHTML = actionsHtml(item, "nav", { coords: false }) + altHtml(lines);
+    $("now-coords").innerHTML = coordsHtml(item);
   } else {
-    $("now-leg").innerHTML = "";
+    $("now-leg").innerHTML = ""; $("now-coords").innerHTML = "";
     $("now-pos").innerHTML = `<p class="pos-warn">Position inconnue pour cet arrêt. Une fois sur place :
       <button type="button" class="linkish" data-here="${esc(s.id)}">Placer l'arrêt à ma position</button></p>`;
   }
@@ -2356,19 +2700,20 @@ function renderCurrent(t, day, s, sites, doneToday) {
   $("now-lines").innerHTML = lines.map(L => lineCardHtml(L, spread)).join("");
   SISTERS = sistersOf(t, s);
   $("now-sisters").innerHTML = SISTERS.map((q, i) =>
-    `<div class="sister"><span class="grow">Autre quai : ${esc(q.name)}${q.code ? ` ${esc(q.code)}` : ""}<small>à ${fmtKm(q.d)}${q.lines ? " · lignes " + esc(q.lines) : ""}</small></span>
+    `<div class="sister"><span class="grow">Autre quai : ${esc(q.name)}${q.code ? ` ${esc(q.code)}` : ""}<small>à ${fmtKm(q.d)}${q.lines ? ", lignes " + esc(q.lines) : ""}</small></span>
       <button type="button" data-sister="${i}">${ic("plus")} Tâche</button></div>`).join("");
+  announceStop(t, s);
 }
 
 // Un mobilier : ses tâches à cocher (une case par unité). Le statut n'est demandé qu'à la validation, et seulement s'il manque quelque chose.
 const unitsDone = L => L.tasks.reduce((n, x) => n + x.done.filter(Boolean).length, 0);
 const lineComplete = L => L.tasks.length ? unitsDone(L) === unitsOf(L) : !!L.checked;
 function lineCardHtml(L, spread = 0) {
-  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "", L.added ? "ajouté sur place" : (L.manual ? "ajouté depuis la recherche" : "")].filter(Boolean).join(" · ");
+  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "", L.added ? "ajouté sur place" : (L.manual ? "ajouté depuis la recherche" : "")].filter(Boolean).join(", ");
   const box = (id, attrs, checked, label) => `<div class="task"><input type="checkbox" id="${esc(id)}" ${attrs}${checked ? " checked" : ""}><label for="${esc(id)}">${label}</label></div>`;
   const tasks = L.tasks.length
     ? L.tasks.map((x, ti) => Array.from({ length: x.qty }, (_, u) => box(`u-${L.id}-${ti}-${u}`, `data-l="${esc(L.id)}" data-t="${ti}" data-u="${u}"`, x.done[u],
-        `${x.c && x.c !== "+" ? esc(x.c) + " " : ""}${esc(x.label)}${x.note ? ` — ${esc(x.note)}` : ""}${x.qty > 1 ? ` <span class="qty">(${u + 1}/${x.qty})</span>` : ""}`)).join("")).join("")
+        `${esc(readableTask(x.label))}${x.note ? ` : ${esc(x.note)}` : ""}${x.qty > 1 ? ` <span class="qty">(${u + 1} sur ${x.qty})</span>` : ""}`)).join("")).join("")
     : box(`k-${L.id}`, `data-chk="${esc(L.id)}"`, L.checked, "Mobilier contrôlé (aucune tâche sur le bon)");
   const obs = [L.obsM && `Observation : ${L.obsM}`, L.obsU && `Observation Urbanéo : ${L.obsU}`, L.note && `Note : ${L.note}`]
     .filter(Boolean).map(o => `<p class="line-meta obs">${esc(o)}</p>`).join("");
@@ -2438,65 +2783,99 @@ function validateSite(t, day, s) {
   const next = currentSite(t, day);
   RUN_TAP_GUARD = Date.now() + 600;            // le bouton « Terminé » de l'arrêt suivant apparaît au même endroit
   renderRun();
-  toast(`« ${s.name} » terminé.` + (next ? ` Suivant : ${next.name}` : " C'était le dernier arrêt prévu."), "Annuler", () => undoSite(t, day, s.id));
+  toast(`« ${s.name} » terminé.` + (next ? ` Arrêt suivant : ${next.name}.` : " Tous les arrêts prévus sont faits."), "Annuler", () => undoSite(t, day, s.id));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-let BLOCK_CTX = null, CHECKING = false;
+let CHECKING = false, REASON_CTX = null;
+async function gpsOk(s0) {                   // garde-fou : valider loin de l'arrêt affiché demande confirmation
+  CHECKING = true;
+  try {
+    const far = await farFromSite(s0);
+    return !far || await confirmBox({ title: "Vérifier l'arrêt", ok: "Valider quand même", back: "Ne pas valider",
+      text: `Position actuelle à ${fmtKm(far)} de « ${s0.name} ». Valider cet arrêt ?` }) === "ok";
+  } finally { CHECKING = false; }
+}
+const unitsLeft = L => L.tasks.length ? L.tasks.reduce((n, x) => n + x.qty - x.done.filter(Boolean).length, 0) : (L.checked ? 0 : 1);
+const leftTxt = L => L.tasks.length
+  ? L.tasks.map(x => { const left = x.qty - x.done.filter(Boolean).length;
+      return left ? readableTask(x.label) + (x.qty > 1 ? ` (${left} restant${left > 1 ? "s" : ""} sur ${x.qty})` : "") : ""; }).filter(Boolean).join(", ")
+  : "contrôle du mobilier";
+function checkAllLine(L) {
+  if (L.tasks.length) for (const x of L.tasks) x.done = Array.from({ length: x.qty }, () => true);
+  else L.checked = true;
+}
+function runSite() { const t = curTour(), day = curDay(t), s = day && currentSite(t, day); return s ? { t, day, s } : null; }
 $("now-done").addEventListener("click", async () => {
   if (tapBlocked() || CHECKING) return;
-  const t0 = curTour(), day0 = curDay(t0), s0 = day0 && currentSite(t0, day0);
-  if (!s0) return;
-  CHECKING = true;
-  try {                                        // garde-fou : valider loin de l'arrêt affiché demande confirmation
-    const far = await farFromSite(s0);
-    if (far && await confirmBox({ title: "Es-tu au bon arrêt ?", ok: "Valider quand même", back: "Ne pas valider",
-        text: `Ta position est à ${fmtKm(far)} de « ${s0.name} ». Vérifie que tu valides bien cet arrêt.` }) !== "ok") return;
-  } finally { CHECKING = false; }
-  const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
-  if (!s || s.id !== s0.id) return;
-  const missing = linesOf(t, s).filter(L => !lineComplete(L));
-  if (!missing.length) { validateSite(t, day, s); return; }
-  BLOCK_CTX = { tourId: t.id, siteId: s.id, lineIds: missing.map(L => L.id) };
-  $("block-err").hidden = true;
-  $("block-list").innerHTML = missing.map(L => {
-    const todo = L.tasks.length
-      ? L.tasks.map(x => { const left = x.qty - x.done.filter(Boolean).length; return left ? `${x.c && x.c !== "+" ? x.c + " " : ""}${x.label}${left > 1 ? ` ×${left}` : ""}` : ""; }).filter(Boolean).join(", ")
-      : "mobilier non contrôlé";
-    return `<div class="block-item" data-bl="${esc(L.id)}"><strong>${esc(L.name)}${L.code ? " · " + esc(L.code) : ""}</strong>
-      <span class="missing">Pas coché : ${esc(todo)}</span>
-      <fieldset class="seg chips"><legend class="visually-hidden">Motif pour ${esc(L.name)}</legend>
-        ${MOTIFS.map(([v, lab]) => `<label><input type="radio" name="b-${esc(L.id)}" value="${v}"${L.motif === v ? " checked" : ""}><span>${lab}</span></label>`).join("")}
-      </fieldset>
-      <label class="visually-hidden" for="bc-${esc(L.id)}">Commentaire</label>
-      <textarea id="bc-${esc(L.id)}" rows="1" placeholder="Commentaire (facultatif)">${esc(L.comment)}</textarea></div>`;
-  }).join("");
-  const d = $("dlg-block");
-  d.returnValue = "";
-  d.addEventListener("close", () => {
-    const ok = d.returnValue === "ok", ctx = BLOCK_CTX; d.returnValue = ""; BLOCK_CTX = null;
-    if (!ok || !ctx) return;
-    const t2 = curTour(), day2 = curDay(t2), s2 = t2 && siteById(t2, ctx.siteId);
-    if (!s2 || !day2 || s2.done) return;
-    for (const id of ctx.lineIds) {
-      const L = lineById(t2, id), item = $("block-list").querySelector(`[data-bl="${CSS.escape(id)}"]`);
-      if (!L || !item) continue;
-      const r = item.querySelector("input[type=radio]:checked");
-      L.motif = r ? r.value : "autre";
-      L.comment = item.querySelector("textarea").value.trim();
-    }
-    validateSite(t2, day2, s2);
-  }, { once: true });
-  d.showModal();
+  const c0 = runSite();
+  if (!c0 || !(await gpsOk(c0.s))) return;
+  const c = runSite();
+  if (!c || c.s.id !== c0.s.id) return;
+  const missing = linesOf(c.t, c.s).filter(L => !lineComplete(L));
+  if (!missing.length) { validateSite(c.t, c.day, c.s); return; }
+  const n = missing.reduce((a, L) => a + unitsLeft(L), 0);
+  const ans = await confirmBox({ title: `Tout a été fait à ${c.s.name} ?`, ok: "Oui, tout est fait", alt: "Non, il en reste", back: "Revenir à l'arrêt",
+    text: `${n > 1 ? `${n} travaux ne sont pas cochés` : "1 travail n'est pas coché"} : ${missing.map(leftTxt).join(", ")}.` });
+  const c2 = runSite();
+  if (!c2 || c2.s.id !== c.s.id) return;
+  if (ans === "ok") { for (const L of linesOf(c2.t, c2.s)) checkAllLine(L); validateSite(c2.t, c2.day, c2.s); }
+  else if (ans === "alt") openReasons(c2.t, c2.s);
 });
-$("dlg-block").querySelector("form").addEventListener("submit", e => {
-  if (!e.submitter || e.submitter.value !== "ok") return;
-  const items = [...$("block-list").querySelectorAll("[data-bl]")];
-  if (items.some(it => !it.querySelector("input[type=radio]:checked"))) {
-    e.preventDefault();
-    $("block-err").hidden = false;
+$("now-partial").addEventListener("click", async () => {
+  if (tapBlocked() || CHECKING) return;
+  const c0 = runSite();
+  if (!c0) return;
+  if (!linesOf(c0.t, c0.s).some(L => !lineComplete(L))) {
+    toast("Toutes les cases sont cochées : décocher ce qui n'a pas été fait, puis toucher « Pas tout fait ».");
+    return;
+  }
+  if (!(await gpsOk(c0.s))) return;
+  const c = runSite();
+  if (c && c.s.id === c0.s.id) openReasons(c.t, c.s);
+});
+function openReasons(t, s) {                 // ce qui reste, une raison pour l'ensemble, un commentaire facultatif
+  const all = linesOf(t, s), missing = all.filter(L => !lineComplete(L));
+  if (!missing.length) return;
+  REASON_CTX = { siteId: s.id, lineIds: missing.map(L => L.id) };
+  $("reason-left").innerHTML = missing.map(L => `<li>${ic("x")}<span>${esc(leftTxt(L))}${all.length > 1 ? `<small>${esc(L.name)}</small>` : ""}</span></li>`).join("");
+  const prev = (missing.find(L => L.motif) || {}).motif;
+  for (const r of $("dlg-reason").querySelectorAll('input[name="reason"]')) r.checked = r.value === prev;
+  $("reason-cmt").value = (missing.find(L => L.comment) || {}).comment || "";
+  $("reason-err").hidden = true;
+  const d = $("dlg-reason");
+  d.returnValue = "";
+  d.showModal();
+}
+$("dlg-reason").addEventListener("close", () => {
+  const d = $("dlg-reason"), ok = d.returnValue === "ok", ctx = REASON_CTX;
+  d.returnValue = ""; REASON_CTX = null;
+  if (!ok || !ctx) return;
+  const t = curTour(), day = curDay(t), s = t && siteById(t, ctx.siteId);
+  if (!s || !day || s.done) return;
+  const r = d.querySelector('input[name="reason"]:checked'), cmt = $("reason-cmt").value.trim();
+  for (const id of ctx.lineIds) { const L = lineById(t, id); if (L) { L.motif = r ? r.value : "autre"; L.comment = cmt; } }
+  validateSite(t, day, s);
+});
+$("dlg-reason").querySelector("form").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value === "ok" && !$("dlg-reason").querySelector('input[name="reason"]:checked')) {
+    e.preventDefault(); $("reason-err").hidden = false;
   }
 });
-$("block-list").addEventListener("change", () => { $("block-err").hidden = true; });
+$("dlg-reason").addEventListener("change", () => { $("reason-err").hidden = true; });
+$("now-reorder").addEventListener("click", async () => {   // arrêts restants du jour réordonnés depuis l'endroit où l'on se trouve
+  const p = await getPosition();
+  if (!p) { toast("Position indisponible : vérifier que la localisation est autorisée pour l'application."); return; }
+  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+  const t = curTour(), day = curDay(t);
+  if (!day) return;
+  const left = daySites(t, day).filter(s => !s.done), placed = left.filter(s => s.lat != null);
+  if (placed.length < 2) { toast("Il reste moins de deux arrêts : rien à réordonner."); return; }
+  const before = day.order.slice(), ids = new Set(left.map(s => s.id));
+  const order = [...orderDay(t, placed, null, { lat: p.lat, lon: p.lon }, null), ...left.filter(s => s.lat == null)];
+  day.order = [...day.order.filter(id => !ids.has(id)), ...order.map(s => s.id)];
+  saveStore(); renderRun();
+  toast("Arrêts restants réordonnés depuis la position actuelle.", "Annuler", () => { day.order = before; saveStore(); renderRun(); });
+});
 
 $("now-addtask").addEventListener("click", () => {
   const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
@@ -2510,7 +2889,7 @@ $("now-skip").addEventListener("click", () => {
   const before = day.order.slice();
   day.order = [...day.order.filter(id => id !== s.id), s.id];
   saveStore(); renderRun();
-  toast(`« ${s.name} » passé : il est remis en fin de journée.`, "Annuler", () => { day.order = before; saveStore(); renderRun(); });
+  toast(`« ${s.name} » reporté en fin de journée.`, "Annuler", () => { day.order = before; saveStore(); renderRun(); });
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
@@ -2548,14 +2927,14 @@ $("run").addEventListener("click", async e => {
   const here = e.target.closest("[data-here]");
   if (here) { await placeSiteHere(t, siteById(t, here.dataset.here)); return; }
   if (e.target.closest("[data-back]")) { RUN_ENDED_DAY = null; selectView("today"); return; }
-  if (e.target.closest("[data-export]")) { exportReport(t); return; }
+  if (e.target.closest("[data-export]")) { shareReport(t, day); return; }
   if (e.target.closest("a[data-action], .coords")) onCardClick(e);
 });
 
 async function placeSiteHere(t, s) {
   if (!s) return;
   const p = await getPosition();
-  if (!p) { toast("Position indisponible : autorise la localisation pour cette application."); return; }
+  if (!p) { toast("Position indisponible : autoriser la localisation pour cette application."); return; }
   s.lat = p.lat; s.lon = p.lon;
   for (const L of linesOf(t, s)) {
     L.lat = p.lat; L.lon = p.lon; L.pos = "manuel";
@@ -2580,15 +2959,15 @@ function renderFinish(t, day, sites, doneToday) {
   if (day.ended) {
     const dur = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
     $("finish-title").textContent = `Journée ${day.n} terminée`;
-    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt terminé", "arrêts terminés")} sur ${sites.length}` +
-      (left ? `, ${plural(left, "reporté")} à une prochaine journée` : "") + `. Durée ${fmtMin(dur)}.` +
+    $("finish-summary").textContent = `${capFirst(countsTxt(dayReport(t, day)))}. Durée ${fmtMin(dur)}.` +
+      (left ? ` ${left > 1 ? "Les arrêts reportés reviennent" : "L'arrêt reporté revient"} dans une prochaine journée.` : "") +
       (day.paceMin ? ` Rythme mesuré : ${day.paceMin} min par arrêt (trajets déduits).` : "");
   } else {
     $("finish-title").textContent = "Arrêts du jour terminés";
-    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt terminé", "arrêts terminés")}. Appuie sur « Terminer la journée » : ton rythme est enregistré et la journée suivante se prépare toute seule.`;
+    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt traité", "arrêts traités")}. Toucher « Terminer la journée » : le rythme est enregistré et la journée suivante se prépare automatiquement.`;
   }
   $("depot-actions").innerHTML = `<p class="line-meta">Rentrer au dépôt : ${esc(depot.name)}</p>` +
-    actionsHtml(navItem(depot, "Dépôt", depot.name, ""), "nav") +
+    actionsHtml(navItem(depot, "Dépôt", depot.name, ""), "nav", { street: false }) +
     (day.ended ? `<button type="button" class="primary btn wide" data-export>${ic("share")}Envoyer le compte rendu</button>
       <button type="button" class="secondary btn wide" data-back>${ic("exit")}Revenir à l'accueil</button>` : "");
 }
@@ -2605,7 +2984,7 @@ $("end-day").addEventListener("click", async () => {
   const t = curTour(), day = curDay(t);
   if (!day) return;
   const sites = daySites(t, day), done = sites.filter(s => s.done && s.day === day.n).length, left = sites.length - done;
-  $("dlg-endday-text").textContent = `${plural(done, "arrêt terminé", "arrêts terminés")} sur ${sites.length}.` +
+  $("dlg-endday-text").textContent = `${plural(done, "arrêt traité", "arrêts traités")} sur ${sites.length}.` +
     (left ? ` ${left > 1 ? `Les ${left} autres retournent` : "L'autre retourne"} dans la tournée et ${left > 1 ? "seront reproposés" : "sera reproposé"} à la prochaine journée.` : "");
   if (!await askDialog($("dlg-endday"), "end")) return;
   endDay(t, day);
@@ -2620,7 +2999,7 @@ $("cancel-day").addEventListener("click", async () => {
   const v = await confirmBox({
     title: "Annuler la journée ?", ok: "Annuler la journée", okClass: "del", back: "Continuer la journée", alt: done ? "Terminer la journée" : "",
     text: done
-      ? `${done > 1 ? `Les ${done} arrêts validés aujourd'hui redeviendront` : "L'arrêt validé aujourd'hui redeviendra"} à faire (les cases cochées restent cochées) et la journée ne sera pas enregistrée. Pour ${done > 1 ? "les" : "le"} garder, choisis plutôt « Terminer la journée ».`
+      ? `${done > 1 ? `Les ${done} arrêts validés aujourd'hui redeviendront` : "L'arrêt validé aujourd'hui redeviendra"} à faire (les cases cochées restent cochées) et la journée ne sera pas enregistrée. Pour ${done > 1 ? "les" : "le"} garder, choisir plutôt « Terminer la journée ».`
       : "Aucun arrêt n'est encore validé : la journée est simplement annulée, rien n'est enregistré.",
   });
   if (v === "alt") { endDay(t, day); return; }
@@ -2638,7 +3017,7 @@ function cancelDay(t, day) {
   t.days = t.days.filter(d => d !== day);
   t.plan = null; t.draft = null; RUN_ENDED_DAY = null;
   saveStore();
-  log("journee_annulee", { arret: `${t.name} · jour ${day.n}` });
+  log("journee_annulee", { arret: `${t.name}, journée ${day.n}` });
   selectView("today");
 }
 function restoreTour(snap) {
@@ -2672,7 +3051,7 @@ function endDay(t, day) {
   RUN_ENDED_DAY = day.n;
   saveStore(); renderRun();
   window.scrollTo({ top: 0, behavior: "smooth" });
-  log("journee_terminee", { nb_resultats: done.length, arret: `${t.name} · jour ${day.n}` });
+  log("journee_terminee", { nb_resultats: done.length, arret: `${t.name}, journée ${day.n}` });
 }
 
 // ---------------------------------------------------------------- autres quais d'un arrêt + tâche ajoutée sur place
@@ -2707,17 +3086,17 @@ function openTaskDialog(t, s, target) {
   if (!s) return;
   const lines = linesOf(t, s), sis = sistersOf(t, s);
   const opts = [
-    ...lines.map(L => ({ label: `${L.name}${L.code ? " · " + L.code : ""}${L.type ? " · " + L.type : ""}`, line: L })),
-    ...sis.map(q => ({ label: `${q.name}${q.code ? " · quai " + q.code : ""} (à ${fmtKm(q.d)})`, quai: q })),
+    ...lines.map(L => ({ label: [L.name, L.code, L.type].filter(Boolean).join(", "), line: L })),
+    ...sis.map(q => ({ label: `${q.name}${q.code ? ", quai " + q.code : ""} (à ${fmtKm(q.d)})`, quai: q })),
   ];
   let sel = 0;
   if (target && target.quai) {
     const i = opts.findIndex(o => o.quai && pkey(o.quai) === pkey(target.quai));
-    if (i >= 0) sel = i; else { opts.push({ label: `${target.quai.name}${target.quai.code ? " · quai " + target.quai.code : ""}`, quai: target.quai }); sel = opts.length - 1; }
+    if (i >= 0) sel = i; else { opts.push({ label: `${target.quai.name}${target.quai.code ? ", quai " + target.quai.code : ""}`, quai: target.quai }); sel = opts.length - 1; }
   }
   const cat = prestaCatalog(t);
   TASK_CTX = { tourId: t.id, siteId: s.id, opts, cat };
-  $("dlg-task-where").textContent = `Arrêt : ${s.name}${s.commune ? " · " + s.commune : ""}`;
+  $("dlg-task-where").textContent = `Arrêt : ${s.name}${s.commune ? ", " + s.commune : ""}`;
   $("task-quai").innerHTML = opts.map((o, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(o.label)}</option>`).join("");
   $("task-presta").innerHTML = cat.map((p, i) => `<option value="${i}">${esc(p.c)} ${esc(p.label)}</option>`).join("") +
     `<option value="autre">Autre (préciser ci-dessous)</option>`;
@@ -2731,7 +3110,7 @@ $("dlg-task").querySelector("form").addEventListener("submit", e => {
   const note = $("task-note").value.trim();
   if ($("task-presta").value === "autre" && !note && e.submitter && e.submitter.value === "ok") {
     e.preventDefault();
-    $("task-note").setCustomValidity("Décris la tâche à faire.");
+    $("task-note").setCustomValidity("Décrire la tâche à faire.");
     $("task-note").reportValidity();
   }
 });
@@ -2745,7 +3124,7 @@ function addTaskFromDialog() {
   if (!s || !o) return;
   const pv = $("task-presta").value, note = $("task-note").value.trim();
   const p = pv === "autre" ? null : ctx.cat[+pv];
-  if (!p && !note) { toast("Tâche non ajoutée : décris-la dans « Précision »."); return; }
+  if (!p && !note) { toast("Tâche non ajoutée : la décrire dans « Précision »."); return; }
   const qty = Math.max(1, Math.min(20, parseInt($("task-qty").value, 10) || 1));
   const task = { c: p ? p.c : "+", label: p ? p.label : note, note: p ? note : "", qty, done: Array(qty).fill(false), added: nowISO() };
   let L = o.line;
@@ -2763,7 +3142,7 @@ function addTaskFromDialog() {
   L.tasks.push(task);
   if (!L.doneAt) { L.status = null; L.motif = null; }
   saveStore(); renderRun();
-  toast(`Tâche ajoutée : ${L.name}${L.code ? " · " + L.code : ""}.`);
+  toast(`Tâche ajoutée : ${L.name}${L.code ? ", " + L.code : ""}.`);
   log("tache_ajoutee", { arret: L.name, code: L.code, action: task.c });
 }
 
@@ -2781,10 +3160,10 @@ const TILES = (() => {
     const u = localStorage.getItem("ra3_tuiles");
     if (u && /^https?:\/\//.test(u) && ["{z}", "{x}", "{y}"].every(k => u.includes(k))) {
       const host = new URL(u.replace(/[{}]/g, "")).hostname;
-      return { url: u, attribution: `${/openstreetmap/.test(host) ? "© OpenStreetMap" : "Fond " + esc(host)} · ${route}` };
+      return { url: u, attribution: `${/openstreetmap/.test(host) ? "© OpenStreetMap" : "Fond " + esc(host)}, ${route}` };
     }
   } catch {}
-  return { url: IGN_TILES, attribution: `Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> · ${route}` };
+  return { url: IGN_TILES, attribution: `Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a>, ${route}` };
 })();
 const MAP_COLORS = { route: "#257de0", rest: "#7b8794", done: "#c3cbd3" };
 
@@ -2864,10 +3243,15 @@ function fetchRoute(pts) {          // promesse : [[lat, lon]…] ou null (hors 
 // ---------------------------------------------------------------- dessin
 function newMap(Lf, el, interactive) {
   const map = Lf.map(el, {
-    zoomControl: interactive, dragging: interactive, touchZoom: interactive, doubleClickZoom: interactive,
+    zoomControl: false, dragging: interactive, touchZoom: interactive, doubleClickZoom: interactive,
     scrollWheelZoom: interactive, boxZoom: false, keyboard: interactive, zoomSnap: interactive ? 1 : 0.25,
   });
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  if (interactive) Lf.control.zoom({ zoomInTitle: "Zoom avant", zoomOutTitle: "Zoom arrière" }).addTo(map);
+  map.on("popupopen", e => {                 // bouton de fermeture en français, avec l'icône de l'application
+    const b = e.popup.getElement() && e.popup.getElement().querySelector(".leaflet-popup-close-button");
+    if (b) { b.setAttribute("aria-label", "Fermer"); b.innerHTML = ic("x"); }
+  });
   Lf.tileLayer(TILES.url, { maxZoom: 19, attribution: TILES.attribution }).addTo(map);
   const d = getDepot();
   map.setView([d.lat, d.lon], 10);
@@ -3023,7 +3407,7 @@ async function refreshRunPos(ask) {          // ask : « Ma position » touché 
   RUN_POS_AT = Date.now();
   if (!ask && !await geoGranted()) return;
   const p = ask ? await getPosition() : await quickPosition();
-  if (!p) { if (ask) toast("Position indisponible : autorise la localisation pour cette application dans les réglages du téléphone."); return; }
+  if (!p) { if (ask) toast("Position indisponible : autoriser la localisation pour cette application dans les réglages du téléphone."); return; }
   RUN_POS = { ...p, at: Date.now() };
   placeMe(MAPS.run);
   if ($("dlg-map").open && FULL_MODE === "run") { placeMe(MAPS.full); drawFullMap(false); }
@@ -3108,7 +3492,7 @@ function drawFullMap(refit) {
     placeMe(M);
     $("map-days").hidden = true;
     $("map-legend").innerHTML = `<span><i class="lg cur"></i>Arrêt en cours</span><span><i class="lg pin"></i>Ensuite (dans l'ordre)</span><span><i class="lg rest"></i>Faits</span>` +
-      (RUN_POS ? `<span><i class="lg me"></i>Ta position</span>` : "");
+      (RUN_POS ? `<span><i class="lg me"></i>Position actuelle</span>` : "");
     $("map-legend").hidden = false;
   } else if (FULL_MODE === "set" && FULL_SET) {
     // la prestation choisie : à faire (épingle, chiffre = quantité restante), faite (gris), autres arrêts (petits points)
@@ -3193,17 +3577,17 @@ function workRows(lines) {                  // Map groupe → lignes (plus gross
     const sites = new Map();
     for (const w of vit) for (const [k, n] of w.sites) sites.set(k, (sites.get(k) || 0) + n);
     groups.get(vit[0].group).push({ key: "vitres", label: "Vitres", c: [...new Set(vit.map(w => w.c))].join(", "),
-      detail: vit.map(w => `${shortLabel(w.label, "vitre")} ${w.qty}`).join(" · "),
+      detail: vit.map(w => `${shortLabel(w.label, "vitre")} ${w.qty}`).join(", "),
       qty: vit.reduce((a, w) => a + w.qty, 0), done: vit.reduce((a, w) => a + w.done, 0), sites });
   }
   for (const arr of groups.values()) arr.sort((a, b) => b.qty - a.qty || a.label.localeCompare(b.label, "fr"));
   return groups;
 }
-function worksHeadline(lines, remaining) {  // les gros postes : « Fond de cadre poteau 155 · … · Vitres 12 »
+function worksHeadline(lines, remaining) {  // les gros postes : « Fond de cadre poteau 155, …, Vitres 12 »
   const rows = [...workRows(lines).values()].flat().map(r => ({ r, n: remaining ? r.qty - r.done : r.qty })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
   const top = rows.slice(0, 4), v = rows.find(x => x.r.key === "vitres" || isVitre(x.r.label));
   if (v && !top.includes(v)) top.push(v);
-  return top.map(x => `${capFirst(x.r.label)} ${x.n}`).join(" · ");
+  return top.map(x => `${capFirst(x.r.label)} ${x.n}`).join(", ");
 }
 function remarksOf(lines, field) {
   const m = new Map();
@@ -3222,7 +3606,7 @@ function remarksOf(lines, field) {
 
 let WORKS = [];                // éléments affichés (index = data-work)
 const WORKS_OPEN = new Set();  // groupes dépliés par le technicien
-const WORK_ROWS = 2;           // lignes détaillées par groupe avant le résumé « Serrure 6 · Porte 4… »
+const WORK_ROWS = 2;           // lignes détaillées par groupe avant le résumé « Serrure 6, Porte 4… »
 function renderWorks(t) {
   const groups = workRows(t.lines), all = [...groups.values()].flat();
   const units = all.reduce((a, w) => a + w.qty, 0), left = all.reduce((a, w) => a + w.qty - w.done, 0);
@@ -3234,21 +3618,21 @@ function renderWorks(t) {
   const add = w => WORKS.push(w) - 1;
   const row = w => {
     const i = add(w), rest = w.qty - w.done;
-    const meta = [w.c, plural(w.sites.size, "arrêt"), w.done ? `${w.done} fait${w.done > 1 ? "s" : ""} sur ${w.qty}` : ""].filter(Boolean).join(" · ");
+    const meta = [w.c, plural(w.sites.size, "arrêt"), w.done ? `${w.done} fait${w.done > 1 ? "s" : ""} sur ${w.qty}` : ""].filter(Boolean).join(", ");
     return `<li><button type="button" class="work-row" data-work="${i}"><span class="w-txt">${esc(capFirst(w.label))}<small>${w.detail ? esc(w.detail) + "<br>" : ""}${esc(meta)}</small></span>` +
       `<span class="w-n${rest ? "" : " ok"}">${rest || "Fait"}</span></button></li>`;
   };
   let html = "";
   const gap = t.totalGap || [];
   if (gap.length) html += `<p class="flag">Écart avec la ligne TOTAL de la feuille : ${gap.slice(0, 4).map(g => `${esc(g.c)} ${esc(g.label)} : ${g.want} annoncés, ${g.got} sur les lignes`).join(" ; ")}${gap.length > 4 ? "…" : ""}.</p>`;
-  html += `<p class="hint">Touche une ligne pour voir où c'est sur la carte.</p>`;
+  html += `<p class="hint">Toucher une ligne pour la voir sur la carte.</p>`;
   for (const [g, arr] of groups) {
     if (!arr.length) continue;
     const open = WORKS_OPEN.has(g) || arr.length <= WORK_ROWS + 1;
     const rest = open ? [] : arr.slice(WORK_ROWS);
     html += `<h4 class="w-group">${g}</h4><ul class="works">${(open ? arr : arr.slice(0, WORK_ROWS)).map(row).join("")}</ul>`;
     if (rest.length) {
-      const txt = rest.map(w => `${shortLabel(w.label, g)} ${w.qty - w.done}`).join(" · ");
+      const txt = rest.map(w => `${shortLabel(w.label, g)} ${w.qty - w.done}`).join(", ");
       html += `<button type="button" class="linkish w-more" data-wgroup="${esc(g)}" aria-label="Afficher les ${rest.length} autres prestations : ${esc(txt)}">${esc(txt)}</button>`;
     }
   }
@@ -3256,9 +3640,9 @@ function renderWorks(t) {
     const rs = remarksOf(t.lines, field);
     if (!rs.length) continue;
     const open = WORKS_OPEN.has(field) || rs.length <= 6, shown = open ? rs : rs.slice(0, 5);
-    html += `<h4 class="w-group">${title} · ${plural(rs.reduce((a, r) => a + r.n, 0), "ligne")}</h4><ul class="works">${shown.map(r => {
+    html += `<h4 class="w-group">${title} (${plural(rs.reduce((a, r) => a + r.n, 0), "ligne")})</h4><ul class="works">${shown.map(r => {
       const i = add({ label: r.text, sites: r.sites, remark: true });
-      return `<li><button type="button" class="work-row" data-work="${i}"><span class="w-txt">${esc(r.text)}</span>${r.n > 1 ? `<span class="w-x">×${r.n}</span>` : ""}</button></li>`;
+      return `<li><button type="button" class="work-row" data-work="${i}"><span class="w-txt">${esc(r.text)}</span>${r.n > 1 ? `<span class="w-x">${r.n} fois</span>` : ""}</button></li>`;
     }).join("")}</ul>`;
     if (!open) html += `<button type="button" class="linkish w-more" data-wgroup="${field}">Voir les ${rs.length - 5} autres remarques</button>`;
   }
@@ -3287,10 +3671,10 @@ function kindOf(L) {                     // abri ou poteau : d'après les presta
   const ty = plainTxt(L.type);
   return /\b(abri|hut)\b/.test(ty) ? "abri" : /\bpoteau\b/.test(ty) ? "poteau" : "";
 }
-function mobilierTxt(L) {                // « Poteau · MDO Elite », « Abri · HUT », « Abri » si le type le dit déjà
+function mobilierTxt(L) {                // « Poteau, MDO Elite », « Abri, HUT », « Abri » si le type le dit déjà
   const k = kindOf(L), ty = String(L.type || "").trim();
   if (!k) return capFirst(ty);
-  return !ty || plainTxt(ty).includes(k) ? capFirst(ty || k) : `${capFirst(k)} · ${ty}`;
+  return !ty || plainTxt(ty).includes(k) ? capFirst(ty || k) : `${capFirst(k)}, ${ty}`;
 }
 // Libellé complet en mots (« AB fond de CH PVC » → « Abri : fond de cadre horaire PVC »)
 const readableTask = label => capFirst(String(label).replace(/\bCH\b/g, "cadre horaire").replace(/^AB\s+/i, "abri : ").trim());
@@ -3309,11 +3693,11 @@ function siteState(t, s) {
     const cur = currentSite(t, day);
     return { cls: "today", txt: cur && cur.id === s.id ? "Arrêt en cours" : "Dans la journée en cours" };
   }
-  if (s.lat == null) return { cls: "warn", txt: "À faire · position manquante (voir « À vérifier » dans l'onglet Bon)" };
+  if (s.lat == null) return { cls: "warn", txt: "À faire, position manquante (voir « À vérifier » dans l'onglet Bon)" };
   const d = t.draft;
   if (!day && d && d.sel.includes(s.id)) return { cls: "today", txt: sameDay(new Date(d.date), new Date()) ? "Prévu aujourd'hui" : `Prévu ${longDay(d.date)}` };
   const p = currentPlan(t), j = p.days.findIndex(x => x.includes(s.id));
-  if (j > 0 && p.dates && p.dates[j]) return { cls: "", txt: `À faire · prévu vers ${longDay(p.dates[j])} (jour ${j + 1} du calendrier)` };
+  if (j > 0 && p.dates && p.dates[j]) return { cls: "", txt: `À faire, prévu vers ${longDay(p.dates[j])} (jour ${j + 1} du calendrier)` };
   return { cls: "", txt: "À faire" };
 }
 
@@ -3321,15 +3705,15 @@ function siteLineHtml(L, i) {
   const works = L.tasks.length
     ? `<ul class="site-works">${L.tasks.map(x => {
         const n = x.done.filter(Boolean).length;
-        return `<li>${esc(readableTask(x.label))}${x.qty > 1 ? ` <strong>×${x.qty}</strong>` : ""}${x.note ? ` — ${esc(x.note)}` : ""}` +
-          `${n && !L.status ? ` <span class="done-n">· ${n}/${x.qty} fait${n > 1 ? "s" : ""}</span>` : ""}${x.c && x.c !== "+" ? ` <span class="code">· ${esc(x.c)}</span>` : ""}</li>`;
+        return `<li>${esc(readableTask(x.label))}${x.qty > 1 ? ` <strong>(${x.qty})</strong>` : ""}${x.note ? ` — ${esc(x.note)}` : ""}` +
+          `${n && !L.status ? `<span class="done-n">, ${n}/${x.qty} fait${n > 1 ? "s" : ""}</span>` : ""}${x.c && x.c !== "+" ? `<span class="code">, ${esc(x.c)}</span>` : ""}</li>`;
       }).join("")}</ul>`
     : `<p class="site-note">Aucune prestation cochée : contrôle du mobilier.</p>`;
-  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "sans code", L.added ? "ajouté sur place" : L.manual ? "ajouté depuis la recherche" : ""].filter(Boolean).join(" · ");
+  const meta = [mobilierTxt(L), L.code ? `code ${L.code}` : "sans code", L.added ? "ajouté sur place" : L.manual ? "ajouté depuis la recherche" : ""].filter(Boolean).join(", ");
   const obs = [L.obsM && `Remarque Métropole : ${L.obsM}`, L.obsU && `Remarque Urbanéo : ${L.obsU}`, L.verif && `Vérification : ${L.verif}`, L.note && `Note : ${L.note}`]
     .filter(Boolean).map(o => `<p class="site-note">${esc(o)}</p>`).join("");
   const flags = L.flags.filter(f => f.k !== "pos_manuel").map(f => `<p class="flag">${esc(f.t)}</p>`).join("");
-  const state = L.status ? `<p class="site-note"><strong>${esc(capFirst(lineStatusText(L)))}</strong>${L.comment ? ` · « ${esc(L.comment)} »` : ""}</p>` : "";
+  const state = L.status ? `<p class="site-note"><strong>${esc(capFirst(lineStatusText(L)))}</strong>${L.comment ? ` : « ${esc(L.comment)} »` : ""}</p>` : "";
   const nav = L.lat != null ? actionsHtml(navItem(L, L.name, prettyCommune(L.commune), L.code), "view") : `<p class="flag">Position manquante : pas d'épingle sur la carte.</p>`;
   return `<section class="site-line" data-line="${esc(L.id)}" aria-labelledby="sl-${esc(L.id)}">
     <h2 id="sl-${esc(L.id)}"><span class="pin-n" aria-hidden="true">${i + 1}</span>${esc(L.name)}</h2>
@@ -3337,16 +3721,37 @@ function siteLineHtml(L, i) {
   </section>`;
 }
 
+// Urgence (souvent annoncée par SMS ou téléphone) : en tête de la prochaine journée, ou juste après l'arrêt en cours
+function setUrgent(t, s, on) {
+  if (on) s.urgent = true; else delete s.urgent;
+  t.plan = null;
+  const day = curDay(t);
+  if (on && day && !s.done) {
+    const cur = currentSite(t, day);
+    day.order = day.order.filter(id => id !== s.id);
+    day.order.splice(cur && cur.id !== s.id ? day.order.indexOf(cur.id) + 1 : 0, 0, s.id);
+  } else if (!day && t.draft) {
+    const d = t.draft;
+    if (on && s.lat != null && !d.sel.includes(s.id)) d.sel.push(s.id);
+    if (on && s.lat != null && d.manual) d.manual = [s.id, ...d.manual.filter(id => id !== s.id)];
+    d.sig = "";
+  }
+  saveStore();
+}
 let SITE_ID = null, SITE_TOK = 0;
 function renderSite(t, s) {
   const lines = linesOf(t, s), st = siteState(t, s), spread = siteSpread(lines);
   const codes = [...new Set(lines.map(L => L.code).filter(Boolean))];
   $("site-title").textContent = s.name;
   $("site-sub").textContent = [s.commune || "Commune inconnue", plural(lines.length, "mobilier"),
-    codes.length ? `${codes.length > 1 ? "codes" : "code"} ${codes.join(", ")}` : "sans code"].join(" · ");
+    codes.length ? `${codes.length > 1 ? "codes" : "code"} ${codes.join(", ")}` : "sans code"].join(", ");
   const se = $("site-state");
   se.className = "site-state" + (st.cls ? " " + st.cls : "");
   se.textContent = st.txt;
+  const ub = $("site-urgent");
+  ub.hidden = !!s.done;
+  ub.setAttribute("aria-pressed", String(!!s.urgent));
+  ub.textContent = s.urgent ? "Urgent (retirer)" : "Marquer urgent";
   $("site-hint").hidden = spread <= 15;
   $("site-hint").textContent = `Mobiliers jusqu'à ${fmtKm(spread)} les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.`;
   $("site-lines").innerHTML = lines.map(siteLineHtml).join("");
@@ -3390,6 +3795,17 @@ function fitSite(M, pts, withMe) {
   else M.map.fitBounds(all.map(ll), { paddingTopLeft: [48, 52], paddingBottomRight: [24, 28], maxZoom: 18, animate: false });
 }
 $("site-close").addEventListener("click", () => $("dlg-site").close());
+$("site-urgent").addEventListener("click", () => {
+  const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
+  if (!s) return;
+  setUrgent(t, s, !s.urgent);
+  renderSite(t, s);
+  if (currentView === "today") renderToday(); else if (currentView === "tour") renderTour(); else if (currentView === "run") renderRun();
+  toast(!s.urgent ? `« ${s.name} » n'est plus urgent.`
+    : curDay(t) ? `« ${s.name} » urgent : juste après l'arrêt en cours.`
+    : s.lat == null ? `« ${s.name} » urgent : en tête de la prochaine journée. Position inconnue, à enregistrer sur place.`
+    : `« ${s.name} » urgent : en tête de la prochaine journée.`);
+});
 $("dlg-site").addEventListener("close", () => { SITE_ID = null; SITE_TOK++; });
 $("site-locate").addEventListener("click", async () => {
   await refreshRunPos(true);
@@ -3406,6 +3822,148 @@ document.addEventListener("click", e => {
   e.preventDefault();
   openSite(b.dataset.site);
 }, true);
+
+// ---------------------------------------------------------------- journées réalisées : carte « Journée terminée », détail d'une journée, historique
+// Une journée finie reste visible : en haut d'Aujourd'hui jusqu'au soir, puis dans « Journées réalisées » (Aujourd'hui et onglet Bon).
+// Le compte rendu part par le partage du téléphone : un texte lisible pour le chef et le fichier CSV pour le bureau.
+const longDate = iso => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+function dayReport(t, day) {           // arrêts faits, pas tout faits, reportés ; travaux faits ; horaires
+  const inDay = daySites(t, day);
+  const done = t.sites.filter(s => s.done && s.day === day.n).sort((a, b) => Date.parse(a.doneAt) - Date.parse(b.doneAt));
+  const partial = done.filter(s => linesOf(t, s).some(L => L.status && L.status !== "fait"));
+  const full = done.filter(s => !partial.includes(s));
+  const later = inDay.filter(s => !s.done);
+  const rows = [...workRows(done.flatMap(s => linesOf(t, s))).values()].flat()
+    .map(r => ({ label: capFirst(r.label), n: r.done })).filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+  const start = day.started, end = day.ended;
+  const dur = end ? (Date.parse(end) - Date.parse(start)) / 1000 : 0, pause = dur > (day.p || 0) * 60 ? (day.p || 0) * 60 : 0;
+  return { done, full, partial, later, rows, start, end, work: dur - pause, pause };
+}
+function countsTxt(r) {
+  return [plural(r.full.length, "arrêt fait", "arrêts faits"), r.partial.length ? plural(r.partial.length, "pas tout fait", "pas tout faits") : "",
+    r.later.length ? plural(r.later.length, "reporté", "reportés") : ""].filter(Boolean).join(", ");
+}
+const hoursTxt = r => `De ${clockOf(r.start)} à ${clockOf(r.end)}`;
+function leftOf(t, s) {                // « Gare Routière quai 6, vitre HUT (1 restant sur 1), raison : pièce manquante »
+  return linesOf(t, s).filter(L => L.status && L.status !== "fait").map(L => {
+    const what = leftTxt(L), why = L.motif ? MOTIF_TXT[L.motif] || L.motif : "";
+    return `${linesOf(t, s).length > 1 ? L.name + ", " : ""}${what}${why ? `, raison : ${why.toLowerCase()}` : ""}${L.comment ? `, commentaire : « ${L.comment} »` : ""}`;
+  }).join(" ; ");
+}
+const todayEnded = t => (t && !curDay(t) && [...t.days].reverse().find(d => d.ended && sameDay(new Date(d.ended), new Date()))) || null;
+
+// Aujourd'hui : la journée finie reste en haut jusqu'au soir
+function renderDoneCard(t, day) {
+  const d = !day && todayEnded(t);
+  $("today-done").hidden = !d;
+  if (!d) return;
+  const r = dayReport(t, d);
+  $("today-done-title").textContent = `Journée ${d.n} terminée`;
+  $("today-done-count").textContent = countsTxt(r);
+  $("today-done-sub").textContent = `${hoursTxt(r)}.` + (r.partial.length ? ` À refaire : ${r.partial.map(s => s.name).join(", ")}.` : "");
+  $("today-done").dataset.day = d.n;
+}
+$("today-done-view").addEventListener("click", () => openDayView(+$("today-done").dataset.day));
+$("today-done-send").addEventListener("click", () => { const t = curTour(), d = t && t.days.find(x => x.n === +$("today-done").dataset.day); if (d) shareReport(t, d); });
+
+// Détail d'une journée
+let DAY_N = null, DAY_TOK = 0;
+function openDayView(n) {
+  const t = curTour(), day = t && t.days.find(d => d.n === n);
+  if (!day) return;
+  DAY_N = n;
+  const r = dayReport(t, day);
+  $("day-title").textContent = `Journée ${day.n}`;
+  $("day-date").textContent = capFirst(longDate(day.started));
+  $("day-hours").textContent = day.ended ? `${hoursTxt(r)} (${fmtMin(r.work)} de travail${r.pause ? ", pause déduite" : ""})` : "Journée en cours";
+  $("day-counts").innerHTML = [
+    `<span class="pill ok">${ic("check")}${esc(plural(r.full.length, "fait", "faits"))}</span>`,
+    r.partial.length ? `<span class="pill ko">${ic("x")}${esc(plural(r.partial.length, "pas tout fait", "pas tout faits"))}</span>` : "",
+    r.later.length ? `<span class="pill">${esc(plural(r.later.length, "reporté", "reportés"))}</span>` : ""].join("");
+  $("day-works").innerHTML = r.rows.length
+    ? r.rows.map(w => `<div class="tile"><b>${w.n}</b><span>${esc(w.label)}</span></div>`).join("")
+    : `<p class="hint">Aucun travail coché ce jour-là.</p>`;
+  const item = (s, cls, txt) => `<li><button type="button" class="site-row ${cls}" data-site="${esc(s.id)}" aria-haspopup="dialog">
+      <span class="st" aria-hidden="true">${ic(cls === "ok" ? "check" : cls === "ko" ? "x" : "skip")}</span>
+      <span class="grow">${esc(s.name)}<small>${esc(txt)}</small></span>${ic("chev")}</button></li>`;
+  $("day-list").innerHTML = [
+    ...r.done.map(s => r.partial.includes(s)
+      ? item(s, "ko", `${clockOf(s.doneAt)}, ${leftOf(t, s)}`)
+      : item(s, "ok", `Fait à ${clockOf(s.doneAt)} : ${siteTasks(t, s)}`)),
+    ...r.later.map(s => item(s, "later", `Reporté : ${siteTasks(t, s)}`))].join("");
+  const dlg = $("dlg-day");
+  if (!dlg.open) dlg.showModal();
+  $("day-body").scrollTop = 0;
+  drawDayMap(t, r);
+}
+async function drawDayMap(t, r) {
+  const pts = [...r.full.map(s => ({ s, c: "ok" })), ...r.partial.map(s => ({ s, c: "ko" })), ...r.later.map(s => ({ s, c: "later" }))].filter(x => x.s.lat != null);
+  $("day-map-box").hidden = !pts.length;
+  if (!pts.length) return;
+  const tok = ++DAY_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { $("day-map-box").hidden = true; return; }
+  if (tok !== DAY_TOK || !$("dlg-day").open) return;
+  if (!MAPS.day) MAPS.day = newMap(Lf, $("day-map"), true);
+  const M = MAPS.day;
+  M.map.invalidateSize(false);
+  M.group.clearLayers();
+  const order = new Map(r.done.map((s, i) => [s.id, i + 1]));
+  for (const { s, c } of pts) {
+    Lf.marker([s.lat, s.lon], { icon: Lf.divIcon({ className: `map-pin day-${c}`, html: String(order.get(s.id) || "–"), iconSize: [28, 28] }),
+      title: `${s.name} : ${c === "ok" ? "fait" : c === "ko" ? "pas tout fait" : "reporté"}`, keyboard: false }).addTo(M.group);
+  }
+  if (pts.length === 1) M.map.setView(ll(pts[0].s), 15, { animate: false });
+  else M.map.fitBounds(pts.map(x => ll(x.s)), { paddingTopLeft: [48, 24], paddingBottomRight: [24, 28], maxZoom: 16, animate: false });
+}
+$("day-close").addEventListener("click", () => $("dlg-day").close());
+$("dlg-day").addEventListener("close", () => { DAY_N = null; DAY_TOK++; });
+$("day-send").addEventListener("click", () => { const t = curTour(), d = t && t.days.find(x => x.n === DAY_N); if (d) shareReport(t, d); });
+
+// Historique : toutes les journées du bon
+function openDays() {
+  const t = curTour();
+  if (!t) return;
+  const all = t.sites.filter(s => s.lineIds.length).length, done = all - remainingSites(t).length;
+  $("days-progress").textContent = `${plural(done, "arrêt fait", "arrêts faits")} sur ${all}`;
+  $("days-bar").value = all ? done / all : 0;
+  $("days-all").innerHTML = [...t.days].reverse().map(d => {
+    const r = dayReport(t, d);
+    return `<li><button type="button" class="site-row" data-dayview="${d.n}">
+      <span class="grow">Journée ${d.n}, ${esc(longDate(d.started))}<small>${esc(countsTxt(r))}</small><small>${d.ended ? esc(hoursTxt(r)) : "En cours"}</small></span>${ic("chev")}</button></li>`;
+  }).join("") || `<li class="hint">Aucune journée réalisée pour l'instant.</li>`;
+  const dlg = $("dlg-days");
+  if (!dlg.open) dlg.showModal();
+}
+$("days-close").addEventListener("click", () => $("dlg-days").close());
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-dayview]");
+  if (b) { e.preventDefault(); openDayView(+b.dataset.dayview); }
+}, true);
+
+// Compte rendu : un texte lisible et le fichier CSV, par le partage du téléphone (SMS, WhatsApp, mail…)
+function reportText(t, day) {
+  const r = dayReport(t, day), lines = [`${t.name}, journée ${day.n} du ${longDate(day.started)}`, `${capFirst(countsTxt(r))}.`];
+  for (const s of r.partial) lines.push(`Pas tout fait à ${s.name} (${s.commune || "commune inconnue"}) : ${leftOf(t, s)}.`);
+  if (r.later.length) lines.push(`Reportés : ${r.later.map(s => s.name).join(", ")}.`);
+  if (r.rows.length) lines.push(`Travaux faits : ${r.rows.map(w => `${w.n} ${w.label.toLowerCase()}`).join(", ")}.`);
+  if (day.ended) lines.push(`${hoursTxt(r)}.`);
+  return lines.join("\n");
+}
+async function shareReport(t, day) {
+  const text = reportText(t, day);
+  const name = `Compte rendu ${t.name} ${day.started.slice(0, 10)}`.replace(/[^\p{L}\p{N} ._-]+/gu, " ").replace(/\s+/g, " ").trim() + ".csv";
+  const file = new File(["﻿" + reportCSV(t)], name, { type: "text/csv" });
+  log("export", { arret: t.name, nb_resultats: day.nDone || 0 });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file], text })) { await navigator.share({ files: [file], text, title: name }); return; }
+  } catch (err) { if (err && err.name === "AbortError") return; }
+  // pas de partage de fichier sur ce navigateur : résumé copié, fichier CSV enregistré
+  saveCSV(t, name);
+  let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch {}
+  toast(copied ? "Résumé copié, à coller dans un message. Fichier CSV enregistré dans les téléchargements." : "Fichier CSV enregistré dans les téléchargements.");
+}
 
 // ---------------------------------------------------------------- import du bon de commande
 async function importFile(file) {
@@ -3456,7 +4014,7 @@ async function importFile(file) {
   STORE.tours.push(t); STORE.current = t.id; EDITING = false;
   saveStore();
   selectView("today");
-  toast(`« ${t.name} » importé : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}. Ta journée est prête.`);
+  toast(`« ${t.name} » importé : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}. Les journées sont prêtes.`);
   log("import", { arret: t.name, nb_resultats: lines.length });
 }
 // Empreinte d'un bon (lignes de la feuille, sans les ajouts faits sur place)
@@ -3500,7 +4058,7 @@ $("list-new").addEventListener("click", async () => {
   if (!name) return;
   const t = newTour(name);
   STORE.tours.push(t); STORE.current = t.id; EDITING = false; saveStore(); renderTour(); idleStatus();
-  toast(`Tournée « ${name} » créée. Ajoute des arrêts depuis l'onglet Recherche.`);
+  toast(`Tournée « ${name} » créée. Ajouter des arrêts depuis l'onglet Recherche.`);
 });
 $("list-rename").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
@@ -3538,7 +4096,7 @@ $("depot-edit").addEventListener("click", async () => {
 $("depot-here").addEventListener("click", async () => {
   $("depot-msg").textContent = "Localisation…";
   const p = await getPosition();
-  if (!p) { $("depot-msg").textContent = "Position indisponible : autorise la localisation."; return; }
+  if (!p) { $("depot-msg").textContent = "Position indisponible : autoriser la localisation."; return; }
   $("depot-coords").value = `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
   $("depot-msg").textContent = `Position trouvée (précision ${Math.round(p.acc || 0)} m).`;
 });
@@ -3555,7 +4113,7 @@ function onCfg(id, key, min, max) {
 onCfg("stop-min", "stopMin", 2, 90);
 $("plan-btn").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
-  if (!navigator.onLine) { toast("Pas de réseau : réessaie quand tu en as."); return; }
+  if (!navigator.onLine) { toast("Pas de réseau : réessayer une fois connecté."); return; }
   await refreshMatrix(t);
 });
 
@@ -3602,7 +4160,7 @@ $("dlg-hours").querySelector("form").addEventListener("submit", e => {
   }
   if (!bad.length) return;
   e.preventDefault();
-  $("hours-err").textContent = bad.join(" · ") + ".";
+  $("hours-err").textContent = bad.join(" ; ") + ".";
   $("hours-err").hidden = false;
 });
 
@@ -3614,7 +4172,7 @@ for (const id of ["prep-start", "prep-end", "prep-pause"]) {
     const st = toMin($("prep-start").value), en = toMin($("prep-end").value);
     const pa = Math.max(0, Math.min(180, parseInt($("prep-pause").value, 10) || 0));
     const err = hoursError(st, en, pa);
-    $("prep-err").textContent = err ? capFirst(err) + " : corrige l'heure." : "";
+    $("prep-err").textContent = err ? capFirst(err) + " : corriger l'heure." : "";
     $("prep-err").hidden = !err;
     if (err) return;                                  // les heures impossibles ne sont pas gardées
     x.d.s = st; x.d.e = en; x.d.p = pa;
@@ -3627,33 +4185,92 @@ $("today-first").addEventListener("change", e => {
   saveStore(); renderToday();
   announce(x.d.first ? "Premier arrêt choisi, le reste est réordonné" : "Ordre automatique");
 });
-// « Commencer par » : la ville choisie passe en premier dans tout le bon (jusqu'à ce qu'elle soit finie)
-$("city-row").addEventListener("click", e => {
-  const b = e.target.closest("[data-city]"), x = draftOf();
-  if (!b || !x) return;
+// « Commencer par » : Auto ; la position actuelle (journée du jour) ; une ville (tout le bon, jusqu'à ce qu'elle soit finie) ;
+// un arrêt choisi (journée du jour)
+$("city-row").addEventListener("click", async e => {
+  const x = draftOf(); if (!x) return;
+  if (e.target.closest('[data-start="pos"]')) {
+    const p = await getPosition();
+    if (!p) { toast("Position indisponible : vérifier que la localisation est autorisée pour l'application."); return; }
+    RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+    const x2 = draftOf(); if (!x2) return;
+    x2.d.from = { lat: p.lat, lon: p.lon, at: nowISO() };
+    delete x2.t.cfg.startCity; x2.t.plan = null; FIRST_PICK = false;
+    x2.d.custom = false; x2.d.first = null; x2.d.manual = null; x2.d.sig = "";
+    saveStore(); renderToday();
+    announce("Ordre calculé depuis la position actuelle");
+    log("ville", { commune: "position" });
+    return;
+  }
+  if (e.target.closest('[data-start="stop"]')) {
+    FIRST_PICK = true; x.d.from = null;
+    saveStore(); renderToday(); $("first-pick").focus();
+    return;
+  }
+  const b = e.target.closest("[data-city]");
+  if (!b) return;
   const city = b.dataset.city || null;
-  if ((startCity(x.t) || null) === city) return;
+  FIRST_PICK = false;
+  if ((startCity(x.t) || null) === city && !x.d.from && !x.d.first) { renderToday(); return; }
   if (city) x.t.cfg.startCity = city; else delete x.t.cfg.startCity;
   x.t.plan = null;
-  x.d.custom = false; x.d.first = null; x.d.sig = "";
+  x.d.custom = false; x.d.first = null; x.d.from = null; x.d.manual = null; x.d.sig = "";
   saveStore(); renderToday();
   announce(city ? `Le bon commence par ${city}` : "Ordre automatique");
   log("ville", { commune: city || "auto" });
 });
+$("first-pick").addEventListener("change", e => {
+  const x = draftOf(); if (!x) return;
+  x.d.first = e.target.value || null; x.d.from = null; x.d.manual = null;
+  FIRST_PICK = !x.d.first;
+  saveStore(); renderToday();
+  announce(x.d.first ? "Premier arrêt choisi, le reste est réordonné" : "Ordre automatique");
+});
+// « Travaux » : tous, ou un seul type ; chaque arrêt retenu est fait en entier
+$("work-pick").addEventListener("change", e => {
+  const x = draftOf(); if (!x) return;
+  if (e.target.value) x.t.cfg.work = e.target.value; else delete x.t.cfg.work;
+  x.t.plan = null; x.d.custom = false; x.d.first = null; x.d.manual = null; x.d.sig = "";
+  saveStore(); renderToday();
+  const o = workOptions(x.t).find(w => w.key === e.target.value);
+  announce(o ? `Journées prévues pour : ${o.label}` : "Tous les travaux");
+  log("travaux", { action: e.target.value ? "filtre" : "tous", arret: o ? o.label : "" });
+});
+$("today-days").addEventListener("click", () => openDays());
 $("today-more").addEventListener("click", () => { TODAY_ALL = !TODAY_ALL; renderToday(); });
 $("today-edit").addEventListener("click", () => { EDITING = true; EDIT_ALL = false; $("prep-err").hidden = true; renderToday(); window.scrollTo(0, 0); });
 $("edit-done").addEventListener("click", () => { EDITING = false; renderToday(); window.scrollTo(0, 0); });
 $("edit-more").addEventListener("click", () => { EDIT_ALL = true; renderToday(); });
 $("edit-reset").addEventListener("click", () => {
   const x = draftOf(); if (!x) return;
-  x.d.custom = false; x.d.sig = ""; x.d.first = null;
+  x.d.custom = false; x.d.sig = ""; x.d.first = null; x.d.manual = null;
   saveStore(); renderToday();
-  toast("Journée recalculée par l'app.");
+  toast("Journée recalculée par l'application.");
+});
+$("edit-auto").addEventListener("click", () => {
+  const x = draftOf(); if (!x) return;
+  x.d.manual = null;
+  saveStore(); renderToday();
+  toast("Ordre automatique rétabli.");
 });
 $("today-editor").addEventListener("click", e => {
   const li = e.target.closest("li[data-site]"), x = draftOf();
   if (!li || !x) return;
   const id = li.dataset.site;
+  const mvb = e.target.closest("[data-mv]");
+  if (mvb) {                                     // ordre à la main : monter, descendre, mettre en premier
+    const mv = mvb.dataset.mv, order = draftOrder(x.t, x.d).map(z => z.id), i = order.indexOf(id);
+    if (i < 0) return;
+    order.splice(i, 1);
+    order.splice(mv === "top" ? 0 : mv === "up" ? Math.max(0, i - 1) : Math.min(order.length, i + 1), 0, id);
+    x.d.manual = order; x.d.first = null; x.d.custom = true;
+    saveStore(); renderToday();
+    const s = siteById(x.t, id), row = $("edit-list").querySelector(`li[data-site="${CSS.escape(id)}"]`);
+    const again = row && (row.querySelector(`[data-mv="${mv}"]:not([disabled])`) || row.querySelector("[data-mv]:not([disabled])"));
+    if (again) again.focus();
+    announce(`${s ? s.name : "Arrêt"} : position ${order.indexOf(id) + 1} sur ${order.length}`);
+    return;
+  }
   if (e.target.closest("[data-rm]")) {
     x.d.sel = x.d.sel.filter(v => v !== id); if (x.d.first === id) x.d.first = null;
   } else if (e.target.closest("[data-add]")) {
@@ -3666,9 +4283,10 @@ $("today-start").addEventListener("click", () => {
   const t = curTour();
   if (!t || curDay(t)) return;
   const d = ensureDraft(t), order = draftOrder(t, d);
-  if (!order.length) { toast("Ajoute au moins un arrêt avec « Modifier la journée »."); return; }
-  t.days.push({ n: t.days.length + 1, date: nowISO().slice(0, 10), started: nowISO(), ended: null, order: order.map(z => z.id), done: [],
-                s: d.s, e: d.e, p: d.p });
+  if (!order.length && !urgentNoPos(t).length) { toast("Ajouter au moins un arrêt avec « Modifier la journée »."); return; }
+  const noPos = urgentNoPos(t).map(s => s.id);
+  t.days.push({ n: t.days.length + 1, date: nowISO().slice(0, 10), started: nowISO(), ended: null, order: [...noPos, ...order.map(z => z.id)], done: [],
+                s: d.s, e: d.e, p: d.p, from: d.from || null });
   t.draft = null; EDITING = false;
   saveStore();
   log("journee_demarree", { arret: t.name, nb_resultats: order.length });
@@ -3681,7 +4299,7 @@ async function askLocationOnce() {
     if (!navigator.permissions || !navigator.geolocation) return;
     if ((await navigator.permissions.query({ name: "geolocation" })).state !== "prompt") return;
   } catch { return; }
-  toast("Autorise la localisation : la carte montre où tu es et l'app vérifie que tu valides le bon arrêt.", null, null, 8000);
+  toast("Autoriser la localisation : la carte affiche la position et l'application vérifie que l'arrêt validé est le bon.", null, null, 8000);
   const p = await getPosition();
   if (!p) return;
   RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
@@ -3692,7 +4310,7 @@ $("today-resume").addEventListener("click", openRun);
 $("run-exit").addEventListener("click", () => {
   RUN_ENDED_DAY = null; selectView("today");
   const t = curTour();
-  if (curDay(t)) toast("Journée en pause : reprends-la depuis l'écran « Aujourd'hui ».");
+  if (curDay(t)) toast("Journée en pause : la reprendre depuis l'écran « Aujourd'hui ».");
 });
 
 // ---------------------------------------------------------------- compte rendu (CSV) : une ligne par ligne du bon, unités faites, statut, motif
@@ -3739,10 +4357,13 @@ async function exportReport(t) {
       return;
     }
   } catch (err) { if (err && err.name === "AbortError") return; }
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  saveCSV(t, name);
+  toast(`Compte rendu enregistré : ${st.treated} / ${plural(st.total, "ligne")} traitées.`);
+}
+function saveCSV(t, name) {                  // fichier CSV dans les téléchargements (sans feuille de partage)
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + reportCSV(t)], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 15000);
-  toast(`Compte rendu enregistré : ${st.treated} / ${plural(st.total, "ligne")} traitées.`);
 }
 $("export-btn").addEventListener("click", () => exportReport(curTour()));
 
@@ -3753,9 +4374,9 @@ function flagRowHtml(t, L) {
   if (L.lat == null) acts.push(`<button type="button" class="linkish" data-fix="here" data-line="${esc(L.id)}">Placer à ma position (sur place)</button>`);
   if (L.alt) acts.push(`<button type="button" class="linkish" data-fix="swap" data-line="${esc(L.id)}">Utiliser plutôt la ${L.alt.src === "reseau" ? "position du réseau" : "position de la feuille"}</button>`);
   const maps = [L.lat != null && ["position retenue", L], L.alt && ["autre position", L.alt]].filter(Boolean)
-    .map(([lab, p]) => `<a href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}" target="_blank" rel="noopener">${lab}</a>`).join(" · ");
+    .map(([lab, p]) => `<a href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}" target="_blank" rel="noopener">${lab}</a>`).join(", ");
   return `<div class="warn-item"><strong>${esc(L.name)}</strong>
-      <span class="line-meta">${esc(prettyCommune(L.commune))} · ${L.code ? "code " + esc(L.code) : "sans code"} · bon ${esc(L.ref)}${s && s.done ? " · arrêt fait" : ""}</span>
+      <span class="line-meta">${esc(prettyCommune(L.commune))}, ${L.code ? "code " + esc(L.code) : "sans code"}, bon ${esc(L.ref)}${s && s.done ? ", arrêt fait" : ""}</span>
       ${flags.map(f => `<span class="flag">${esc(f.t)}</span>`).join("")}
       ${maps ? `<span class="line-meta">Voir sur la carte : ${maps}</span>` : ""}
       ${acts.join("")}</div>`;
@@ -3766,8 +4387,8 @@ function renderTour() {
   const t = curTour();
   updateTourCount();
   $("tour-empty").hidden = !!(t && t.lines.length);
-  $("tour-empty").textContent = t ? "Tournée vide. Importe un bon de commande (CSV) ou ajoute des arrêts depuis l'onglet Recherche."
-                                  : "Aucune tournée. Importe un bon de commande (CSV) : chaque ligne devient une tâche à cocher sur place.";
+  $("tour-empty").textContent = t ? "Tournée vide. Importer un bon de commande (CSV) ou ajouter des arrêts depuis l'onglet Recherche."
+                                  : "Aucune tournée. Importer un bon de commande (CSV) : chaque ligne devient une tâche à cocher sur place.";
   $("tour-body").hidden = !(t && t.lines.length);
   if (!t || !t.lines.length) return;
 
@@ -3781,7 +4402,7 @@ function renderTour() {
   $("tour-prog").value = st.total ? st.treated / st.total : 0;
   $("tour-prog-txt").textContent = `${plural(st.treated, "ligne traitée", "lignes traitées")} sur ${st.total}` +
     (st.treated ? ` : ${st.fait} faite${st.fait > 1 ? "s" : ""}, ${st.partiel} partielle${st.partiel > 1 ? "s" : ""}, ${st.nonFait} non faite${st.nonFait > 1 ? "s" : ""}` : "") +
-    (st.added ? ` · dont ${plural(st.added, "ligne ajoutée", "lignes ajoutées")} sur place` : "") + "." + (day ? " Journée en cours : onglet Aujourd'hui." : "");
+    (st.added ? `, dont ${plural(st.added, "ligne ajoutée", "lignes ajoutées")} sur place` : "") + "." + (day ? " Journée en cours : onglet Aujourd'hui." : "");
   renderWorks(t);
   renderPlanCard(t);
 
@@ -3789,7 +4410,7 @@ function renderTour() {
   const flagged = t.lines.filter(L => L.flags.some(f => f.k !== "pos_manuel"));
   const blocking = flagged.filter(L => L.lat == null).length;
   $("warn-box").hidden = !flagged.length;
-  $("warn-sum").textContent = `À vérifier (${flagged.length})${blocking ? ` · ${blocking} sans position` : ""}`;
+  $("warn-sum").textContent = `À vérifier (${flagged.length})${blocking ? `, dont ${blocking} sans position` : ""}`;
   $("warn-list").innerHTML = flagged.sort((a, b) => (b.lat == null) - (a.lat == null) || a.n - b.n).map(L => flagRowHtml(t, L)).join("");
 
   // À reprendre
@@ -3797,7 +4418,7 @@ function renderTour() {
   $("redo-box").hidden = !redo.length;
   $("redo-sum").textContent = `À refaire (${redo.length})`;
   $("redo-list").innerHTML = redo.map(L => `<div class="warn-item"><strong>${esc(L.name)}</strong>
-      <span class="line-meta">${esc(prettyCommune(L.commune))}${L.code ? " · code " + esc(L.code) : ""} · ${esc(lineStatusText(L))}</span>
+      <span class="line-meta">${esc(prettyCommune(L.commune))}${L.code ? ", code " + esc(L.code) : ""}, ${esc(lineStatusText(L))}</span>
       ${L.comment ? `<span class="flag">« ${esc(L.comment)} »</span>` : ""}
       <button type="button" class="linkish" data-redo="${esc(L.id)}">Remettre dans la tournée</button></div>`).join("");
 
@@ -3806,9 +4427,9 @@ function renderTour() {
   $("days-sum").textContent = `Journées (${t.days.length})`;
   $("days-list").innerHTML = `<ul class="mini">${t.days.map(d => {
     const n = d.ended ? (d.nDone || 0) : d.done.length;
-    const dur = d.ended ? ` · ${fmtMin((Date.parse(d.ended) - Date.parse(d.started)) / 1000)}` : "";
-    return `<li><span class="n">J${d.n}</span><span class="txt">${esc(fmtDay(d.started))}${d.ended ? "" : " · en cours"}
-      <small>${plural(n, "arrêt fait", "arrêts faits")} sur ${d.order.length}${dur}${d.paceMin ? ` · ${d.paceMin} min/arrêt` : ""}</small></span></li>`;
+    const dur = d.ended ? `, ${fmtMin((Date.parse(d.ended) - Date.parse(d.started)) / 1000)}` : "";
+    return `<li class="row"><button type="button" class="site-row" data-dayview="${d.n}"><span class="n">J${d.n}</span><span class="txt">${esc(fmtDay(d.started))}${d.ended ? "" : ", en cours"}
+      <small>${plural(n, "arrêt traité", "arrêts traités")} sur ${d.order.length}${dur}${d.paceMin ? `, ${d.paceMin} min par arrêt` : ""}</small></span>${ic("chev")}</button></li>`;
   }).join("")}</ul>`;
 
   // Arrêts restants (ordre du circuit)
@@ -3818,7 +4439,7 @@ function renderTour() {
   $("rest-sum").textContent = `Arrêts restants (${rest.length})`;
   $("rest-list").innerHTML = `<ul class="mini">${restSorted.map((s, i) => `<li class="row"><button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog">
       <span class="n">${i + 1}</span><span class="txt">${esc(s.name)}
-      <small>${esc(s.commune)} · ${esc(siteSummary(t, s))}${s.lat == null ? " · position manquante" : ""}</small></span>${ic("chev")}</button></li>`).join("")}</ul>`;
+      <small>${esc(s.commune)}, ${esc(siteSummary(t, s))}${s.lat == null ? ", position manquante" : ""}</small></span>${ic("chev")}</button></li>`).join("")}</ul>`;
 }
 
 $("panel-tour").addEventListener("click", async e => {
@@ -3841,7 +4462,7 @@ $("panel-tour").addEventListener("click", async e => {
       L.flags = L.flags.filter(f => f.k !== "choix");
       L.flags.push({ k: "choix", t: `Position changée à la main : ${L.pos === "reseau" ? "réseau" : "feuille"}.` });
       t.plan = null; saveStore(); renderTour();
-      toast("Position modifiée. Recalcule l'itinéraire pour mettre à jour les temps de trajet.");
+      toast("Position modifiée. Les temps de trajet se mettent à jour au prochain calcul (Réglages, « Recalculer les temps de trajet »).");
     } else if (fix.dataset.fix === "here") {
       await placeSiteHere(t, siteById(t, L.site));
     }
@@ -3897,17 +4518,21 @@ function toggleStop(item) {
 }
 
 // ---------------------------------------------------------------- affichage d'un arrêt : coordonnées + navigation
-function actionsHtml(it, mode = "view") {
+const coordsHtml = it => { const ll = `${it.lat},${it.lon}`, logData = esc(JSON.stringify({ arret: it.name, commune: it.commune, code: it.codes }));
+  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">
+      ${ic("pin")}<span>${ll}</span><span class="tip">${ic("copy")}<span>Copier</span></span></button>`; };
+const streetUrl = it => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${it.lat},${it.lon}`;
+function actionsHtml(it, mode = "view", o = {}) {   // coordonnées à copier, Google Maps, Waze, Street View (voir l'arrêt avant d'y aller)
   const ll = `${it.lat},${it.lon}`;
   const logData = esc(JSON.stringify({ arret: it.name, commune: it.commune, code: it.codes }));
   const gm = mode === "nav"
     ? `https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`
     : `https://www.google.com/maps/search/?api=1&query=${ll}`;
-  return `<button type="button" class="coords" data-ll="${ll}" data-log="${logData}">
-      ${ic("pin")}<span>${ll}</span><span class="tip">${ic("copy")}<span>Copier</span></span></button>
+  return `${o.coords === false ? "" : coordsHtml(it)}
     <div class="actions">
       <a class="gm" data-action="google_maps" data-log="${logData}" href="${gm}" target="_blank" rel="noopener">${ic("nav")}Google Maps</a>
       <a class="wz" data-action="waze" data-log="${logData}" href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">${ic("nav")}Waze</a>
+      ${o.street === false ? "" : `<a class="sv" data-action="street_view" data-log="${logData}" href="${streetUrl(it)}" target="_blank" rel="noopener">${ic("street")}Street View : voir l'arrêt</a>`}
     </div>`;
 }
 const copyTimers = new WeakMap();
@@ -3972,8 +4597,33 @@ function tourBtnInner(item) {
   return inCurrent(item.key) ? `${ic("check")}<span>Dans « ${name} » (retirer)</span>` : `${ic("plus")}<span>Ajouter à « ${name} »</span>`;
 }
 function tourBtnHtml(item) {
-  return `<button type="button" class="tour-btn btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inCurrent(item.key)}">${tourBtnInner(item)}</button>`;
+  return `<button type="button" class="tour-btn btn" data-tour="${esc(JSON.stringify(item))}" aria-pressed="${inCurrent(item.key)}">${tourBtnInner(item)}</button>
+    <button type="button" class="urgent-btn btn" data-urgent="${esc(JSON.stringify(item))}">Ajouter en urgence</button>`;
 }
+// Urgence annoncée par SMS ou téléphone, parfois hors du bon : l'arrêt est ajouté avec la description du travail, en tête de journée
+let URGENT_ITEM = null;
+function askUrgent(item) {
+  URGENT_ITEM = item;
+  $("urgent-where").textContent = [item.name, item.commune, item.codes ? `code ${item.codes}` : ""].filter(Boolean).join(", ");
+  $("urgent-what").value = ""; $("urgent-err").hidden = true;
+  const d = $("dlg-urgent"); d.returnValue = ""; d.showModal();
+}
+$("dlg-urgent").querySelector("form").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value === "ok" && !$("urgent-what").value.trim()) { e.preventDefault(); $("urgent-err").hidden = false; }
+});
+$("dlg-urgent").addEventListener("close", () => {
+  const d = $("dlg-urgent"), item = URGENT_ITEM, what = $("urgent-what").value.trim();
+  URGENT_ITEM = null;
+  if (d.returnValue !== "ok" || !item || !what) return;
+  if (!inCurrent(item.key)) toggleStop(item);
+  const t = curTour(), L = manualLine(t, item.key), s = L && siteById(t, L.site);
+  if (!L || !s) return;
+  L.tasks.push({ c: "+", label: what, note: "", qty: 1, done: [false], added: nowISO(), urgent: true });
+  setUrgent(t, s, true);
+  log("tournee", { action: "urgence", arret: item.name, commune: item.commune, code: item.codes });
+  toast(curDay(t) ? `Urgence ajoutée juste après l'arrêt en cours : ${item.name}` : `Urgence ajoutée en tête de la prochaine journée : ${item.name}`);
+  for (const b of $("results").querySelectorAll("[data-tour]")) { const it = JSON.parse(b.dataset.tour); b.setAttribute("aria-pressed", inCurrent(it.key)); b.innerHTML = tourBtnInner(it); }
+});
 function render(groups, fuzzy, codeQ) {
   const el = $("results");
   if (!groups.length) { el.innerHTML = '<div class="empty">Arrêt non trouvé</div>'; return; }
@@ -3982,7 +4632,7 @@ function render(groups, fuzzy, codeQ) {
     shown.map(g => `
     <div class="card">
       <div class="title">${esc(g.name)}</div>
-      <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " · " + esc(g.insee.slice(0,2)) : ""}</div>
+      <div class="commune">${esc(g.commune || "Commune inconnue")}${g.insee ? " (" + esc(g.insee.slice(0,2)) + ")" : ""}</div>
       <div class="badges">
         ${g.tad.size ? `<span class="b tad">Sur appel : ${esc([...g.tad].join(", "))}</span>` : ""}
         ${[...g.networks].map(n => `<span class="b${n === "OpenStreetMap" ? " osm" : n === "Ajout manuel" ? " man" : ""}">${esc(n)}</span>`).join("")}
@@ -3992,13 +4642,13 @@ function render(groups, fuzzy, codeQ) {
                        lat: p.lat, lon: p.lon, codes: p.codes.join(" / "), lines: p.lines || "" };
         const m = codeQ && p.codes.includes(codeQ);
         return `<div class="quai${m ? " match" : ""}">
-          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " · " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? " · code " + esc(p.codes.join(" / ")) : ""}</div>
+          <div class="lines">${g.quais.length > 1 ? "Quai " + (i+1) + " : " : ""}${p.lines ? "Lignes " + esc(p.lines) : "Aucune ligne"}${p.codes.length ? ", code " + esc(p.codes.join(" / ")) : ""}</div>
           ${actionsHtml(item)}
           ${tourBtnHtml(item)}
         </div>`;
       }).join("")}
     </div>`).join("") +
-    (groups.length > MAX_GROUPS ? `<div class="empty">${groups.length - MAX_GROUPS} autres résultats — précise ta recherche (ex. ajoute la commune).</div>` : "");
+    (groups.length > MAX_GROUPS ? `<div class="empty">${groups.length - MAX_GROUPS} autres résultats : préciser la recherche (ex. ajouter la commune).</div>` : "");
 }
 function run() {
   if (!GROUPS.length || currentView !== "search") return;
@@ -4014,6 +4664,8 @@ function run() {
 function onCardClick(e) {
   const a = e.target.closest("a[data-action]");
   if (a) { flushSearchLog(); log("action", { action: a.dataset.action, recherche: qEl.value.trim(), ...JSON.parse(a.dataset.log) }); return; }
+  const ub = e.target.closest("[data-urgent]");
+  if (ub) { askUrgent(JSON.parse(ub.dataset.urgent)); return; }
   const tb = e.target.closest("[data-tour]");
   if (tb) {
     const item = JSON.parse(tb.dataset.tour);
@@ -4037,14 +4689,16 @@ qEl.addEventListener("input", () => { clearEl.hidden = qEl.value.length === 0; c
 qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });
 clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clearEl.hidden = true; run(); qEl.focus(); });
 
-// ---------------------------------------------------------------- guide en 3 écrans (premier lancement, puis bouton « ? » de l'en-tête)
+// ---------------------------------------------------------------- guide en 4 écrans (premier lancement, puis bouton « ? » de l'en-tête)
 const GUIDE = [
-  { ic: "upload", title: "Importe le bon de commande",
-    text: "Touche « Importer un bon (CSV) » et choisis le fichier envoyé par ton responsable. L'application place les arrêts et prépare les journées toute seule." },
-  { ic: "play", title: "Commence ta journée",
-    text: "Sur l'écran « Aujourd'hui », la liste et la carte montrent les arrêts du jour. Tu peux choisir la ville par laquelle commencer. Touche ensuite « Commencer »." },
+  { ic: "upload", title: "Importer le bon de commande",
+    text: "Le bon arrive en fichier CSV, par mail ou par messagerie. L'enregistrer sur le téléphone, puis toucher « Importer un bon » : les arrêts sont placés et les journées préparées automatiquement." },
+  { ic: "play", title: "Préparer la journée",
+    text: "L'écran « Aujourd'hui » présente les arrêts du jour, en liste et sur la carte. « Commencer par » permet de partir de la position actuelle, d'une ville ou d'un arrêt choisi. Un arrêt marqué urgent passe en tête. Toucher « Commencer » pour lancer la journée." },
   { ic: "check", title: "À chaque arrêt",
-    text: "Coche ce que tu as fait, puis touche « Terminé ». S'il manque quelque chose, l'application te demande pourquoi. Une erreur ? « Annuler » ou « Rouvrir » permettent de corriger. Le soir : « Terminer la journée », puis « Envoyer le compte rendu »." },
+    text: "L'arrêt et ses travaux sont annoncés à voix haute (bouton « Voix » pour couper le son). Cocher les travaux faits, puis toucher « Arrêt terminé ». Sinon : « Pas tout fait » avec la raison, ou « Faire plus tard » pour le reporter en fin de journée." },
+  { ic: "flag", title: "Fin de journée",
+    text: "Toucher « Terminer la journée », puis « Envoyer le compte rendu » : résumé et fichier CSV pour le responsable. Les journées réalisées restent consultables depuis l'écran « Aujourd'hui »." },
 ];
 let GUIDE_I = 0;
 function showGuideStep() {
@@ -4053,7 +4707,7 @@ function showGuideStep() {
   $("guide-ic").innerHTML = ic(g.ic);
   $("guide-title").textContent = g.title;
   $("guide-text").textContent = g.text;
-  $("guide-next").textContent = last ? "C'est parti" : "Suivant";
+  $("guide-next").textContent = last ? "Fermer le guide" : "Suivant";
   $("guide-skip").hidden = last;
 }
 function openGuide() {
