@@ -32,8 +32,9 @@ premier », « Descendre », retour à l'ordre automatique) ; arrêts urgents (f
 V3.8 : temps prévu selon les travaux (5 min par arrêt, plus vitre 15, plexi 10, fond de cadre 5…), plus appris des journées
 passées ; « Ajouter des arrêts » (tous les arrêts restants, filtre par ville, recherche, insertion la moins chère) avant et
 pendant la journée, depuis la fiche et depuis une bulle de la carte ; « Commencer par » garde les arrêts ajoutés à la main ;
-« Modifier la suite » d'une journée lancée (Monter, Descendre, En premier, Retirer, ordre automatique, depuis ma position) ;
-bouton texte « Accueil ».
+« Modifier la journée » une fois lancée (Monter, Descendre, En premier, Retirer, ordre automatique, depuis ma position) ;
+bouton texte « Accueil ». V3.8.1 : « Ajouter des arrêts » rangé dans « Modifier la journée », bouton « Travaux non faits »,
+« ? » bien rond, barre d'actions de l'arrêt dans la bordure de la carte.
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -637,17 +638,16 @@ def run(p, engine):
     cand_js = """() => { const t = curTour(), sel = new Set(ensureDraft(t).sel);
         return plannable(t).filter(s => !sel.has(s.id)).map(s => ({ id: s.id, name: s.name, commune: s.commune })); }"""
     cand = page.evaluate(cand_js)
-    if len(cand) < 3:                                                     # journée presque pleine : en retirer quelques-uns
-        page.click("#today-edit")
-        page.wait_for_selector("#today-editor:not([hidden])")
-        while len(cand) < 3 and page.locator("#edit-list [data-rm]").count() > 1:
-            n_e = page.locator("#edit-list [data-rm]").count()
-            page.locator("#edit-list [data-rm]").last.click()
-            page.wait_for_function(f"document.querySelectorAll('#edit-list [data-rm]').length === {n_e - 1}", timeout=5000)
-            cand = page.evaluate(cand_js)
-        page.click("#edit-done")
-        page.wait_for_selector("#today-card:not([hidden])")
-    page.click("#today-add")
+    page.click("#today-edit")
+    page.wait_for_selector("#today-editor:not([hidden])")
+    while len(cand) < 3 and page.locator("#edit-list [data-rm]").count() > 1:   # journée presque pleine : en retirer quelques-uns
+        n_e = page.locator("#edit-list [data-rm]").count()
+        page.locator("#edit-list [data-rm]").last.click()
+        page.wait_for_function(f"document.querySelectorAll('#edit-list [data-rm]').length === {n_e - 1}", timeout=5000)
+        cand = page.evaluate(cand_js)
+    check(f"{tag} : « Ajouter des arrêts » rangé dans « Modifier la journée » (plus de bouton à part)", page.locator("#today-add").count() == 0
+          and page.inner_text("#edit-search").strip() == "Ajouter d'autres arrêts du bon")
+    page.click("#edit-search")
     page.wait_for_selector("#dlg-add[open]")
     audit(page, "ajouter des arrêts", a11y)
     towns = page.eval_on_selector_all("#add-towns .chip", "els => els.map(e => e.dataset.town)")
@@ -664,6 +664,8 @@ def run(p, engine):
     at = page.inner_text("#toast-msg")
     page.click("#add-done")
     page.wait_for_function("!document.getElementById('dlg-add').open")
+    page.click("#edit-done")
+    page.wait_for_selector("#today-card:not([hidden])")
     day1 = page.eval_on_selector_all("#today-list li", "els => els.map(e => e.dataset.site)")
     check(f"{tag} : arrêt ajouté à la journée proposée, place annoncée", target["id"] in day1 and ("en position" in at or "en premier" in at), at)
     page.click("#city-row [data-city='Istres']")
@@ -771,8 +773,14 @@ def run(p, engine):
         return { lecture: sp.hidden ? '' : sp.textContent, voix: document.getElementById('run-voice').getAttribute('aria-pressed'),
                  sv: (document.querySelector('#now-pos a.sv') || {}).href || '', gm: !!document.querySelector('#now-pos a.gm'),
                  wz: !!document.querySelector('#now-pos a.wz'), ll: s.lat + ',' + s.lon }; }""")
-    check(f"{tag} : bouton texte « Accueil » pour quitter l'écran de la journée", page.inner_text("#run-exit").strip() == "Accueil"
-          and page.is_visible("#run-edit") and page.is_visible("#run-add"))
+    check(f"{tag} : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
+          page.inner_text("#run-exit").strip() == "Accueil" and page.inner_text("#run-edit").strip() == "Modifier la journée" and page.locator("#run-add").count() == 0)
+    geo = page.evaluate("""() => { const r = e => document.querySelector(e).getBoundingClientRect(), h = r('#help-btn'), c = r('#run-current .now'), a = r('#run-current .now-actions');
+        const bw = parseFloat(getComputedStyle(document.querySelector('#run-current .now')).borderLeftWidth);
+        return { help: [Math.round(h.width), Math.round(h.height)], gauche: a.left - c.left, droite: c.right - a.right, bas: c.bottom - a.bottom, bord: bw,
+                 partiel: document.getElementById('now-partial').textContent.trim() }; }""")
+    check(f"{tag} : « ? » bien rond, barre d'actions dans la bordure de la carte, libellé « Travaux non faits »", geo["help"][0] == geo["help"][1]
+          and min(geo["gauche"], geo["droite"], geo["bas"]) >= geo["bord"] - 0.5 and geo["partiel"] == "Travaux non faits", json.dumps(geo, ensure_ascii=False))
     check(f"{tag} : arrêt lu à voix haute dès l'ouverture (transcription affichée)", vs["voix"] == "true" and vs["lecture"].startswith("Lecture : « Arrêt 1 sur")
           and "Foin" in vs["lecture"] and "Travaux :" in vs["lecture"], vs["lecture"][:140])
     vp = re.search(r"map_action=pano&viewpoint=(-?[\d.]+),(-?[\d.]+)$", vs["sv"])
@@ -892,7 +900,7 @@ def run(p, engine):
         page.click("#suite-reorder")
         page.wait_for_function("/réordonnés|moins de deux/.test(document.getElementById('toast-msg').textContent)", timeout=15000)
         ro = page.inner_text("#toast-msg")
-        check(f"{tag} : « Recalculer depuis ma position » (dans « Modifier la suite ») : arrêts restants recalculés", "réordonnés depuis la position actuelle" in ro, ro)
+        check(f"{tag} : « Recalculer depuis ma position » (dans « Modifier la journée ») : arrêts restants recalculés", "réordonnés depuis la position actuelle" in ro, ro)
         page.click("#suite-done")
         page.wait_for_function("!document.getElementById('dlg-suite').open")
         guard(page)
@@ -976,7 +984,7 @@ def run(p, engine):
             bx.nth(i).check()
         page.click("#now-partial")
         page.wait_for_timeout(200)
-        check(f"{tag} : « Pas tout fait » alors que tout est coché : message, rien n'est validé", "Toutes les cases sont cochées" in page.inner_text("#toast-msg")
+        check(f"{tag} : « Travaux non faits » alors que tout est coché : message, rien n'est validé", "Toutes les cases sont cochées" in page.inner_text("#toast-msg")
               and page.locator("#dlg-reason[open]").count() == 0, page.inner_text("#toast-msg"))
     out_ids = page.evaluate("(() => { const t = curTour(), d = curDay(t); return remainingSites(t).filter(s => s.lat != null && !d.order.includes(s.id)).map(s => s.id); })()")
     if out_ids:
@@ -993,7 +1001,7 @@ def run(p, engine):
     guard(page)
     page.click("#run-edit")
     page.wait_for_selector("#dlg-suite[open]")
-    audit(page, "modifier la suite", a11y)
+    audit(page, "modifier la journée lancée", a11y)
     suite = lambda: page.eval_on_selector_all("#suite-list li[data-site]", "els => els.map(e => e.dataset.site)")
     rows0 = suite()
     if len(rows0) >= 3:
@@ -1002,7 +1010,7 @@ def run(p, engine):
         page.locator("#suite-list li[data-site]").last.locator('[data-mv="top"]').click()
         rows2 = suite()
         cur_after = page.evaluate("(() => { const t = curTour(); return currentSite(t, curDay(t)).id; })()")
-        check(f"{tag} : « Modifier la suite » : Descendre, En premier (l'arrêt choisi devient l'arrêt en cours)", rows1[:2] == [rows0[1], rows0[0]]
+        check(f"{tag} : « Modifier la journée » lancée : Descendre, En premier (l'arrêt choisi devient l'arrêt en cours)", rows1[:2] == [rows0[1], rows0[0]]
               and rows2[0] == rows1[-1] and cur_after == rows2[0] and "En cours" in page.inner_text("#suite-list li[data-site]"), f"{len(rows0)} arrêts")
         rm_id = rows2[-1]
         page.locator(f"#suite-list li[data-site={json.dumps(rm_id)}] [data-rm]").click()

@@ -382,7 +382,6 @@
   .voice-btn[aria-pressed="false"] { background:#fff; border:1px solid var(--line); color:var(--mute); }
   .exit-btn { display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-weight:700; }
   .run-edit { margin-top:10px; }
-  .today-actions { margin-top:8px; }
   .site-addday { margin:4px 0 10px; }
   .add-towns { margin:8px 0 4px; }
   .tag-cur { display:inline-block; margin-inline-start:6px; padding:1px 8px; border-radius:99px; background:#e8eef4; color:var(--accent); font-size:calc(12rem / 17); font-weight:700; vertical-align:middle; }
@@ -396,7 +395,7 @@
   .now-more summary { min-block-size:48px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
   .now-more[open] { padding-bottom:12px; }
   .now-more > * + * { margin-top:8px; }
-  .now-actions { position:sticky; bottom:0; z-index:2; margin:12px -14px -14px; padding:10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); border-radius:0 0 16px 16px; display:flex; flex-direction:column; gap:8px; }
+  .now-actions { position:sticky; bottom:0; z-index:2; margin:12px -12px -12px; padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); border-radius:0 0 10px 10px; display:flex; flex-direction:column; gap:8px; }
   .now-actions .done-btn, .now-actions .skip-btn { margin:0; }
   .now-actions .two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
   .now-actions .two .btn { min-block-size:48px; }
@@ -492,7 +491,7 @@
   /* ---- V3.5 : aide, carte de la journée en cours, annulation, confirmations ---- */
   .status-row { display:flex; align-items:center; gap:8px; }
   .status-row #status { flex:1; min-inline-size:0; }
-  .help-btn { flex:none; inline-size:40px; block-size:40px; border-radius:50%; border:2px solid #fff; background:transparent; color:#fff;
+  .help-btn { flex:none; inline-size:44px; block-size:44px; min-block-size:44px; aspect-ratio:1; border-radius:50%; border:2px solid #fff; background:transparent; color:#fff;
               font-weight:800; font-size:calc(19rem / 17); line-height:1; padding:0; }
   .help-btn:focus-visible { outline:3px solid #8cc4ec; outline-offset:2px; }
   .cancel-day { display:block; margin:10px auto 0; color:var(--danger); }
@@ -629,10 +628,7 @@
       <ol class="today-list" id="today-list"></ol>
       <button type="button" class="linkish today-more" id="today-more" aria-controls="today-list" hidden></button>
       <button type="button" class="primary go btn wide big" id="today-start"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button>
-      <div class="two today-actions">
-        <button type="button" class="secondary btn" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
-        <button type="button" class="secondary btn" id="today-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
-      </div>
+      <button type="button" class="secondary btn wide" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
     </div>
 
     <button type="button" class="row-link" id="today-days" hidden><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Journées réalisées</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -654,7 +650,7 @@
       <div class="day-head">Ajouter un arrêt</div>
       <p class="hint">Les plus proches du trajet du jour d'abord.</p>
       <ul class="mini" id="edit-add"></ul>
-      <button type="button" class="secondary btn wide" id="edit-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Chercher parmi tous les arrêts restants</button>
+      <button type="button" class="secondary btn wide" id="edit-search"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter d'autres arrêts du bon</button>
       <button type="button" class="linkish" id="edit-auto" hidden>Revenir à l'ordre automatique</button>
       <button type="button" class="linkish" id="edit-reset">Revenir à la proposition de l'application</button>
       <button type="button" class="primary btn wide" id="edit-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
@@ -761,15 +757,14 @@
         <div class="now-actions">
           <button type="button" class="done-btn btn" id="now-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Arrêt terminé</button>
           <div class="two">
-            <button type="button" class="secondary btn" id="now-partial">Pas tout fait</button>
+            <button type="button" class="secondary btn" id="now-partial">Travaux non faits</button>
             <button type="button" class="skip-btn btn" id="now-skip">Faire plus tard</button>
           </div>
         </div>
       </div>
     </div>
-    <div class="two run-edit" id="run-edit-box">
-      <button type="button" class="secondary btn" id="run-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la suite</button>
-      <button type="button" class="secondary btn" id="run-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
+    <div class="run-edit" id="run-edit-box">
+      <button type="button" class="secondary btn wide" id="run-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
     </div>
     <div class="card finish" id="run-finish" hidden>
       <h2 id="finish-title">Arrêts du jour terminés</h2>
@@ -943,14 +938,14 @@
 
 <dialog id="dlg-suite" class="map-dlg site-dlg" aria-labelledby="suite-title">
   <div class="map-bar">
-    <h1 id="suite-title">Modifier la suite</h1>
+    <h1 id="suite-title">Modifier la journée</h1>
     <button type="button" class="map-close btn" id="suite-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
   </div>
   <div class="site-body">
-    <p class="hint">L'arrêt en cours est en haut. « En premier » le remplace par l'arrêt choisi ; « Retirer » le remet dans le bon pour une autre journée.</p>
+    <p class="hint">Arrêts restants de la journée, l'arrêt en cours en haut. « En premier » le remplace par l'arrêt choisi ; « Retirer » le remet dans le bon pour une autre journée.</p>
     <p class="estimate" id="suite-estimate"></p>
-    <ul class="mini" id="suite-list"></ul>
     <button type="button" class="secondary btn wide" id="suite-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
+    <ul class="mini" id="suite-list"></ul>
     <button type="button" class="secondary btn wide" id="suite-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Recalculer depuis ma position</button>
     <button type="button" class="linkish" id="suite-auto">Revenir à l'ordre automatique</button>
   </div>
@@ -1223,7 +1218,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.8.0";
+const APP_VERSION = "3.8.1";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -2892,7 +2887,7 @@ $("now-partial").addEventListener("click", async () => {
   const c0 = runSite();
   if (!c0) return;
   if (!linesOf(c0.t, c0.s).some(L => !lineComplete(L))) {
-    toast("Toutes les cases sont cochées : décocher ce qui n'a pas été fait, puis toucher « Pas tout fait ».");
+    toast("Toutes les cases sont cochées : décocher ce qui n'a pas été fait, puis toucher « Travaux non faits ».");
     return;
   }
   if (!(await gpsOk(c0.s))) return;
@@ -4147,7 +4142,7 @@ $("add-list").addEventListener("click", e => {
 $("add-done").addEventListener("click", () => $("dlg-add").close());
 $("dlg-add").addEventListener("close", () => { if ($("dlg-suite").open) renderSuite(); refreshViews(); });
 
-// ---------------------------------------------------------------- « Modifier la suite » d'une journée lancée
+// ---------------------------------------------------------------- « Modifier la journée » une fois lancée (arrêts restants)
 function openSuite() {
   const t = curTour();
   if (!t || !curDay(t)) return;
@@ -4234,8 +4229,6 @@ $("suite-reorder").addEventListener("click", reorderFromPos);
 $("suite-add").addEventListener("click", openAdd);
 $("suite-done").addEventListener("click", () => $("dlg-suite").close());
 $("run-edit").addEventListener("click", openSuite);
-$("run-add").addEventListener("click", openAdd);
-$("today-add").addEventListener("click", openAdd);
 $("edit-search").addEventListener("click", openAdd);
 
 // Fiche d'un arrêt et bulle d'une épingle : « Ajouter à la journée »
@@ -4984,7 +4977,7 @@ const GUIDE = [
   { ic: "play", title: "Préparer la journée",
     text: "L'écran « Aujourd'hui » présente les arrêts du jour, en liste et sur la carte. « Commencer par » permet de partir de la position actuelle, d'une ville ou d'un arrêt choisi. Un arrêt marqué urgent passe en tête. Toucher « Commencer » pour lancer la journée." },
   { ic: "check", title: "À chaque arrêt",
-    text: "L'arrêt et ses travaux sont annoncés à voix haute (bouton « Voix » pour couper le son). Cocher les travaux faits, puis toucher « Arrêt terminé ». Sinon : « Pas tout fait » avec la raison, ou « Faire plus tard » pour le reporter en fin de journée." },
+    text: "L'arrêt et ses travaux sont annoncés à voix haute (bouton « Voix » pour couper le son). Cocher les travaux faits, puis toucher « Arrêt terminé ». Sinon : « Travaux non faits » avec la raison, ou « Faire plus tard » pour le reporter en fin de journée." },
   { ic: "flag", title: "Fin de journée",
     text: "Toucher « Terminer la journée », puis « Envoyer le compte rendu » : résumé et fichier CSV pour le responsable. Les journées réalisées restent consultables depuis l'écran « Aujourd'hui »." },
 ];

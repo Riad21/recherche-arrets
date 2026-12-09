@@ -43,7 +43,7 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
 - Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : heure de retour, « Commencer par », filtre
   « Travaux », « À charger », carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier
-  arrêt, l'ordre à la main et retirer des arrêts, « Ajouter des arrêts »), « Bon » (calendrier prévu avec sa carte, à
+  arrêt, l'ordre à la main, retirer des arrêts et en ajouter), « Bon » (calendrier prévu avec sa carte, à
   vérifier, à refaire, journées, réglages repliés) et « Recherche »
 - « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Recalculer depuis ma position »
   fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. Les arrêts ajoutés ou retirés à la main
@@ -62,11 +62,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   quantités de la journée par type de travaux
 - Ordre à la main dans « Modifier la journée » : « Monter », « Descendre », « En premier », puis « Revenir à l'ordre
   automatique »
-- « Ajouter des arrêts » (écran du jour, journée en cours, « Modifier la journée ») : tous les arrêts restants du bon, les
+- Ajouter des arrêts, dans « Modifier la journée » (avant et pendant la journée) : tous les arrêts restants du bon, les
   plus proches de la journée d'abord, filtre par ville et recherche (nom, commune, code). L'arrêt ajouté se place là où il
   rallonge le moins le trajet (insertion la moins chère ; pendant la journée, après l'arrêt en cours), puis se déplace à la
   main. Aussi « Ajouter à la journée » dans la fiche d'un arrêt et dans la bulle d'une épingle de la carte
-- Journée lancée : « Modifier la suite » (Monter, Descendre, En premier qui en fait l'arrêt en cours, Retirer qui le remet
+- Journée lancée : « Modifier la journée » (Monter, Descendre, En premier qui en fait l'arrêt en cours, Retirer qui le remet
   dans le bon, « Revenir à l'ordre automatique » à partir de l'arrêt en cours, « Recalculer depuis ma position ») ; bouton
   texte « Accueil » pour revenir à l'écran du jour, la journée restant en cours
 - Urgences (annoncées par SMS ou par téléphone) : « Marquer urgent » dans la fiche d'un arrêt du bon, ou « Ajouter en
@@ -75,7 +75,7 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   Un urgent sans position est ajouté en tête au lancement, position à enregistrer sur place
 - Les temps de trajet se calculent tout seuls (import, changement de dépôt, retour du réseau) ; plus de bouton à toucher
 - Lignes proches regroupées en arrêts à visiter ; sur place : une case par unité (quantité 2 = deux cases), puis
-  « Arrêt terminé », « Pas tout fait » ou « Faire plus tard » (fin de journée). Statut déduit : tout coché = fait ; sinon
+  « Arrêt terminé », « Travaux non faits » ou « Faire plus tard » (fin de journée). Statut déduit : tout coché = fait ; sinon
   « Tout a été fait ? » (« Oui, tout est fait » coche tout), puis « Ce qui n'a pas été fait » : une raison en gros bouton
   (pièce manquante, accès impossible, déjà fait, autre raison) et un commentaire pour le chef. « Maintenant » sur un arrêt
   suivant recalcule la suite à partir de lui.

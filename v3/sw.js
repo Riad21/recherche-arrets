@@ -4,7 +4,7 @@
  * (téléchargement avec barre de progression, rangée dans le cache « arrets-v3-data »).
  * Changer VERSION à chaque modification de la page pour forcer la mise à jour.
  */
-const VERSION = "3.8.0";
+const VERSION = "3.8.1";
 const SHELL_CACHE = `arrets-v3-shell-${VERSION}`;
 const SHELL_FILES = [
   "./",
