@@ -32,15 +32,8 @@ Sources GTFS…
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : rectangle autour du 13
-  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
-  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
-  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
-  ✗ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter (essai 1) : HTTP Error 504: Gateway Time-out
-  ✗ Overpass https://overpass-api.de/api/interpreter (essai 2) : HTTP Error 502: Bad Gateway
-  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 2) : Expecting value: line 1 column 1 (char 0)
-  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 2) : Expecting value: line 1 column 1 (char 0)
-  ✓ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter
-  ✓ OpenStreetMap : 21197 arrêts lus, 3866 absents des données officielles ajoutés
+  ✓ Overpass https://overpass-api.de/api/interpreter
+  ✓ OpenStreetMap : 21198 arrêts lus, 3866 absents des données officielles ajoutés
 Communes…
   ↓ communes_13.geojson
   ↓ communes_84.geojson
