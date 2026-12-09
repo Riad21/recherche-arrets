@@ -380,6 +380,12 @@
   .edit-row .ord button:disabled { opacity:.45; }
   .voice-btn { display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0 12px; border:0; border-radius:12px; background:#e8eef4; color:var(--accent); font:inherit; font-weight:700; }
   .voice-btn[aria-pressed="false"] { background:#fff; border:1px solid var(--line); color:var(--mute); }
+  .exit-btn { display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-weight:700; }
+  .run-edit { margin-top:10px; }
+  .today-actions { margin-top:8px; }
+  .site-addday { margin:4px 0 10px; }
+  .add-towns { margin:8px 0 4px; }
+  .tag-cur { display:inline-block; margin-inline-start:6px; padding:1px 8px; border-radius:99px; background:#e8eef4; color:var(--accent); font-size:calc(12rem / 17); font-weight:700; vertical-align:middle; }
   .speech { margin:8px 0; padding:8px 12px; border-radius:12px; background:#e8eef4; color:var(--accent); font-size:calc(15rem / 17); }
   .now-head { display:flex; align-items:flex-start; gap:10px; }
   .now-id { flex:1; min-inline-size:0; }
@@ -623,7 +629,10 @@
       <ol class="today-list" id="today-list"></ol>
       <button type="button" class="linkish today-more" id="today-more" aria-controls="today-list" hidden></button>
       <button type="button" class="primary go btn wide big" id="today-start"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Commencer</button>
-      <button type="button" class="secondary btn wide" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
+      <div class="two today-actions">
+        <button type="button" class="secondary btn" id="today-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la journée</button>
+        <button type="button" class="secondary btn" id="today-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
+      </div>
     </div>
 
     <button type="button" class="row-link" id="today-days" hidden><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Journées réalisées</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -645,7 +654,7 @@
       <div class="day-head">Ajouter un arrêt</div>
       <p class="hint">Les plus proches du trajet du jour d'abord.</p>
       <ul class="mini" id="edit-add"></ul>
-      <button type="button" class="linkish" id="edit-more">Voir tous les arrêts restants</button>
+      <button type="button" class="secondary btn wide" id="edit-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Chercher parmi tous les arrêts restants</button>
       <button type="button" class="linkish" id="edit-auto" hidden>Revenir à l'ordre automatique</button>
       <button type="button" class="linkish" id="edit-reset">Revenir à la proposition de l'application</button>
       <button type="button" class="primary btn wide" id="edit-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
@@ -704,8 +713,7 @@
       <details class="box" id="settings-box"><summary id="settings-sum">Réglages</summary><div>
         <div class="row-line"><span class="grow"><strong>Dépôt</strong> : <span id="depot-label"></span></span><button type="button" class="linkish" id="depot-edit">Modifier</button></div>
         <div class="row-line" style="margin-top:8px"><span class="grow"><strong>Horaires</strong> : <span id="hours-label"></span></span><button type="button" class="linkish" id="hours-edit">Modifier</button></div>
-        <label class="field" style="margin-top:8px">Temps moyen sur place par arrêt (min)<input type="number" id="stop-min" min="2" max="90" step="1" inputmode="numeric"></label>
-        <p class="hint" id="pace-hint"></p>
+        <p class="hint" id="svc-hint"><strong>Temps prévu sur place</strong> : 5 min par arrêt, plus les travaux (vitre 15 min, plexi 10 min, fond de cadre ou sérigraphie 5 min, cadre horaire 15 min, autres travaux 10 à 20 min). C'est une estimation : ajuster la journée en retirant ou en ajoutant des arrêts.</p>
         <button type="button" class="linkish" id="plan-btn">Recalculer les temps de trajet (si le réseau a manqué)</button>
       </div></details>
     </div>
@@ -717,7 +725,7 @@
     <div class="run-top">
       <strong id="run-title">Journée</strong>
       <button type="button" class="voice-btn" id="run-voice" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-voice" id="run-voice-ic"/></svg><span id="run-voice-lbl">Voix</span></button>
-      <button type="button" class="icon-btn" id="run-exit" aria-label="Revenir à l'accueil (la journée reste en cours)"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
+      <button type="button" class="exit-btn" id="run-exit" aria-label="Accueil, la journée reste en cours"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg>Accueil</button>
     </div>
     <p class="speech" id="run-speech" role="status" hidden></p>
     <div class="run-count" id="run-count"></div>
@@ -747,7 +755,6 @@
           <div id="now-coords"></div>
           <button type="button" class="secondary btn wide" id="now-addtask"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tâche en plus</button>
           <div id="now-sisters"></div>
-          <button type="button" class="secondary btn wide" id="now-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Réordonner depuis ma position</button>
           <h3 class="run-section" id="near-title" hidden>À proximité (prévus un autre jour)</h3>
           <ul class="mini" id="run-near"></ul>
         </details>
@@ -759,6 +766,10 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="two run-edit" id="run-edit-box">
+      <button type="button" class="secondary btn" id="run-edit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la suite</button>
+      <button type="button" class="secondary btn" id="run-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
     </div>
     <div class="card finish" id="run-finish" hidden>
       <h2 id="finish-title">Arrêts du jour terminés</h2>
@@ -906,12 +917,42 @@
   <div class="site-body" id="site-body">
     <p class="site-sub" id="site-sub"></p>
     <div class="site-state-row"><p class="site-state" id="site-state"></p><button type="button" class="urgent-toggle" id="site-urgent" aria-pressed="false">Marquer urgent</button></div>
+    <button type="button" class="secondary btn wide site-addday" id="site-addday" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter à la journée</button>
     <div class="map-box site-map-box" id="site-map-box" hidden>
       <div class="map" id="site-map"></div>
       <button type="button" class="map-locate" id="site-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
     </div>
     <p class="site-hint" id="site-hint" hidden></p>
     <div id="site-lines"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-add" class="map-dlg site-dlg" aria-labelledby="add-title">
+  <div class="map-bar">
+    <h1 id="add-title">Ajouter des arrêts</h1>
+    <button type="button" class="map-close btn" id="add-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
+  </div>
+  <div class="site-body">
+    <p class="hint">Tous les arrêts restants du bon, les plus proches d'abord. Un arrêt ajouté se place là où il rallonge le moins le trajet.</p>
+    <label class="field">Rechercher (nom, commune ou code)<input type="search" id="add-q" autocomplete="off" enterkeyhint="search"></label>
+    <div class="chip-row add-towns" id="add-towns" role="group" aria-label="Ville"></div>
+    <ul class="mini" id="add-list"></ul>
+    <p class="hint" id="add-more" hidden></p>
+  </div>
+</dialog>
+
+<dialog id="dlg-suite" class="map-dlg site-dlg" aria-labelledby="suite-title">
+  <div class="map-bar">
+    <h1 id="suite-title">Modifier la suite</h1>
+    <button type="button" class="map-close btn" id="suite-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
+  </div>
+  <div class="site-body">
+    <p class="hint">L'arrêt en cours est en haut. « En premier » le remplace par l'arrêt choisi ; « Retirer » le remet dans le bon pour une autre journée.</p>
+    <p class="estimate" id="suite-estimate"></p>
+    <ul class="mini" id="suite-list"></ul>
+    <button type="button" class="secondary btn wide" id="suite-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
+    <button type="button" class="secondary btn wide" id="suite-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Recalculer depuis ma position</button>
+    <button type="button" class="linkish" id="suite-auto">Revenir à l'ordre automatique</button>
   </div>
 </dialog>
 
@@ -1182,7 +1223,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.7.0";
+const APP_VERSION = "3.8.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1777,7 +1818,7 @@ const unitsOf = L => L.tasks.reduce((n, x) => n + x.qty, 0);
 const isRedo = L => (L.status === "partiel" || L.status === "non_fait") && L.motif !== "deja_fait";
 function newTour(name, extra = {}) {
   return { id: uid(), v: 3, name, created: nowISO(), source: "", presta: [], lines: [], sites: [], days: [], plan: null,
-           cfg: { dayH: 8, stopMin: 15, paceDays: 0 }, ...extra };
+           cfg: { dayH: 8 }, ...extra };
 }
 function updateTourCount() { const el = $("tour-count"); if (el) { const t = curTour(); el.textContent = t ? remainingSites(t).length : 0; } }
 
@@ -1800,6 +1841,27 @@ function siteTasks(t, s) {           // « Fond de cadre, plexi (2) » : des mot
   for (const l of linesOf(t, s)) for (const x of l.tasks) n.set(taskWord(x), (n.get(taskWord(x)) || 0) + x.qty);
   return n.size ? [...n].map(([w, q]) => w + (q > 1 ? ` (${q})` : "")).join(", ") : "contrôle du mobilier";
 }
+// Temps prévu sur place : une estimation, pas une mesure (le froid, le vent ou le type d'abri changent tout ; la journée
+// proposée se corrige en retirant ou en ajoutant des arrêts). 5 min par arrêt pour se garer, accéder et contrôler,
+// plus chaque travail restant : vitre 15 min (3 vitres d'un abri : 45 min), plexi 10, fond de cadre 5, sérigraphie 5…
+const STOP_BASE_MIN = 5;
+function taskMin(label, withPose) {   // minutes pour une unité, d'après le libellé de la prestation (les codes changent d'un bon à l'autre)
+  const l = norm(label);
+  if (/\bvitres?\b/.test(l)) return /nettoyage/.test(l) ? 5 : 15;
+  if (/plexi/.test(l)) return 10;
+  if (/\bfonds?\b/.test(l)) return 5;
+  if (/serigraph/.test(l)) return /\bpose\b/.test(l) || !withPose ? 5 : 0;   // fourniture comptée avec sa pose
+  if (/nettoyage|affiche/.test(l)) return 5;
+  if (/cadre horaire|\bch\b/.test(l)) return 15;
+  if (/\btete\b|connecteur/.test(l)) return 20;
+  return 10;                                                                  // porte, serrure, plaque, autre travail
+}
+function lineMin(L) {                 // travaux restants d'un mobilier, en minutes
+  if (L.status === "fait") return 0;
+  const pose = L.tasks.some(x => /serigraph/.test(norm(x.label)) && /\bpose\b/.test(norm(x.label)));
+  return L.tasks.reduce((m, x) => m + Math.max(0, x.qty - x.done.filter(Boolean).length) * taskMin(x.label, pose), 0);
+}
+const siteSvc = (t, s) => (STOP_BASE_MIN + linesOf(t, s).reduce((m, L) => m + lineMin(L), 0)) * 60;   // secondes sur place
 function siteSummary(t, s) {         // « 2 mobiliers : fond de cadre, plexi (2) »
   const n = linesOf(t, s).length;
   return n > 1 ? `${plural(n, "mobilier")} : ${siteTasks(t, s)}` : siteTasks(t, s);
@@ -2009,13 +2071,13 @@ function solveLoop(m) {
 // dans ses horaires. Les journées se remplissent dans l'ordre : chacune prend le plus d'arrêts possible, la dernière
 // reçoit le reste. Comme un arrêt de plus ne raccourcit jamais une journée (temps sur place compris), cela donne
 // aussi le moins de journées possible ; garde-fou si des temps de trajet incohérents en faisaient perdre une.
-function fillDays(seq, m, budgets, service) {
+function fillDays(seq, m, budgets, svc) {
   const n = seq.length, end = m.length - 1, days = [];
   for (let i = 0, k = 0; i < n; k++) {
     const budget = budgets[Math.min(k, budgets.length - 1)];
-    let load = m[0][seq[i]] + service, j = i + 1;                   // un arrêt seul est toujours accepté
+    let load = m[0][seq[i]] + svc[seq[i]], j = i + 1;                // un arrêt seul est toujours accepté
     while (j < n) {
-      const next = load + m[seq[j - 1]][seq[j]] + service;
+      const next = load + m[seq[j - 1]][seq[j]] + svc[seq[j]];
       if (next + m[seq[j]][end] > budget) break;
       load = next; j++;
     }
@@ -2024,13 +2086,13 @@ function fillDays(seq, m, budgets, service) {
   }
   return days;
 }
-function splitDays(seq, m, budgets, service) {
+function splitDays(seq, m, budgets, svc) {
   if (!seq.length) return [];
-  const full = fillDays(seq, m, budgets, service), fewest = minDays(seq, m, budgets, service);
+  const full = fillDays(seq, m, budgets, svc), fewest = minDays(seq, m, budgets, svc);
   return fewest && fewest.length < full.length ? fewest : full;
 }
 // « Split » de Beasley : le moins de journées possible, puis le moins de temps au total (sert de garde-fou)
-function minDays(seq, m, budgets, service) {
+function minDays(seq, m, budgets, svc) {
   const n = seq.length, end = m.length - 1;
   if (!n) return [];
   let V = new Array(n + 1).fill(Infinity);
@@ -2042,7 +2104,7 @@ function minDays(seq, m, budgets, service) {
       if (!Number.isFinite(V[i])) continue;
       let load = 0;
       for (let j = i; j < n; j++) {
-        load += (j === i ? m[0][seq[j]] : m[seq[j - 1]][seq[j]]) + service;
+        load += (j === i ? m[0][seq[j]] : m[seq[j - 1]][seq[j]]) + svc[seq[j]];
         const c = load + m[seq[j]][end];
         if (c > budgets[k] && j > i) break;               // un arrêt seul est toujours accepté
         if (V[i] + c < W[j + 1]) { W[j + 1] = V[i] + c; Pk[j + 1] = i; }
@@ -2181,7 +2243,7 @@ function dayStats(t, sites, start) {
   const depot = getDepot();
   let travel = 0, km = 0, est = false, prev = start || depot;
   for (const s of [...sites, depot]) { const l = leg(t, prev, s); travel += l.t; km += l.d; est = est || l.est; prev = s; }
-  const service = sites.length * t.cfg.stopMin * 60;
+  const service = sites.reduce((a, s) => a + siteSvc(t, s), 0);
   return { travel, km, service, total: travel + service, est };
 }
 
@@ -2194,12 +2256,13 @@ function computePlan(t, firstBudget, cityArg) {
   const head = urg.length > 1 ? loopOrder(t, depot, urg, depot) : urg;        // urgences : en tête de la première journée
   const cal = planDays(t, all.length);
   if (firstBudget) cal[0] = { ...cal[0], budget: firstBudget };
-  const budgets = cal.map(c => c.budget), svc = t.cfg.stopMin * 60;
+  const budgets = cal.map(c => c.budget), svcOf = new Map(all.map(s => [s.id, siteSvc(t, s)]));
   const city = cityArg !== undefined ? cityArg : startCity(t);
   let best = null;
   for (const c of city ? [city] : [null, ...cityCounts(t).keys()]) {
     const order = [...head, ...(sites.length ? giantOrder(t, sites, c) : [])];
     const { dur, est } = costMatrix(t, [depot, ...order, depot]);
+    const svc = [0, ...order.map(s => svcOf.get(s.id)), 0];
     const segs = splitDays(order.map((_, i) => i + 1), dur, budgets, svc), end = dur.length - 1;
     let drive = 0;
     for (const d of segs) { drive += dur[0][d[0]] + dur[d[d.length - 1]][end]; for (let i = 1; i < d.length; i++) drive += dur[d[i - 1]][d[i]]; }
@@ -2227,8 +2290,9 @@ function cityCostText(t) {      // « Miramas d'abord : même nombre de jours, +
 }
 const planSig = (t, city = startCity(t) || "") => {
   const h = hoursOf(new Date());
-  return [pkey(getDepot()), t.cfg.stopMin, city, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
-    h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length, planSites(t).map(s => s.id + "@" + pkey(s) + (s.urgent ? "!" : "")).join(","), workKey(t)].join("|");
+  return [pkey(getDepot()), "travaux", city, getMX(t).at || "", JSON.stringify(getHours()), new Date().toDateString(),
+    h ? minutesNow() > h.e - 60 : "", t.days.filter(d => d.ended).length,
+    planSites(t).map(s => s.id + "@" + pkey(s) + (s.urgent ? "!" : "") + ":" + siteSvc(t, s) / 60).join(","), workKey(t)].join("|");
 };
 function currentPlan(t) {
   const sig = planSig(t);
@@ -2243,11 +2307,6 @@ function renderPlanCard(t) {
   const depot = getDepot();
   $("depot-label").textContent = depot.name;
   $("hours-label").textContent = hoursSummary();
-  if (document.activeElement !== $("stop-min")) $("stop-min").value = t.cfg.stopMin;
-  const measured = t.days.filter(d => d.paceMin);
-  $("pace-hint").textContent = measured.length
-    ? `Rythme mesuré sur ${plural(measured.length, "journée")} : ${t.cfg.stopMin} min par arrêt (trajets déduits), modifiable ci-dessous.`
-    : "Mesuré à la fin de chaque journée : cette valeur se corrige toute seule.";
   const sites = planSites(t), missing = matrixMissing(t);
   $("plan-btn").hidden = !sites.length || MX_BUSY;
   $("plan-map-box").hidden = !sites.length;
@@ -2310,17 +2369,22 @@ function draftWindow(d) {          // départ réel (maintenant si on commence e
 }
 function proposeDraft(t, d) {
   d.manual = null; d.custom = false;
-  if (d.from) { d.sel = fromPosSelection(t, d); d.first = null; return; }
-  const plan = computePlan(t, draftWindow(d).secs);
-  d.sel = plan.days[0] ? plan.days[0].slice() : [];
+  if (d.from) { d.sel = fromPosSelection(t, d); d.first = null; }
+  else {
+    const plan = computePlan(t, draftWindow(d).secs);
+    d.sel = plan.days[0] ? plan.days[0].slice() : [];
+  }
+  const ok = new Set(plannable(t).map(s => s.id)), rm = new Set(d.removed || []);
+  d.sel = d.sel.filter(id => !rm.has(id));
+  for (const id of d.added || []) if (ok.has(id) && !d.sel.includes(id)) d.sel.push(id);
   if (d.first && !d.sel.includes(d.first)) d.first = null;
 }
 function fromPosSelection(t, d) {   // départ de la position actuelle : les arrêts les plus proches d'abord, tant que la journée le permet
-  const { secs } = draftWindow(d), svc = t.cfg.stopMin * 60, depot = getDepot();
+  const { secs } = draftWindow(d), depot = getDepot();
   const order = orderDay(t, planSites(t), null, d.from, null), sel = [];
   let used = 0, prev = d.from;
   for (const s of order) {
-    const add = leg(t, prev, s).t + svc;
+    const add = leg(t, prev, s).t + siteSvc(t, s);
     if (sel.length && used + add + leg(t, s, depot).t > secs) break;
     sel.push(s.id); used += add; prev = s;
   }
@@ -2350,7 +2414,7 @@ function draftTimes(t, d, sites) {
   return { st, start, back, over: back - d.e };
 }
 
-let EDITING = false, EDIT_ALL = false, FIRST_PICK = false;
+let EDITING = false, FIRST_PICK = false;
 function renderToday() {
   const t = curTour();
   const hasLines = !!(t && t.lines.length);
@@ -2478,12 +2542,12 @@ function renderEditor(t, d, sites, tm) {
   const ref = sites.length ? sites : [getDepot()];
   const rest = plannable(t).filter(s => !inDay.has(s.id)).map(s => ({ s, dd: Math.min(...ref.map(r => dist(r, s))) }))
     .sort((a, b) => a.dd - b.dd);
-  const shown = EDIT_ALL ? rest : rest.slice(0, 10);
+  const shown = rest.slice(0, 10);
   $("edit-add").innerHTML = shown.map(({ s, dd }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("plus")}</span>
       <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(s.commune)}, à ${fmtKm(dd)}, ${esc(siteTasks(t, s))}</small></span>
       <button type="button" data-add aria-label="Ajouter ${esc(s.name)}">Ajouter</button></li>`).join("") ||
     `<li><span class="txt">Tous les arrêts restants sont déjà dans la journée.</span></li>`;
-  $("edit-more").hidden = EDIT_ALL || rest.length <= 10;
+  $("edit-search").hidden = !rest.length;
   $("edit-reset").hidden = !d.custom;
 }
 
@@ -2624,10 +2688,10 @@ function renderRun() {
   eta.className = "hint";
   eta.textContent = "";
   if (cur) {
-    const rest = sites.filter(s => !s.done), service = t.cfg.stopMin * 60;
+    const rest = sites.filter(s => !s.done);
     const lastId = [...day.done].reverse().find(id => { const p = siteById(t, id); return p && p.done && p.lat != null; });
     let secs = 0, prev = lastId ? siteById(t, lastId) : getDepot();
-    for (const s of rest) { if (s.lat != null) { secs += leg(t, prev, s).t; prev = s; } secs += service; }
+    for (const s of rest) { if (s.lat != null) { secs += leg(t, prev, s).t; prev = s; } secs += siteSvc(t, s); }
     secs += leg(t, prev, getDepot()).t;
     const back = new Date(Date.now() + secs * 1000), backMin = back.getHours() * 60 + back.getMinutes();
     eta.textContent = `Retour au dépôt estimé vers ${fmtHour(back)} (pause non comptée)` + (day.e ? `, fin prévue ${fmtClock(day.e)}` : "");
@@ -2647,6 +2711,8 @@ function renderRun() {
       ${day.ended ? "" : `<button type="button" data-now aria-label="Faire ${esc(s.name)} maintenant">Maintenant</button>`}</li>`).join("");
   $("next-title").hidden = !upcoming.length;
   $("next-title").textContent = day.ended ? "Reportés à une prochaine journée" : "Ensuite";
+  $("run-edit-box").hidden = !!day.ended;
+  $("run-edit").disabled = !sites.some(s => !s.done);
 
   const doneList = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n).reverse();
   $("run-done").innerHTML = doneList.map(s => `<li class="is-done" data-site="${esc(s.id)}"><span class="n">${ic("check")}</span>
@@ -2862,21 +2928,6 @@ $("dlg-reason").querySelector("form").addEventListener("submit", e => {
   }
 });
 $("dlg-reason").addEventListener("change", () => { $("reason-err").hidden = true; });
-$("now-reorder").addEventListener("click", async () => {   // arrêts restants du jour réordonnés depuis l'endroit où l'on se trouve
-  const p = await getPosition();
-  if (!p) { toast("Position indisponible : vérifier que la localisation est autorisée pour l'application."); return; }
-  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
-  const t = curTour(), day = curDay(t);
-  if (!day) return;
-  const left = daySites(t, day).filter(s => !s.done), placed = left.filter(s => s.lat != null);
-  if (placed.length < 2) { toast("Il reste moins de deux arrêts : rien à réordonner."); return; }
-  const before = day.order.slice(), ids = new Set(left.map(s => s.id));
-  const order = [...orderDay(t, placed, null, { lat: p.lat, lon: p.lon }, null), ...left.filter(s => s.lat == null)];
-  day.order = [...day.order.filter(id => !ids.has(id)), ...order.map(s => s.id)];
-  saveStore(); renderRun();
-  toast("Arrêts restants réordonnés depuis la position actuelle.", "Annuler", () => { day.order = before; saveStore(); renderRun(); });
-});
-
 $("now-addtask").addEventListener("click", () => {
   const t = curTour(), day = curDay(t), s = day && currentSite(t, day);
   if (s) openTaskDialog(t, s, null);
@@ -2960,11 +3011,10 @@ function renderFinish(t, day, sites, doneToday) {
     const dur = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
     $("finish-title").textContent = `Journée ${day.n} terminée`;
     $("finish-summary").textContent = `${capFirst(countsTxt(dayReport(t, day)))}. Durée ${fmtMin(dur)}.` +
-      (left ? ` ${left > 1 ? "Les arrêts reportés reviennent" : "L'arrêt reporté revient"} dans une prochaine journée.` : "") +
-      (day.paceMin ? ` Rythme mesuré : ${day.paceMin} min par arrêt (trajets déduits).` : "");
+      (left ? ` ${left > 1 ? "Les arrêts reportés reviennent" : "L'arrêt reporté revient"} dans une prochaine journée.` : "");
   } else {
     $("finish-title").textContent = "Arrêts du jour terminés";
-    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt traité", "arrêts traités")}. Toucher « Terminer la journée » : le rythme est enregistré et la journée suivante se prépare automatiquement.`;
+    $("finish-summary").textContent = `${plural(doneToday.length, "arrêt traité", "arrêts traités")}. Toucher « Terminer la journée » : la journée suivante se prépare automatiquement.`;
   }
   $("depot-actions").innerHTML = `<p class="line-meta">Rentrer au dépôt : ${esc(depot.name)}</p>` +
     actionsHtml(navItem(depot, "Dépôt", depot.name, ""), "nav", { street: false }) +
@@ -3033,20 +3083,7 @@ function restoreTour(snap) {
 function endDay(t, day) {
   day.ended = nowISO();
   const done = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n);
-  day.nDone = done.length;
-  if (done.length >= 3) {
-    const elapsed = (Date.parse(day.ended) - Date.parse(day.started)) / 1000 - (day.p || 0) * 60;
-    let travel = 0, prev = getDepot();
-    for (const s of done) { if (s.lat == null) continue; travel += leg(t, prev, s).t; prev = s; }
-    const per = (elapsed - travel) / done.length / 60;
-    if (per >= 3 && per <= 90) day.paceMin = Math.round(per);
-  }
-  const measured = t.days.filter(d => d.paceMin && d.nDone);
-  if (measured.length) {
-    const w = measured.reduce((a, d) => a + d.nDone, 0);
-    t.cfg.stopMin = Math.round(measured.reduce((a, d) => a + d.paceMin * d.nDone, 0) / w);
-    t.cfg.paceDays = measured.length;
-  }
+  day.nDone = done.length;            // le temps prévu ne s'apprend plus des journées passées (froid, vent, abris : trop variable)
   t.plan = null;
   RUN_ENDED_DAY = day.n;
   saveStore(); renderRun();
@@ -3260,7 +3297,8 @@ function newMap(Lf, el, interactive) {
 }
 const ll = p => [p.lat, p.lon];
 const ficheBtn = s => `<br><button type="button" class="pop-site" data-site="${esc(s.id)}" aria-haspopup="dialog">Voir la fiche</button>`;
-const popupHtml = (t, s, n) => `<strong>${n ? n + ". " : ""}${esc(s.name)}</strong><br>${esc(s.commune)}<br><small>${esc(siteSummary(t, s))}</small>${ficheBtn(s)}`;
+const addBtn = (t, s) => canAddToDay(t, s) ? `<br><button type="button" class="pop-site" data-popadd="${esc(s.id)}">Ajouter à la journée</button>` : "";
+const popupHtml = (t, s, n) => `<strong>${n ? n + ". " : ""}${esc(s.name)}</strong><br>${esc(s.commune)}<br><small>${esc(siteSummary(t, s))}</small>${ficheBtn(s)}${addBtn(t, s)}`;
 function fitTo(map, pts, inline) {   // marges : bouton « Agrandir » en haut à droite, zoom en haut à gauche, mentions en bas
   if (!pts.length) return;
   map.fitBounds(pts.map(ll), inline
@@ -3752,6 +3790,9 @@ function renderSite(t, s) {
   ub.hidden = !!s.done;
   ub.setAttribute("aria-pressed", String(!!s.urgent));
   ub.textContent = s.urgent ? "Urgent (retirer)" : "Marquer urgent";
+  const ab = $("site-addday");
+  ab.hidden = !canAddToDay(t, s);
+  ab.lastChild.textContent = curDay(t) ? "Ajouter à la journée en cours" : "Ajouter à la journée";
   $("site-hint").hidden = spread <= 15;
   $("site-hint").textContent = `Mobiliers jusqu'à ${fmtKm(spread)} les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.`;
   $("site-lines").innerHTML = lines.map(siteLineHtml).join("");
@@ -3965,6 +4006,261 @@ async function shareReport(t, day) {
   toast(copied ? "Résumé copié, à coller dans un message. Fichier CSV enregistré dans les téléchargements." : "Fichier CSV enregistré dans les téléchargements.");
 }
 
+// ---------------------------------------------------------------- ajouter des arrêts, modifier la suite d'une journée lancée
+// Un arrêt ajouté se place là où il rallonge le moins le trajet (insertion la moins chère), puis se déplace à la main.
+function lastDoneSite(t, day) {               // dernier arrêt validé (avec position) de la journée en cours
+  const id = [...day.done].reverse().find(x => { const p = siteById(t, x); return p && p.done && p.lat != null; });
+  return id ? siteById(t, id) : null;
+}
+function bestIndex(t, seq, s, start) {        // indice d'insertion dans seq (avant seq[i] ; seq.length = à la fin, avant le dépôt)
+  if (s.lat == null) return 0;
+  const pts = [start, ...seq, getDepot()];
+  let best = seq.length, cost = Infinity;
+  for (let i = 0; i <= seq.length; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (!a || !b || a.lat == null || b.lat == null) continue;
+    const c = leg(t, a, s).t + leg(t, s, b).t - leg(t, a, b).t;
+    if (c < cost - 1) { cost = c; best = i; }
+  }
+  return best;
+}
+function canAddToDay(t, s) {                  // pas de recalcul ici : sert aussi pendant le dessin des cartes
+  if (!t || !s || s.done || !s.lineIds.length) return false;
+  const day = curDay(t);
+  if (day) return !day.order.includes(s.id);
+  if (s.lat == null) return false;
+  return !(t.draft && t.draft.sel.includes(s.id));
+}
+// Arrêts restants de la journée en cours, dans l'ordre (l'arrêt en cours d'abord) ; les arrêts validés restent devant
+const leftOfDay = (t, day) => daySites(t, day).filter(x => !x.done);
+function setLeft(t, day, ids) {
+  const left = new Set(leftOfDay(t, day).map(x => x.id));
+  day.order = [...day.order.filter(id => !left.has(id)), ...ids];
+}
+function addToDay(t, s) {                     // renvoie la place de l'arrêt (1 = en premier) et le nombre d'arrêts
+  const day = curDay(t);
+  if (day) {
+    if (day.order.includes(s.id)) return null;
+    const cur = currentSite(t, day), left = leftOfDay(t, day), fixed = cur ? 1 : 0;
+    const k = bestIndex(t, left.slice(fixed), s, cur && cur.lat != null ? cur : (lastDoneSite(t, day) || getDepot()));
+    const ids = left.map(x => x.id);
+    ids.splice(fixed + k, 0, s.id);
+    setLeft(t, day, ids);
+    saveStore();
+    log("journee_modifiee", { action: "ajout", arret: s.name });
+    return { pos: fixed + k + 1, total: ids.length, run: true };
+  }
+  const d = ensureDraft(t);
+  if (s.lat == null || d.sel.includes(s.id)) return null;
+  d.sel.push(s.id);
+  if (d.manual && d.manual.length) {
+    const seq = d.manual.map(id => siteById(t, id)).filter(Boolean);
+    d.manual.splice(bestIndex(t, seq, s, d.from || getDepot()), 0, s.id);
+  }
+  d.added = [...new Set([...(d.added || []), s.id])];
+  d.removed = (d.removed || []).filter(v => v !== s.id);
+  d.custom = true;
+  saveStore();
+  log("journee_modifiee", { action: "ajout", arret: s.name });
+  const order = draftOrder(t, d).map(x => x.id);
+  return { pos: order.indexOf(s.id) + 1, total: order.length, run: false };
+}
+function addedToast(s, r) {
+  toast(r.run ? `« ${s.name} » ajouté à la journée en cours, ${r.pos === 1 ? "en premier" : `en position ${r.pos} sur ${r.total}`}.`
+              : `« ${s.name} » ajouté à la journée, ${r.pos === 1 ? "en premier" : `en position ${r.pos} sur ${r.total}`}.`);
+}
+function refreshViews() {
+  if (currentView === "today") renderToday(); else if (currentView === "tour") renderTour(); else if (currentView === "run") renderRun();
+}
+
+// ---------------------------------------------------------------- « Ajouter des arrêts » : tous les arrêts restants du bon
+let ADD = { q: "", town: "" };
+const ADD_MAX = 40;
+function addCandidates(t) {
+  const day = curDay(t), inDay = new Set(day ? day.order : ensureDraft(t).sel);
+  return remainingSites(t).filter(s => !inDay.has(s.id) && (s.lat != null || day));
+}
+function addRefs(t) {                         // « les plus proches » : de l'arrêt en cours, sinon des arrêts de la journée proposée
+  const day = curDay(t);
+  if (day) { const cur = currentSite(t, day); return [cur && cur.lat != null ? cur : (lastDoneSite(t, day) || getDepot())]; }
+  const sites = draftOrder(t, ensureDraft(t));
+  return sites.length ? sites : [getDepot()];
+}
+function openAdd() {
+  const t = curTour();
+  if (!t) return;
+  ADD = { q: "", town: "" };
+  $("add-q").value = "";
+  $("add-title").textContent = curDay(t) ? "Ajouter à la journée en cours" : "Ajouter des arrêts";
+  renderAdd();
+  const dlg = $("dlg-add");
+  if (!dlg.open) dlg.showModal();
+}
+function renderAdd() {
+  const t = curTour();
+  if (!t) return;
+  const all = addCandidates(t), refs = addRefs(t);
+  const towns = new Map();
+  for (const s of all) { const k = s.commune || "Commune inconnue"; towns.set(k, (towns.get(k) || 0) + 1); }
+  if (ADD.town && !towns.has(ADD.town)) ADD.town = "";
+  $("add-towns").innerHTML = [["", all.length], ...[...towns].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"))]
+    .map(([k, n]) => `<button type="button" class="chip" data-town="${esc(k)}" aria-pressed="${ADD.town === k}">${k ? esc(k) : "Toutes les villes"} <span class="k">${n}</span></button>`).join("");
+  const words = norm(ADD.q).split(" ").filter(Boolean);
+  const rows = all.filter(s => !ADD.town || (s.commune || "Commune inconnue") === ADD.town)
+    .filter(s => {
+      if (!words.length) return true;
+      const hay = norm([s.name, s.commune, ...linesOf(t, s).map(L => `${L.name} ${L.code || ""}`)].join(" "));
+      return words.every(w => hay.includes(w));
+    })
+    .map(s => ({ s, d: s.lat != null ? Math.min(...refs.map(r => dist(r, s))) : Infinity }))
+    .sort((a, b) => a.d - b.d || a.s.name.localeCompare(b.s.name, "fr"));
+  $("add-list").innerHTML = rows.slice(0, ADD_MAX).map(({ s, d }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("plus")}</span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(s.commune)}, ${Number.isFinite(d) ? "à " + fmtKm(d) : "position inconnue"}, ${esc(siteTasks(t, s))}</small></span>
+      <button type="button" data-addstop aria-label="Ajouter ${esc(s.name)}">Ajouter</button></li>`).join("") ||
+    `<li><span class="txt">${all.length ? "Aucun arrêt ne correspond à la recherche." : "Tous les arrêts restants du bon sont déjà dans la journée."}</span></li>`;
+  const more = $("add-more");
+  more.hidden = rows.length <= ADD_MAX;
+  more.textContent = `${plural(rows.length - ADD_MAX, "autre arrêt")} : préciser la recherche ou choisir une ville.`;
+}
+$("add-q").addEventListener("input", e => { ADD.q = e.target.value; renderAdd(); });
+$("add-towns").addEventListener("click", e => {
+  const b = e.target.closest("[data-town]");
+  if (!b) return;
+  ADD.town = b.dataset.town;
+  renderAdd();
+});
+$("add-list").addEventListener("click", e => {
+  const li = e.target.closest("li[data-site]");
+  if (!li || !e.target.closest("[data-addstop]")) return;
+  const t = curTour(), s = t && siteById(t, li.dataset.site);
+  if (!s) return;
+  const r = addToDay(t, s);
+  if (!r) return;
+  addedToast(s, r);
+  announce(`${s.name} ajouté, position ${r.pos} sur ${r.total}`);
+  renderAdd();
+  const first = $("add-list").querySelector("[data-addstop]");
+  (first || $("add-done")).focus();
+  if ($("dlg-suite").open) renderSuite();
+  refreshViews();
+});
+$("add-done").addEventListener("click", () => $("dlg-add").close());
+$("dlg-add").addEventListener("close", () => { if ($("dlg-suite").open) renderSuite(); refreshViews(); });
+
+// ---------------------------------------------------------------- « Modifier la suite » d'une journée lancée
+function openSuite() {
+  const t = curTour();
+  if (!t || !curDay(t)) return;
+  renderSuite();
+  const dlg = $("dlg-suite");
+  if (!dlg.open) dlg.showModal();
+}
+function renderSuite() {
+  const t = curTour(), day = t && curDay(t);
+  if (!day) { if ($("dlg-suite").open) $("dlg-suite").close(); return; }
+  const left = leftOfDay(t, day), last = left.length - 1;
+  $("suite-list").innerHTML = left.map((s, i) => `<li data-site="${esc(s.id)}" class="edit-row"><span class="n">${i + 1}</span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}${i === 0 ? ' <span class="tag-cur">En cours</span>' : ""}<small>${esc(placeTxt(t, s))}, ${esc(siteTasks(t, s))}</small></span>
+      <button type="button" data-rm aria-label="Retirer ${esc(s.name)} de la journée">Retirer</button>
+      <span class="ord" role="group" aria-label="Ordre de ${esc(s.name)}">
+        <button type="button" data-mv="up"${i === 0 ? " disabled" : ""} aria-label="Monter ${esc(s.name)}">${ic("up")}Monter</button>
+        <button type="button" data-mv="down"${i === last ? " disabled" : ""} aria-label="Descendre ${esc(s.name)}">${ic("down")}Descendre</button>
+        <button type="button" data-mv="top"${i === 0 ? " disabled" : ""} aria-label="Mettre ${esc(s.name)} en premier">En premier</button>
+      </span></li>`).join("") || `<li><span class="txt">Aucun arrêt restant dans la journée.</span></li>`;
+  let secs = 0, prev = lastDoneSite(t, day) || getDepot();
+  for (const s of left) { if (s.lat != null) { secs += leg(t, prev, s).t; prev = s; } secs += siteSvc(t, s); }
+  secs += leg(t, prev, getDepot()).t;
+  const back = new Date(Date.now() + secs * 1000), backMin = back.getHours() * 60 + back.getMinutes();
+  const est = $("suite-estimate");
+  est.className = "estimate" + (day.e && sameDay(back, new Date()) && backMin > day.e ? " warn" : "");
+  est.textContent = left.length ? `${plural(left.length, "arrêt restant", "arrêts restants")}, retour au dépôt estimé vers ${fmtHour(back)}` + (day.e ? ` (fin prévue ${fmtClock(day.e)}).` : ".") : "";
+  $("suite-auto").hidden = left.length < 3;
+  $("suite-reorder").hidden = left.filter(s => s.lat != null).length < 2;
+}
+$("suite-list").addEventListener("click", e => {
+  const li = e.target.closest("li[data-site]"), t = curTour(), day = t && curDay(t);
+  if (!li || !day) return;
+  const id = li.dataset.site, s = siteById(t, id), ids = leftOfDay(t, day).map(x => x.id), i = ids.indexOf(id);
+  if (i < 0) return;
+  const mvb = e.target.closest("[data-mv]");
+  if (mvb) {
+    const mv = mvb.dataset.mv;
+    ids.splice(i, 1);
+    ids.splice(mv === "top" ? 0 : mv === "up" ? Math.max(0, i - 1) : Math.min(ids.length, i + 1), 0, id);
+    setLeft(t, day, ids);
+    saveStore(); renderSuite(); renderRun();
+    const row = $("suite-list").querySelector(`li[data-site="${CSS.escape(id)}"]`);
+    const again = row && (row.querySelector(`[data-mv="${mv}"]:not([disabled])`) || row.querySelector("[data-mv]:not([disabled])"));
+    if (again) again.focus();
+    announce(`${s ? s.name : "Arrêt"} : position ${ids.indexOf(id) + 1} sur ${ids.length}`);
+    return;
+  }
+  if (e.target.closest("[data-rm]")) {
+    const before = day.order.slice();
+    day.order = day.order.filter(x => x !== id);
+    saveStore(); renderSuite(); renderRun();
+    log("journee_modifiee", { action: "retrait", arret: s ? s.name : "" });
+    toast(`« ${s ? s.name : "Arrêt"} » retiré de la journée : il reste dans le bon.`, "Annuler", () => { day.order = before; saveStore(); renderSuite(); renderRun(); });
+    const first = $("suite-list").querySelector("[data-rm]");
+    (first || $("suite-done")).focus();
+  }
+});
+$("suite-auto").addEventListener("click", () => {   // l'arrêt en cours reste en tête, la suite est recalculée à partir de lui
+  const t = curTour(), day = t && curDay(t);
+  if (!day) return;
+  const left = leftOfDay(t, day), cur = left[0];
+  if (left.length < 3) return;
+  const before = day.order.slice(), rest = left.slice(1), placed = rest.filter(x => x.lat != null);
+  const start = cur.lat != null ? cur : (lastDoneSite(t, day) || getDepot());
+  setLeft(t, day, [cur.id, ...orderDay(t, placed, null, { lat: start.lat, lon: start.lon }, null).map(x => x.id), ...rest.filter(x => x.lat == null).map(x => x.id)]);
+  saveStore(); renderSuite(); renderRun();
+  toast("Suite recalculée à partir de l'arrêt en cours.", "Annuler", () => { day.order = before; saveStore(); renderSuite(); renderRun(); });
+});
+async function reorderFromPos() {             // arrêts restants du jour réordonnés depuis l'endroit où l'on se trouve
+  const p = await getPosition();
+  if (!p) { toast("Position indisponible : vérifier que la localisation est autorisée pour l'application."); return; }
+  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+  const t = curTour(), day = curDay(t);
+  if (!day) return;
+  const left = leftOfDay(t, day), placed = left.filter(s => s.lat != null);
+  if (placed.length < 2) { toast("Il reste moins de deux arrêts : rien à réordonner."); return; }
+  const before = day.order.slice();
+  setLeft(t, day, [...orderDay(t, placed, null, { lat: p.lat, lon: p.lon }, null), ...left.filter(s => s.lat == null)].map(s => s.id));
+  saveStore(); renderRun();
+  if ($("dlg-suite").open) renderSuite();
+  toast("Arrêts restants réordonnés depuis la position actuelle.", "Annuler", () => { day.order = before; saveStore(); renderRun(); if ($("dlg-suite").open) renderSuite(); });
+}
+$("suite-reorder").addEventListener("click", reorderFromPos);
+$("suite-add").addEventListener("click", openAdd);
+$("suite-done").addEventListener("click", () => $("dlg-suite").close());
+$("run-edit").addEventListener("click", openSuite);
+$("run-add").addEventListener("click", openAdd);
+$("today-add").addEventListener("click", openAdd);
+$("edit-search").addEventListener("click", openAdd);
+
+// Fiche d'un arrêt et bulle d'une épingle : « Ajouter à la journée »
+$("site-addday").addEventListener("click", () => {
+  const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
+  if (!s) return;
+  const r = addToDay(t, s);
+  if (!r) return;
+  addedToast(s, r);
+  renderSite(t, s);
+  refreshViews();
+});
+document.addEventListener("click", e => {    // Leaflet arrête certains événements dans les bulles : écoute en capture
+  const b = e.target.closest("[data-popadd]");
+  if (!b) return;
+  e.preventDefault();
+  const t = curTour(), s = t && siteById(t, b.dataset.popadd);
+  if (!s) return;
+  const r = addToDay(t, s);
+  for (const M of Object.values(MAPS)) if (M && M.map) M.map.closePopup();
+  if (!r) return;
+  addedToast(s, r);
+  refreshViews();
+}, true);
+
 // ---------------------------------------------------------------- import du bon de commande
 async function importFile(file) {
   let parsed;
@@ -4100,17 +4396,6 @@ $("depot-here").addEventListener("click", async () => {
   $("depot-coords").value = `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
   $("depot-msg").textContent = `Position trouvée (précision ${Math.round(p.acc || 0)} m).`;
 });
-function onCfg(id, key, min, max) {
-  $(id).addEventListener("change", e => {
-    const t = curTour(); if (!t) return;
-    const v = parseFloat(String(e.target.value).replace(",", "."));
-    if (!Number.isFinite(v)) { e.target.value = t.cfg[key]; return; }
-    t.cfg[key] = Math.max(min, Math.min(max, v));
-    e.target.value = t.cfg[key];
-    saveStore(); renderPlanCard(t);
-  });
-}
-onCfg("stop-min", "stopMin", 2, 90);
 $("plan-btn").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
   if (!navigator.onLine) { toast("Pas de réseau : réessayer une fois connecté."); return; }
@@ -4238,12 +4523,11 @@ $("work-pick").addEventListener("change", e => {
 });
 $("today-days").addEventListener("click", () => openDays());
 $("today-more").addEventListener("click", () => { TODAY_ALL = !TODAY_ALL; renderToday(); });
-$("today-edit").addEventListener("click", () => { EDITING = true; EDIT_ALL = false; $("prep-err").hidden = true; renderToday(); window.scrollTo(0, 0); });
+$("today-edit").addEventListener("click", () => { EDITING = true; $("prep-err").hidden = true; renderToday(); window.scrollTo(0, 0); });
 $("edit-done").addEventListener("click", () => { EDITING = false; renderToday(); window.scrollTo(0, 0); });
-$("edit-more").addEventListener("click", () => { EDIT_ALL = true; renderToday(); });
 $("edit-reset").addEventListener("click", () => {
   const x = draftOf(); if (!x) return;
-  x.d.custom = false; x.d.sig = ""; x.d.first = null; x.d.manual = null;
+  x.d.custom = false; x.d.sig = ""; x.d.first = null; x.d.manual = null; x.d.added = []; x.d.removed = [];
   saveStore(); renderToday();
   toast("Journée recalculée par l'application.");
 });
@@ -4273,11 +4557,15 @@ $("today-editor").addEventListener("click", e => {
   }
   if (e.target.closest("[data-rm]")) {
     x.d.sel = x.d.sel.filter(v => v !== id); if (x.d.first === id) x.d.first = null;
+    if (x.d.manual) x.d.manual = x.d.manual.filter(v => v !== id);
+    x.d.added = (x.d.added || []).filter(v => v !== id);
+    x.d.removed = [...new Set([...(x.d.removed || []), id])];
+    x.d.custom = true;
+    saveStore(); renderToday();
   } else if (e.target.closest("[data-add]")) {
-    if (!x.d.sel.includes(id)) x.d.sel.push(id);
-  } else return;
-  x.d.custom = true;
-  saveStore(); renderToday();
+    const s = siteById(x.t, id);
+    if (s) addToDay(x.t, s);
+  }
 });
 $("today-start").addEventListener("click", () => {
   const t = curTour();
@@ -4429,7 +4717,7 @@ function renderTour() {
     const n = d.ended ? (d.nDone || 0) : d.done.length;
     const dur = d.ended ? `, ${fmtMin((Date.parse(d.ended) - Date.parse(d.started)) / 1000)}` : "";
     return `<li class="row"><button type="button" class="site-row" data-dayview="${d.n}"><span class="n">J${d.n}</span><span class="txt">${esc(fmtDay(d.started))}${d.ended ? "" : ", en cours"}
-      <small>${plural(n, "arrêt traité", "arrêts traités")} sur ${d.order.length}${dur}${d.paceMin ? `, ${d.paceMin} min par arrêt` : ""}</small></span>${ic("chev")}</button></li>`;
+      <small>${plural(n, "arrêt traité", "arrêts traités")} sur ${d.order.length}${dur}</small></span>${ic("chev")}</button></li>`;
   }).join("")}</ul>`;
 
   // Arrêts restants (ordre du circuit)

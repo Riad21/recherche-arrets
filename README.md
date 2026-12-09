@@ -43,10 +43,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   alertes « À vérifier » (code absent, code à plus de 150 m des coordonnées, position déduite, doublon, ligne vide)
 - Trois onglets : « Aujourd'hui » (la journée proposée, prête dès l'import : heure de retour, « Commencer par », filtre
   « Travaux », « À charger », carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier
-  arrêt, l'ordre à la main et retirer / ajouter les arrêts les plus proches), « Bon » (calendrier prévu avec sa carte, à
+  arrêt, l'ordre à la main et retirer des arrêts, « Ajouter des arrêts »), « Bon » (calendrier prévu avec sa carte, à
   vérifier, à refaire, journées, réglages repliés) et « Recherche »
-- « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Réordonner depuis ma position »
-  fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. La ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
+- « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Recalculer depuis ma position »
+  fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. Les arrêts ajoutés ou retirés à la main
+  restent ajoutés ou retirés quand on change ce choix (« Revenir à la proposition de l'application » efface tout). La ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
   choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto ». Sous les villes,
   le coût du choix par rapport à « Auto » (journées, minutes de route sur tout le bon). « Auto » essaie la boucle la plus
   courte et chaque ville en premier, et garde le moins de journées puis le moins de route (idée « et si… ? » reprise
@@ -61,6 +62,13 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   quantités de la journée par type de travaux
 - Ordre à la main dans « Modifier la journée » : « Monter », « Descendre », « En premier », puis « Revenir à l'ordre
   automatique »
+- « Ajouter des arrêts » (écran du jour, journée en cours, « Modifier la journée ») : tous les arrêts restants du bon, les
+  plus proches de la journée d'abord, filtre par ville et recherche (nom, commune, code). L'arrêt ajouté se place là où il
+  rallonge le moins le trajet (insertion la moins chère ; pendant la journée, après l'arrêt en cours), puis se déplace à la
+  main. Aussi « Ajouter à la journée » dans la fiche d'un arrêt et dans la bulle d'une épingle de la carte
+- Journée lancée : « Modifier la suite » (Monter, Descendre, En premier qui en fait l'arrêt en cours, Retirer qui le remet
+  dans le bon, « Revenir à l'ordre automatique » à partir de l'arrêt en cours, « Recalculer depuis ma position ») ; bouton
+  texte « Accueil » pour revenir à l'écran du jour, la journée restant en cours
 - Urgences (annoncées par SMS ou par téléphone) : « Marquer urgent » dans la fiche d'un arrêt du bon, ou « Ajouter en
   urgence » depuis la recherche pour un arrêt hors du bon (avec la description du travail). L'arrêt passe en tête de la
   prochaine journée, ou juste après l'arrêt en cours si la journée est commencée ; étiquette « Urgent » dans les listes.
@@ -95,7 +103,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Plusieurs jours : matrice des temps de trajet OSRM calculée une fois (par blocs de 50 sur 50 au-delà de 100 points),
   grand circuit dépôt → arrêts → dépôt (plus proche voisin + 2-opt + déplacement de segments), découpé en journées
   remplies dans l'ordre (chacune prend le plus d'arrêts que ses horaires permettent, la dernière reçoit le reste ; le
-  « split » au moins de journées reste en garde-fou) selon le temps moyen par arrêt, mesuré à chaque fin de journée.
+  « split » au moins de journées reste en garde-fou) selon le temps prévu sur place de chaque arrêt : 5 min pour se garer,
+  accéder et contrôler, plus ses travaux restants (vitre 15 min, plexi 10, fond de cadre 5, sérigraphie 5 avec sa
+  fourniture, cadre horaire 15, tête de poteau ou connecteurs 20, autres 10, d'après le libellé de la prestation). C'est
+  une estimation, plus apprise des journées passées (le froid, le vent ou le type d'abri changent trop les temps) : la
+  journée proposée se corrige en retirant ou en ajoutant des arrêts.
   Pendant l'optimisation, passer d'une ville à une autre coûte 10 min de plus (`TOWN_PENALTY`) : les arrêts d'une ville
   restent ensemble au lieu d'être coupés sur plusieurs journées (cas de Fos-sur-Mer, traversée deux fois à cause du
   cul-de-sac de Port-Saint-Louis) ; les temps affichés restent les vrais temps de route

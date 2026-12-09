@@ -29,6 +29,11 @@ premier », « Descendre », retour à l'ordre automatique) ; arrêts urgents (f
 écran d'arrêt « Arrêt terminé » / « Pas tout fait » / « Faire plus tard », question « Tout a été fait ? », raisons ; voix
 (lecture automatique, couper le son, transcription) ; Street View ; « Réordonner depuis ma position » ; journée terminée
 (carte sur « Aujourd'hui », détail avec carte, historique, compte rendu en texte et CSV).
+V3.8 : temps prévu selon les travaux (5 min par arrêt, plus vitre 15, plexi 10, fond de cadre 5…), plus appris des journées
+passées ; « Ajouter des arrêts » (tous les arrêts restants, filtre par ville, recherche, insertion la moins chère) avant et
+pendant la journée, depuis la fiche et depuis une bulle de la carte ; « Commencer par » garde les arrêts ajoutés à la main ;
+« Modifier la suite » d'une journée lancée (Monter, Descendre, En premier, Retirer, ordre automatique, depuis ma position) ;
+bouton texte « Accueil ».
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -374,8 +379,19 @@ def run(p, engine):
     page.fill('#hours-body [data-day="1"][data-k="e"]', "09:00")
     page.click("#dlg-hours button.ok")
     page.wait_for_function("document.getElementById('hours-label').textContent.includes('0 h–9 h')", timeout=5000)
-    page.fill("#stop-min", "20")
-    page.press("#stop-min", "Tab")
+    svc_hint = page.inner_text("#svc-hint")
+    check(f"{tag} : temps prévu expliqué (5 min par arrêt plus les travaux), plus de rythme à saisir", page.locator("#stop-min").count() == 0
+          and svc_hint.startswith("Temps prévu sur place : 5 min par arrêt, plus les travaux") and "retirant ou en ajoutant des arrêts" in svc_hint, svc_hint[:90])
+    sv = page.evaluate("""() => { const t = curTour(), by = n => t.sites.find(s => s.name.startsWith(n)), m = s => siteSvc(t, s) / 60;
+        const L = ["7.1 AB vitre de fond pleine", "7.2.3 Changement vitre face arrière ou latérale HUT", "5.14 Plexi poteau", "6.2 AB fond de CH PVC",
+                   "6.5 AB Cadre Horaire 800x1000", "13.1 Pose de sérigraphies", "4.3 Changement de la tête entière sur poteau (500*500)", "5.15 Porte poteau",
+                   "8.10 Changement connecteurs spécifique Nem Flex led 3", "1.1 Nettoyage vitre", "4.5 Pose affiche"];
+        return { bdc: L.map(x => taskMin(x, false)), serigraphie: [taskMin("12.1 sérigraphies 500x500", true), taskMin("12.1 sérigraphies 500x500", false)],
+                 gare: m(by("Gare Rout")), campeou: m(by("Camp")), stade: m(by("Stade Essai")), moulin: m(by("Jean Moulin")), foin: m(by("Foin")) }; }""")
+    check(f"{tag} : temps par travail (vitre 15, plexi 10, fond 5, cadre horaire 15, sérigraphie 5 avec sa fourniture, tête 20…)",
+          sv["bdc"] == [15, 15, 10, 5, 15, 5, 20, 10, 20, 5, 5] and sv["serigraphie"] == [0, 5], json.dumps(sv["bdc"]))
+    check(f"{tag} : temps prévu d'un arrêt = 5 min + ses travaux (gare routière 20, Campéou 35, plexi x2 25, sans travaux 5)",
+          [sv["gare"], sv["campeou"], sv["stade"], sv["moulin"], sv["foin"]] == [20, 35, 25, 5, 10], json.dumps(sv, ensure_ascii=False))
     check(f"{tag} : bouton technique (recalcul des trajets) rangé dans les réglages", page.evaluate("!!document.getElementById('plan-btn').closest('#settings-box')"))
 
     # 5. Temps de trajet calculés tout seuls (pas de bouton à toucher)
@@ -440,13 +456,13 @@ def run(p, engine):
         // dépôt, a, b, c, d, dépôt (budget 100) : couper après b coûte le moins de route, mais la journée 1 peut prendre a, b et c
         const D = { Da: 10, Db: 10, Dc: 40, Dd: 40, ab: 10, ac: 45, ad: 50, bc: 40, bd: 45, cd: 10 }, n = ["D", "a", "b", "c", "d", "D"];
         const m = n.map(x => n.map(y => x === y ? 0 : (D[x + y] ?? D[y + x])));
-        return splitDays([1, 2, 3, 4], m, [100, 100], 0).map(d => d.length);
+        return splitDays([1, 2, 3, 4], m, [100, 100], [0, 0, 0, 0, 0, 0]).map(d => d.length);
     }""")
     check(f"{tag} : journées remplies dans l'ordre (cas qui donnait une 1re journée presque vide)", split == [3, 1], str(split))
     full = page.evaluate("""() => {
-        const t = curTour(), p = computePlan(t), byId = new Map(t.sites.map(s => [s.id, s])), svc = t.cfg.stopMin * 60, dep = getDepot();
+        const t = curTour(), p = computePlan(t), byId = new Map(t.sites.map(s => [s.id, s])), dep = getDepot();
         const cost = ids => { const pts = [dep, ...ids.map(id => byId.get(id)), dep], { dur } = costMatrix(t, pts);
-            let c = ids.length * svc; for (let k = 0; k + 1 < pts.length; k++) c += dur[k][k + 1]; return c; };
+            let c = ids.reduce((a, id) => a + siteSvc(t, byId.get(id)), 0); for (let k = 0; k + 1 < pts.length; k++) c += dur[k][k + 1]; return c; };
         return { jours: p.days.map(d => d.length), plein: p.days.slice(0, -1).every((d, i) => cost([...d, p.days[i + 1][0]]) > p.budgets[i]) };
     }""")
     check(f"{tag} : chaque journée prend le plus d'arrêts possible", full["plein"] and len(full["jours"]) >= 2, str(full["jours"]))
@@ -616,6 +632,87 @@ def run(p, engine):
     toggle_urgent(imag["id"])
     check(f"{tag} : rappel retiré avec l'urgence", page.is_hidden("#today-nopos"))
 
+    # 7f. V3.8 : « Ajouter des arrêts » (tous les arrêts restants, filtre par ville, recherche), gardés par « Commencer par » ;
+    # « Ajouter à la journée » depuis la fiche et depuis la bulle d'une épingle
+    cand_js = """() => { const t = curTour(), sel = new Set(ensureDraft(t).sel);
+        return plannable(t).filter(s => !sel.has(s.id)).map(s => ({ id: s.id, name: s.name, commune: s.commune })); }"""
+    cand = page.evaluate(cand_js)
+    if len(cand) < 3:                                                     # journée presque pleine : en retirer quelques-uns
+        page.click("#today-edit")
+        page.wait_for_selector("#today-editor:not([hidden])")
+        while len(cand) < 3 and page.locator("#edit-list [data-rm]").count() > 1:
+            n_e = page.locator("#edit-list [data-rm]").count()
+            page.locator("#edit-list [data-rm]").last.click()
+            page.wait_for_function(f"document.querySelectorAll('#edit-list [data-rm]').length === {n_e - 1}", timeout=5000)
+            cand = page.evaluate(cand_js)
+        page.click("#edit-done")
+        page.wait_for_selector("#today-card:not([hidden])")
+    page.click("#today-add")
+    page.wait_for_selector("#dlg-add[open]")
+    audit(page, "ajouter des arrêts", a11y)
+    towns = page.eval_on_selector_all("#add-towns .chip", "els => els.map(e => e.dataset.town)")
+    n_all = page.locator("#add-list [data-addstop]").count()
+    target = cand[0]
+    page.click(f"#add-towns .chip[data-town={json.dumps(target['commune'])}]")
+    in_town = page.evaluate("""() => [...document.querySelectorAll('#add-list li[data-site]')].map(li => siteById(curTour(), li.dataset.site).commune)""")
+    page.fill("#add-q", target["name"][:5])
+    found = page.eval_on_selector_all("#add-list li[data-site]", "els => els.map(e => e.dataset.site)")
+    check(f"{tag} : « Ajouter des arrêts » : tous les arrêts restants, filtre par ville, recherche par nom", towns[0] == "" and n_all == len(cand) >= 3
+          and set(in_town) == {target["commune"]} and target["id"] in found, f"{len(cand)} arrêts, {len(towns) - 1} villes")
+    page.locator(f"#add-list li[data-site={json.dumps(target['id'])}] [data-addstop]").click()
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('ajouté à la journée')", timeout=5000)
+    at = page.inner_text("#toast-msg")
+    page.click("#add-done")
+    page.wait_for_function("!document.getElementById('dlg-add').open")
+    day1 = page.eval_on_selector_all("#today-list li", "els => els.map(e => e.dataset.site)")
+    check(f"{tag} : arrêt ajouté à la journée proposée, place annoncée", target["id"] in day1 and ("en position" in at or "en premier" in at), at)
+    page.click("#city-row [data-city='Istres']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"Istres\"]').getAttribute('aria-pressed') === 'true'")
+    day2 = page.eval_on_selector_all("#today-list li", "els => els.map(e => e.dataset.site)")
+    check(f"{tag} : « Commencer par » une ville garde l'arrêt ajouté à la main", target["id"] in day2
+          and target["id"] in (store(page)["tours"][0]["draft"].get("added") or []))
+    page.click("#city-row [data-city='']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"\"]').getAttribute('aria-pressed') === 'true'")
+
+    cand2 = cand[1]
+    page.click("#tab-tour")
+    page.wait_for_selector("#tour-body:not([hidden])")
+    page.evaluate("document.getElementById('rest-sum').closest('details').open = true")
+    page.click(f"#rest-list .site-row[data-site={json.dumps(cand2['id'])}]")
+    page.wait_for_selector("#dlg-site[open]")
+    lbl = page.inner_text("#site-addday") if page.is_visible("#site-addday") else ""
+    page.click("#site-addday")
+    page.wait_for_timeout(150)
+    ft, sst = page.inner_text("#toast-msg"), page.inner_text("#site-state")
+    check(f"{tag} : fiche : « Ajouter à la journée » (sans passer par « Urgent »)", lbl == "Ajouter à la journée" and "ajouté à la journée" in ft
+          and page.is_hidden("#site-addday") and sst.startswith("Prévu"), f"{cand2['name']} : {sst}")
+    page.click("#site-close")
+    page.wait_for_function("!document.getElementById('dlg-site').open")
+    cand3 = cand[2]
+    page.click("#plan-map-box .map-open")                                 # carte du bon en plein écran : bulles des épingles
+    page.wait_for_selector("#dlg-map[open]")
+    page.wait_for_function("MAPS.full && document.querySelectorAll('#map-full .map-dot, #map-full .map-pin').length > 0", timeout=10000)
+    for _ in range(6):
+        page.evaluate(f"""() => {{ const s = siteById(curTour(), {json.dumps(cand3['id'])});
+            MAPS.full.group.eachLayer(l => {{ if (l.getLatLng && l.getPopup && l.getPopup()) {{ const q = l.getLatLng(); if (Math.abs(q.lat - s.lat) < 1e-7 && Math.abs(q.lng - s.lon) < 1e-7) l.openPopup(); }} }}); }}""")
+        try:
+            page.wait_for_selector("#map-full .leaflet-popup [data-popadd]", timeout=1500)
+            break
+        except Exception:
+            pass
+    page.click("#map-full .leaflet-popup [data-popadd]")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('ajouté à la journée')", timeout=5000)
+    try:
+        page.wait_for_function("!document.querySelector('#map-full .leaflet-popup')", timeout=3000)     # fermeture animée
+    except Exception:
+        pass
+    pop_sel, pop_open = cand3["id"] in store(page)["tours"][0]["draft"]["sel"], page.locator("#map-full .leaflet-popup").count()
+    check(f"{tag} : bulle d'une épingle : « Ajouter à la journée »", pop_sel and pop_open == 0, f"{cand3['name']} : dans la journée {pop_sel}, bulles ouvertes {pop_open}")
+    page.click("#map-close")
+    page.wait_for_function("!document.getElementById('dlg-map').open")
+    page.click("#tab-today")
+    page.wait_for_selector("#today-card:not([hidden])")
+
     foin = next(x for x in t["sites"] if "Foin" in x["name"])
     page.click("#today-edit")
     page.wait_for_selector("#today-editor:not([hidden])")
@@ -674,6 +771,8 @@ def run(p, engine):
         return { lecture: sp.hidden ? '' : sp.textContent, voix: document.getElementById('run-voice').getAttribute('aria-pressed'),
                  sv: (document.querySelector('#now-pos a.sv') || {}).href || '', gm: !!document.querySelector('#now-pos a.gm'),
                  wz: !!document.querySelector('#now-pos a.wz'), ll: s.lat + ',' + s.lon }; }""")
+    check(f"{tag} : bouton texte « Accueil » pour quitter l'écran de la journée", page.inner_text("#run-exit").strip() == "Accueil"
+          and page.is_visible("#run-edit") and page.is_visible("#run-add"))
     check(f"{tag} : arrêt lu à voix haute dès l'ouverture (transcription affichée)", vs["voix"] == "true" and vs["lecture"].startswith("Lecture : « Arrêt 1 sur")
           and "Foin" in vs["lecture"] and "Travaux :" in vs["lecture"], vs["lecture"][:140])
     vp = re.search(r"map_action=pano&viewpoint=(-?[\d.]+),(-?[\d.]+)$", vs["sv"])
@@ -788,12 +887,14 @@ def run(p, engine):
     check(f"{tag} : statuts déduits (fait / non fait + motif + commentaire)", len(faits) == 1 and nf and nf[0]["motif"] == "piece" and nf[0]["comment"] == "pièce à commander",
           f"{len(faits)} fait, {len(nf)} non fait")
     if n_day >= 3:
-        page.evaluate("document.getElementById('now-more').open = true")
-        page.click("#now-reorder")
+        page.click("#run-edit")
+        page.wait_for_selector("#dlg-suite[open]")
+        page.click("#suite-reorder")
         page.wait_for_function("/réordonnés|moins de deux/.test(document.getElementById('toast-msg').textContent)", timeout=15000)
         ro = page.inner_text("#toast-msg")
-        check(f"{tag} : « Réordonner depuis ma position » : arrêts restants recalculés depuis la position", "réordonnés depuis la position actuelle" in ro, ro)
-        page.evaluate("document.getElementById('now-more').open = false")
+        check(f"{tag} : « Recalculer depuis ma position » (dans « Modifier la suite ») : arrêts restants recalculés", "réordonnés depuis la position actuelle" in ro, ro)
+        page.click("#suite-done")
+        page.wait_for_function("!document.getElementById('dlg-suite').open")
         guard(page)
     gp = page.evaluate("""async () => {
         // près de l'arrêt, nettement loin, position trop imprécise, écart du même ordre que la précision
@@ -888,6 +989,48 @@ def run(p, engine):
         check(f"{tag} : urgence pendant la journée : juste après l'arrêt en cours", "juste après l'arrêt en cours" in ut2 and nx[:1] == [out_ids[0]]
               and "Urgent" in page.inner_text("#run-next li[data-site]"), ut2)
 
+    # 11c. « Modifier la suite » : Descendre, En premier, Retirer ; « Ajouter des arrêts » pendant la journée (après l'arrêt en cours)
+    guard(page)
+    page.click("#run-edit")
+    page.wait_for_selector("#dlg-suite[open]")
+    audit(page, "modifier la suite", a11y)
+    suite = lambda: page.eval_on_selector_all("#suite-list li[data-site]", "els => els.map(e => e.dataset.site)")
+    rows0 = suite()
+    if len(rows0) >= 3:
+        page.locator("#suite-list li[data-site]").first.locator('[data-mv="down"]').click()
+        rows1 = suite()
+        page.locator("#suite-list li[data-site]").last.locator('[data-mv="top"]').click()
+        rows2 = suite()
+        cur_after = page.evaluate("(() => { const t = curTour(); return currentSite(t, curDay(t)).id; })()")
+        check(f"{tag} : « Modifier la suite » : Descendre, En premier (l'arrêt choisi devient l'arrêt en cours)", rows1[:2] == [rows0[1], rows0[0]]
+              and rows2[0] == rows1[-1] and cur_after == rows2[0] and "En cours" in page.inner_text("#suite-list li[data-site]"), f"{len(rows0)} arrêts")
+        rm_id = rows2[-1]
+        page.locator(f"#suite-list li[data-site={json.dumps(rm_id)}] [data-rm]").click()
+        page.wait_for_timeout(150)
+        rt, rows3 = page.inner_text("#toast-msg"), suite()
+        rm_site = page.evaluate(f"(() => {{ const t = curTour(), s = siteById(t, {json.dumps(rm_id)}); return {{ name: s.name, done: !!s.done, inDay: curDay(t).order.includes(s.id) }}; }})()")
+        check(f"{tag} : « Retirer » : l'arrêt quitte la journée et reste dans le bon", rm_id not in rows3 and len(rows3) == len(rows2) - 1
+              and "retiré de la journée" in rt and not rm_site["done"] and not rm_site["inDay"], rt)
+        page.click("#suite-add")
+        page.wait_for_selector("#dlg-add[open]")
+        add_title = page.inner_text("#add-title")
+        page.fill("#add-q", rm_site["name"])
+        page.locator(f"#add-list li[data-site={json.dumps(rm_id)}] [data-addstop]").click()
+        page.wait_for_function("document.getElementById('toast-msg').textContent.includes('ajouté à la journée en cours')", timeout=5000)
+        at2 = page.inner_text("#toast-msg")
+        page.click("#add-done")
+        page.wait_for_function("!document.getElementById('dlg-add').open")
+        rows4 = suite()
+        check(f"{tag} : « Ajouter des arrêts » pendant la journée : inséré après l'arrêt en cours, là où il rallonge le moins",
+              add_title == "Ajouter à la journée en cours" and rm_id in rows4 and rows4.index(rm_id) >= 1 and rows4[0] == rows3[0], at2)
+        if page.is_visible("#suite-auto"):
+            page.click("#suite-auto")
+            page.wait_for_timeout(150)
+            check(f"{tag} : « Revenir à l'ordre automatique » : l'arrêt en cours reste en tête", suite()[0] == rows4[0]
+                  and "Suite recalculée" in page.inner_text("#toast-msg"))
+    page.click("#suite-done")
+    page.wait_for_function("!document.getElementById('dlg-suite').open")
+
     # 11b. « Annuler la journée » (confirmation), puis « Rétablir » : tout revient comme avant
     guard(page)
     before = store(page)["tours"][0]
@@ -911,7 +1054,7 @@ def run(p, engine):
     page.wait_for_selector("#dlg-endday[open]")
     page.click('#dlg-endday button[value="end"]')
     page.wait_for_function("document.getElementById('finish-title').textContent.includes('terminée')")
-    check(f"{tag} : écran de fin : rentrer au dépôt", page.locator("#depot-actions a.wz").count() == 1)
+    check(f"{tag} : écran de fin : rentrer au dépôt", page.locator("#depot-actions a.wz").count() == 1 and page.is_hidden("#run-edit-box"))
     fs = page.inner_text("#finish-summary")
     check(f"{tag} : écran de fin : bilan (faits, pas tout fait, reportés, durée)", bool(re.match(r"\d+ arrêts? faits?, 1 pas tout fait", fs)) and "Durée" in fs, fs)
     audit(page, "fin de journée", a11y)
