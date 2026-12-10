@@ -1085,7 +1085,7 @@ if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
 }
 
 function log(evenement, data = {}) {
-  if (!LOG_URL) return;
+  if (!LOG_URL || navigator.webdriver) return;     // navigateur piloté (tests automatiques) : rien n'est envoyé
   const body = JSON.stringify({
     evenement, horodatage_client: new Date().toISOString(),
     appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v" + APP_VERSION,
@@ -1218,7 +1218,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.8.3";
+const APP_VERSION = "3.8.4";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;

@@ -1176,8 +1176,10 @@ def run(p, engine):
 
     body = page.inner_text("body")
     check(f"{tag} : aucun emoji dans l'interface", not EMOJI.search(body))
-    check(f"{tag} : journal d'utilisation actif (envois vers Google Sheets, bloqués pendant les tests) et signalé à l'écran",
-          len(sent_log) > 5 and page.is_visible("#foot-log"), f"{len(sent_log)} envois")
+    jr = page.evaluate("({ url: LOG_URL, robot: navigator.webdriver })")
+    check(f"{tag} : journal d'utilisation branché (Google Sheets), muet pendant les tests, signalé à l'écran",
+          jr["url"].startswith("https://script.google.com/macros/s/") and (not jr["robot"] or not sent_log) and page.is_visible("#foot-log"),
+          f"{len(sent_log)} envois pendant les tests")
     src = page.evaluate("document.documentElement.outerHTML")
     check(f"{tag} : aucun « · » ni « × » dans l'application (page et code)", "·" not in src and "×" not in src,
           ", ".join(sorted({src[max(0, m.start() - 20):m.start() + 5] for m in re.finditer("[·×]", src)}))[:160])

@@ -294,7 +294,7 @@
 
 <footer>
   <div id="liste"></div>
-  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM</div>
+  <div id="foot">Riad DRAOUI · Données RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) + © contributeurs OpenStreetMap (ODbL) · Itinéraires : OSRM<br>Journal d'utilisation (appareil, recherches, arrêts consultés, sans position GPS) envoyé à l'auteur pour améliorer l'application.</div>
   <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
 </footer>
 
@@ -331,7 +331,7 @@
 const MAX_GROUPS = 40;
 
 // ---------------------------------------------------------------- journal (Google Sheets)
-const LOG_URL = "";   // URL de l'application Web Apps Script ; vide = journal désactivé
+const LOG_URL = "https://script.google.com/macros/s/AKfycbwCaI3KFn5fAUmHfap3nKCuw-GFZgSHRUcGLsnmnqYxW1xX9A_EBPTd4QLngM5VYIPAug/exec";   // Apps Script (Google Sheets de Riad) ; vide = journal désactivé
 const SESSION_ID = Math.random().toString(36).slice(2, 10);
 const DEVICE_ID = (() => {
   try {
@@ -378,10 +378,10 @@ if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
 }
 
 function log(evenement, data = {}) {
-  if (!LOG_URL) return;
+  if (!LOG_URL || navigator.webdriver) return;     // navigateur piloté (tests automatiques) : rien n'est envoyé
   const body = JSON.stringify({
     evenement, horodatage_client: new Date().toISOString(),
-    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v2",
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v2.2.1",
     hors_ligne: navigator.onLine ? "non" : "oui",
     ...DEVICE, ...data,
   });

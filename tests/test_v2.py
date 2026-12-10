@@ -59,6 +59,7 @@ def run(p, engine):
     print(f"== {engine} ({device})", flush=True)
     browser = getattr(p, engine).launch()
     ctx = browser.new_context(**p.devices[device])
+    ctx.route("https://script.google.com/**", lambda r: r.abort())      # les tests n'écrivent pas dans le journal réel
     ctx.set_default_timeout(15000)
     ctx.route("**/router.project-osrm.org/**", fake_osrm)
     page = ctx.new_page()
@@ -151,6 +152,7 @@ def run_ios_margin(p):
     """App installée sur iPhone (navigator.standalone) : le contenu descend sous la zone floue."""
     browser = p.webkit.launch()
     ctx = browser.new_context(**p.devices["iPhone 13 Pro"])
+    ctx.route("https://script.google.com/**", lambda r: r.abort())      # les tests n'écrivent pas dans le journal réel
     ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true })")
     page = ctx.new_page()
     page.goto(URL)
@@ -165,6 +167,7 @@ def run_update(p, engine):
     device, tag = DEVICES[engine]
     browser = getattr(p, engine).launch()
     ctx = browser.new_context(**p.devices[device])
+    ctx.route("https://script.google.com/**", lambda r: r.abort())      # les tests n'écrivent pas dans le journal réel
     ctx.set_default_timeout(15000)
     page = ctx.new_page()
     page.goto(URL)
