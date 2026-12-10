@@ -1,31 +1,31 @@
 Installing dependencies...
 Switching to root user to install dependencies...
 Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
 Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
 Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
 Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
-Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
 Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
-Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [989 kB]
-Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [219 kB]
-Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [473 kB]
-Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [159 kB]
-Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
-Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
-Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
-Get:15 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [205 kB]
-Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
-Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [190 kB]
-Get:17 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
-Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [828 kB]
+Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [206 kB]
+Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+Get:9 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [191 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [991 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [475 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [160 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [829 kB]
 Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [181 kB]
-Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [285 kB]
-Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [102 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [287 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [103 kB]
 Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [680 kB]
 Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [141 kB]
 Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
 Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
-Fetched 5776 kB in 0s (12.5 MB/s)
+Fetched 5786 kB in 0s (14.2 MB/s)
 Reading package lists...
 Reading package lists...
 Building dependency tree...
@@ -200,7 +200,7 @@ The following packages will be upgraded:
   icu-devtools libasound2-data libasound2t64 libcups2t64 libdbus-1-3
   libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libevent-core-2.1-7t64
   libgbm1 libgl1-mesa-dri libglx-mesa0 libicu-dev libicu78 mesa-libgallium
-21 upgraded, 186 newly installed, 0 to remove and 119 not upgraded.
+21 upgraded, 186 newly installed, 0 to remove and 128 not upgraded.
 Need to get 177 MB of archives.
 After this operation, 440 MB of additional disk space will be used.
 Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
@@ -310,7 +310,7 @@ Get:104 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libv4l-0t64
 Get:105 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libwavpack1 amd64 5.9.0-1 [94.2 kB]
 Get:106 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-common all 3.6.6-1ubuntu0.3 [9690 B]
 Get:107 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libsoup-3.0-0 amd64 3.6.6-1ubuntu0.3 [295 kB]
-Get:108 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-good amd64 1.28.2-2ubuntu0.6 [2322 kB]
+Get:108 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-good amd64 1.28.2-2ubuntu0.7 [2324 kB]
 Get:109 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libgstreamer-plugins-extra1.0-0 amd64 1.28.2-1ubuntu1.3 [514 kB]
 Get:110 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 gstreamer1.0-plugins-extra amd64 1.28.2-1ubuntu1.3 [270 kB]
 Get:111 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libicu-dev amd64 78.2-2ubuntu1.1 [12.6 MB]
@@ -411,7 +411,7 @@ Get:205 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsbc1 amd
 Get:206 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-aacenc0 amd64 0.1.3-3build1 [73.4 kB]
 Get:207 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-amrwbenc0 amd64 0.1.3-2build2 [80.3 kB]
 Get:208 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 gstreamer1.0-plugins-bad amd64 1.28.2-1ubuntu1.3 [3093 kB]
-Fetched 177 MB in 2s (86.6 MB/s)
+Fetched 177 MB in 1min 45s (1690 kB/s)
 Selecting previously unselected package fonts-ipafont-gothic.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
 Preparing to unpack .../000-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
@@ -722,8 +722,8 @@ Selecting previously unselected package libsoup-3.0-0:amd64.
 Preparing to unpack .../105-libsoup-3.0-0_3.6.6-1ubuntu0.3_amd64v3.deb ...
 Unpacking libsoup-3.0-0:amd64 (3.6.6-1ubuntu0.3) ...
 Selecting previously unselected package gstreamer1.0-plugins-good:amd64.
-Preparing to unpack .../106-gstreamer1.0-plugins-good_1.28.2-2ubuntu0.6_amd64v3.deb ...
-Unpacking gstreamer1.0-plugins-good:amd64 (1.28.2-2ubuntu0.6) ...
+Preparing to unpack .../106-gstreamer1.0-plugins-good_1.28.2-2ubuntu0.7_amd64v3.deb ...
+Unpacking gstreamer1.0-plugins-good:amd64 (1.28.2-2ubuntu0.7) ...
 Selecting previously unselected package libgstreamer-plugins-extra1.0-0:amd64.
 Preparing to unpack .../107-libgstreamer-plugins-extra1.0-0_1.28.2-1ubuntu1.3_amd64v3.deb ...
 Unpacking libgstreamer-plugins-extra1.0-0:amd64 (1.28.2-1ubuntu1.3) ...
@@ -1229,7 +1229,7 @@ Setting up libgtk-4-1:amd64 (4.22.4+ds-0ubuntu0.2) ...
 Setting up glib-networking:amd64 (2.80.1-1build2) ...
 Setting up libsoup-3.0-0:amd64 (3.6.6-1ubuntu0.3) ...
 Setting up libgssdp-1.6-0:amd64 (1.6.4-5) ...
-Setting up gstreamer1.0-plugins-good:amd64 (1.28.2-2ubuntu0.6) ...
+Setting up gstreamer1.0-plugins-good:amd64 (1.28.2-2ubuntu0.7) ...
 Setting up libgupnp-1.6-0:amd64 (1.6.9-4) ...
 Setting up libgupnp-igd-1.6-0:amd64 (1.6.0-5) ...
 Setting up gstreamer1.0-plugins-extra:amd64 (1.28.2-1ubuntu1.3) ...

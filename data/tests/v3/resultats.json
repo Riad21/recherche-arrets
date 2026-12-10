@@ -97,7 +97,7 @@
  {
   "test": "android : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
   "ok": true,
-  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le mer. 9 déc.). L'importe"
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le jeu. 10 déc.). L'import"
  },
  {
   "test": "android : onglet Bon, progression 0/14",
@@ -237,7 +237,7 @@
  {
   "test": "android : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée",
   "ok": true,
-  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu jeudi 10 décembre\", \"lignes\": 1, \"maps\": 1}"
+  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu vendredi 11 décembre\", \"lignes\": 1, \"maps\": 1}"
  },
  {
   "test": "android : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
@@ -292,7 +292,7 @@
  {
   "test": "android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
   "ok": true,
-  "detail": "8 arrêts, 1 trajet(s), 12 tuile(s)"
+  "detail": "8 arrêts, 2 trajet(s), 12 tuile(s)"
  },
  {
   "test": "android : carte en plein écran (arrêt touché → nom et tâches)",
@@ -307,7 +307,7 @@
  {
   "test": "android : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxgnfhten0wl\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 21 h 37.\"}"
+  "detail": "{\"from\": true, \"premier\": \"mxi05yasn9is\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 20 h 21.\"}"
  },
  {
   "test": "android : « Un arrêt » : l'arrêt choisi passe en premier",
@@ -382,7 +382,7 @@
  {
   "test": "android : fiche : « Ajouter à la journée » (sans passer par « Urgent »)",
   "ok": true,
-  "detail": "Campéou : Prévu jeudi 10 décembre"
+  "detail": "Campéou : Prévu vendredi 11 décembre"
  },
  {
   "test": "android : bulle d'une épingle : « Ajouter à la journée »",
@@ -422,7 +422,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 34 (pause non comptée), fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 6 h 18 (pause non comptée), fin prévue 9 h"
  },
  {
   "test": "android : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -637,22 +637,22 @@
  {
   "test": "android : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 21 h 37 à 21 h 37. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 20 h 21 à 20 h 21. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "android : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 21 h 37 à 21 h 37 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 20 h 21 à 20 h 21 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "android : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, mercredi 9 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 21 h 37 à 21 h 37"
+  "detail": "Journée 1, jeudi 10 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 20 h 21 à 20 h 21"
  },
  {
   "test": "android : texte du compte rendu, prêt à coller dans un message",
   "ok": true,
-  "detail": "bon synthetique, journée 1 du mercredi 9 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, c"
+  "detail": "bon synthetique, journée 1 du jeudi 10 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, com"
  },
  {
   "test": "android : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée",
@@ -662,12 +662,12 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide, ra3_mx_mxgnfhzmp3s9"
+  "detail": "ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_mx_mxi05yfwpgbp, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide"
  },
  {
   "test": "android : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.8.1"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.8.2"
  },
  {
   "test": "android : hors ligne, journée et liste disponibles",
@@ -807,7 +807,7 @@
  {
   "test": "ios : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
   "ok": true,
-  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le mer. 9 déc.). L'importe"
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le jeu. 10 déc.). L'import"
  },
  {
   "test": "ios : onglet Bon, progression 0/14",
@@ -947,7 +947,7 @@
  {
   "test": "ios : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée",
   "ok": true,
-  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu jeudi 10 décembre\", \"lignes\": 1, \"maps\": 1}"
+  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu vendredi 11 décembre\", \"lignes\": 1, \"maps\": 1}"
  },
  {
   "test": "ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
@@ -1017,7 +1017,7 @@
  {
   "test": "ios : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxgng40zn8hg\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 21 h 38.\"}"
+  "detail": "{\"from\": true, \"premier\": \"mxi06k9xn2uc\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 20 h 22.\"}"
  },
  {
   "test": "ios : « Un arrêt » : l'arrêt choisi passe en premier",
@@ -1092,7 +1092,7 @@
  {
   "test": "ios : fiche : « Ajouter à la journée » (sans passer par « Urgent »)",
   "ok": true,
-  "detail": "Campéou : Prévu jeudi 10 décembre"
+  "detail": "Campéou : Prévu vendredi 11 décembre"
  },
  {
   "test": "ios : bulle d'une épingle : « Ajouter à la journée »",
@@ -1132,7 +1132,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 7 h 35 (pause non comptée), fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 6 h 19 (pause non comptée), fin prévue 9 h"
  },
  {
   "test": "ios : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -1347,22 +1347,22 @@
  {
   "test": "ios : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 21 h 38 à 21 h 38. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 20 h 22 à 20 h 22. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "ios : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 21 h 38 à 21 h 38 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 20 h 22 à 20 h 22 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "ios : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, mercredi 9 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 21 h 38 à 21 h 38"
+  "detail": "Journée 1, jeudi 10 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 20 h 22 à 20 h 22"
  },
  {
   "test": "ios : texte du compte rendu, prêt à coller dans un message",
   "ok": true,
-  "detail": "bon synthetique, journée 1 du mercredi 9 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, c"
+  "detail": "bon synthetique, journée 1 du jeudi 10 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, com"
  },
  {
   "test": "ios : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée",
@@ -1372,12 +1372,12 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_mx_mxgng47rp8o4, ra3_voix, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_voix, ra3_depot, ra3_trajets, ra3_mx_mxi06kf3pvla, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
   "ok": true,
-  "detail": "arrets-v3-data, arrets-v3-shell-3.8.1"
+  "detail": "arrets-v3-data, arrets-v3-shell-3.8.2"
  },
  {
   "test": "ios : hors ligne, journée et liste disponibles",
