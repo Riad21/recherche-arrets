@@ -1,0 +1,20 @@
+Copyright (c) 2026 Riad DRAOUI. Tous droits réservés.
+
+Ce dépôt et l'application « Tournées et arrêts de bus » (code source, interface,
+textes, scripts et tests) sont la propriété de Riad DRAOUI.
+
+Aucune licence n'est accordée. Toute reproduction, modification, distribution,
+intégration dans un autre produit ou utilisation commerciale, totale ou
+partielle, est interdite sans l'accord écrit de l'auteur.
+
+Sont permis : la consultation du code sur GitHub, et l'utilisation de
+l'application publiée (https://riad21.github.io/recherche-arrets/) pour un usage
+personnel ou pour l'évaluer.
+
+Les éléments de tiers restent soumis à leur propre licence :
+- données de transport RTCM, Mistral, Zou! (transport.data.gouv.fr) : Licence Ouverte ;
+- données OpenStreetMap : ODbL ;
+- Plan IGN : Licence Ouverte ;
+- bibliothèque Leaflet (v3/vendor/leaflet) : licence BSD-2-Clause.
+
+Contact : Riad DRAOUI.

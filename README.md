@@ -132,3 +132,8 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   fois (numérotée, avec son trajet), les autres arrêts en gris : 7 couleurs de journées se confondraient
 - Tests : `tests/test_v3.py` (bon de commande synthétique) servis par `tests/server_v3.py` (OSRM `table` et `route` simulés
   et tuiles neutres sur la même origine, ce qui marche aussi avec WebKit), résultats dans `data/tests/v3/`
+
+## Licence
+
+Tous droits réservés, Riad DRAOUI (voir le fichier LICENSE). Le code peut être consulté et l'application publiée utilisée ;
+toute reproduction, modification ou utilisation commerciale demande l'accord écrit de l'auteur.

@@ -783,7 +783,7 @@
 
 <footer>
   <div id="liste"></div>
-  <div id="foot"><p class="foot-by">Conception et développement : Riad DRAOUI</p><p>Données : RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) et contributeurs OpenStreetMap (ODbL). Itinéraires : OSRM (© OpenStreetMap). Cartes : Leaflet, Plan IGN (© IGN, Licence Ouverte).</p></div>
+  <div id="foot"><p class="foot-by">Conception et développement : Riad DRAOUI, © 2026, tous droits réservés</p><p id="foot-log" hidden>Journal d'utilisation (appareil, écrans et boutons utilisés, arrêts consultés, sans position GPS) envoyé à l'auteur pour améliorer l'application.</p><p>Données : RTCM, Mistral, Zou! (transport.data.gouv.fr, Licence Ouverte) et contributeurs OpenStreetMap (ODbL). Itinéraires : OSRM (© OpenStreetMap). Cartes : Leaflet, Plan IGN (© IGN, Licence Ouverte).</p></div>
   <button type="button" class="ghost" id="install" hidden>Installer l'application</button>
 </footer>
 
@@ -1088,7 +1088,7 @@ function log(evenement, data = {}) {
   if (!LOG_URL) return;
   const body = JSON.stringify({
     evenement, horodatage_client: new Date().toISOString(),
-    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v3",
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v" + APP_VERSION,
     hors_ligne: navigator.onLine ? "non" : "oui",
     ...DEVICE, ...data,
   });
@@ -1218,7 +1218,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.8.1";
+const APP_VERSION = "3.8.2";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1446,6 +1446,7 @@ $("install").addEventListener("click", async () => {
   finally { btn.removeAttribute("aria-disabled"); }
 });
 window.addEventListener("appinstalled", () => { $("install").hidden = true; log("installation"); });
+if (LOG_URL) $("foot-log").hidden = false;      // le journal est signalé dès qu'il est actif
 
 // ---------------------------------------------------------------- quais du réseau (pour rapprocher le bon de commande)
 let NET = [], NET_CODE = new Map(), NET_GRID = new Map();
