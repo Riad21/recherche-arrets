@@ -1038,7 +1038,7 @@
 const MAX_GROUPS = 40;
 
 // ---------------------------------------------------------------- journal (Google Sheets)
-const LOG_URL = "";   // URL de l'application Web Apps Script ; vide = journal désactivé
+const LOG_URL = "https://script.google.com/macros/s/AKfycbwCaI3KFn5fAUmHfap3nKCuw-GFZgSHRUcGLsnmnqYxW1xX9A_EBPTd4QLngM5VYIPAug/exec";   // Apps Script (Google Sheets de Riad) ; vide = journal désactivé
 const SESSION_ID = Math.random().toString(36).slice(2, 10);
 const DEVICE_ID = (() => {
   try {
@@ -1218,7 +1218,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.8.2";
+const APP_VERSION = "3.8.3";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;

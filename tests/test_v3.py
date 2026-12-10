@@ -182,6 +182,9 @@ def run(p, engine):
     kw = {"executable_path": CHROME} if (CHROME and engine == "chromium") else {}
     browser = getattr(p, engine).launch(**kw)
     ctx = browser.new_context(**p.devices[device])
+    ctx.route("https://script.google.com/**", lambda r: r.abort())        # les tests n'écrivent pas dans le journal réel
+    sent_log = []
+    ctx.on("request", lambda r: sent_log.append(r.url) if r.url.startswith("https://script.google.com/") else None)
     ctx.set_default_timeout(15000)
     ctx.route("**/router.project-osrm.org/**", lambda r: r.abort())          # jamais le serveur public pendant les tests
     ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); "
@@ -1173,6 +1176,8 @@ def run(p, engine):
 
     body = page.inner_text("body")
     check(f"{tag} : aucun emoji dans l'interface", not EMOJI.search(body))
+    check(f"{tag} : journal d'utilisation actif (envois vers Google Sheets, bloqués pendant les tests) et signalé à l'écran",
+          len(sent_log) > 5 and page.is_visible("#foot-log"), f"{len(sent_log)} envois")
     src = page.evaluate("document.documentElement.outerHTML")
     check(f"{tag} : aucun « · » ni « × » dans l'application (page et code)", "·" not in src and "×" not in src,
           ", ".join(sorted({src[max(0, m.start() - 20):m.start() + 5] for m in re.finditer("[·×]", src)}))[:160])
