@@ -292,7 +292,7 @@
  {
   "test": "android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
   "ok": true,
-  "detail": "8 arrêts, 2 trajet(s), 12 tuile(s)"
+  "detail": "8 arrêts, 1 trajet(s), 12 tuile(s)"
  },
  {
   "test": "android : carte en plein écran (arrêt touché → nom et tâches)",
@@ -307,7 +307,7 @@
  {
   "test": "android : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxj7yjg4nfvo\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 16 h 47.\"}"
+  "detail": "{\"from\": true, \"premier\": \"mxj8a9hfn2xy\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 16 h 56.\"}"
  },
  {
   "test": "android : « Un arrêt » : l'arrêt choisi passe en premier",
@@ -422,7 +422,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 2 h 44 (pause non comptée), fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 2 h 53 (pause non comptée), fin prévue 9 h"
  },
  {
   "test": "android : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -512,7 +512,7 @@
  {
   "test": "android : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés",
   "ok": true,
-  "detail": "Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 19 (pause non compté"
+  "detail": "Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 28 (pause non compté"
  },
  {
   "test": "android : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
@@ -637,17 +637,17 @@
  {
   "test": "android : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 47 à 16 h 47. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 56 à 16 h 57. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "android : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 16 h 47 à 16 h 47 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 16 h 56 à 16 h 57 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "android : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, vendredi 11 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 16 h 47 à 16 h 47"
+  "detail": "Journée 1, vendredi 11 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 16 h 56 à 16 h 57"
  },
  {
   "test": "android : texte du compte rendu, prêt à coller dans un message",
@@ -687,7 +687,7 @@
  {
   "test": "android : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant",
   "ok": true,
-  "detail": "[\"Refaire aujourd'hui\", 'Fait le ven. 11 déc. à 16 h 47'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
+  "detail": "[\"Refaire aujourd'hui\", 'Fait le ven. 11 déc. à 16 h 57'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
  },
  {
   "test": "android : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
@@ -722,7 +722,7 @@
  {
   "test": "android : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien",
   "ok": true,
-  "detail": "1 arrêt éloigné remis dans le bon : Aimé Césaire. 1 arrêt dans la suite, retour au dépôt vers 19 h 01 (pause non comptée), fin prévue 17 h 03."
+  "detail": "1 arrêt éloigné remis dans le bon : Aimé Césaire. 1 arrêt dans la suite, retour au dépôt vers 19 h 10 (pause non comptée), fin prévue 17 h 12."
  },
  {
   "test": "android : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours",
@@ -747,7 +747,7 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide, ra3_mx_mxj7yjlmpkl1"
+  "detail": "ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_mx_mxj8a9mbpwaq, ra3_tours, ra3_device, ra3_guide"
  },
  {
   "test": "android : caches propres à la V3",
@@ -1107,7 +1107,7 @@
  {
   "test": "ios : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxj7zf2an784\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 16 h 48.\"}"
+  "detail": "{\"from\": true, \"premier\": \"mxj8b09nnnuv\", \"temps\": \"Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19\", \"cout\": \"Ordre calculé depuis la position relevée à 16 h 57.\"}"
  },
  {
   "test": "ios : « Un arrêt » : l'arrêt choisi passe en premier",
@@ -1222,7 +1222,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour au dépôt estimé vers 2 h 45 (pause non comptée), fin prévue 9 h"
+  "detail": "Retour au dépôt estimé vers 2 h 54 (pause non comptée), fin prévue 9 h"
  },
  {
   "test": "ios : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -1312,7 +1312,7 @@
  {
   "test": "ios : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés",
   "ok": true,
-  "detail": "Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 20 (pause non compté"
+  "detail": "Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 29 (pause non compté"
  },
  {
   "test": "ios : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
@@ -1437,17 +1437,17 @@
  {
   "test": "ios : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 48 à 16 h 48. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 57 à 16 h 57. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "ios : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 16 h 48 à 16 h 48 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 16 h 57 à 16 h 57 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "ios : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, vendredi 11 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 16 h 48 à 16 h 48"
+  "detail": "Journée 1, vendredi 11 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 16 h 57 à 16 h 57"
  },
  {
   "test": "ios : texte du compte rendu, prêt à coller dans un message",
@@ -1487,11 +1487,116 @@
  {
   "test": "ios : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant",
   "ok": true,
-  "detail": "[\"Refaire aujourd'hui\", 'Fait le ven. 11 déc. à 16 h 48'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
+  "detail": "[\"Refaire aujourd'hui\", 'Fait le ven. 11 déc. à 16 h 57'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
  },
  {
-  "test": "webkit : test interrompu",
-  "ok": false,
-  "detail": "Page.wait_for_function: Timeout 8000ms exceeded."
+  "test": "ios : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
+  "ok": true,
+  "detail": "Position trop imprécise | Précision actuelle : 80 m, il faut | Position actuelle : précision 8 m. Choisir le mobilier qui se trouve ici. | Position de « Campéou » corrigée : déplacée de 111 m."
+ },
+ {
+  "test": "ios : position corrigée : signalée dans la fiche et le compte rendu",
+  "ok": true,
+  "detail": "aits : Stade Méano (déjà fait le ven. 11 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée."
+ },
+ {
+  "test": "ios : arrêt à plusieurs mobiliers : choix obligatoire, seul le mobilier choisi est déplacé",
+  "ok": true,
+  "detail": "3 mobiliers, déplacés [1]"
+ },
+ {
+  "test": "ios : « Ajouter des arrêts » : arrêt déjà dans la journée signalé ; arrêt du réseau hors du bon ajouté avec son travail",
+  "ok": true,
+  "detail": "« Aimé Césaire » (hors du bon) ajouté à la journée en cours, en position 7 sur 7."
+ },
+ {
+  "test": "ios : « Créer un arrêt à ma position » : nom obligatoire, arrêt en cours, compte rendu (ligne ajoutée sur place)",
+  "ok": true,
+  "detail": "Arrêt « Arrêt test créé » créé à la position actuelle : c'est l'arrêt en cours."
+ },
+ {
+  "test": "ios : « Refaire la suite depuis ma position » : l'arrêt du bon où l'on se trouve passe en premier, après les urgences (Appliquer)",
+  "ok": true,
+  "detail": "1 arrêt proche ajouté : Aimé Césaire. 6 arrêts éloignés remis dans le bon : Arrêt test créé, Stade Essai, Jean Moulin et 3 autres. 2 arrêts dans la suite, retou"
+ },
+ {
+  "test": "ios : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien",
+  "ok": true,
+  "detail": "1 arrêt éloigné remis dans le bon : Aimé Césaire. 1 arrêt dans la suite, retour au dépôt vers 19 h 11 (pause non comptée), fin prévue 17 h 12."
+ },
+ {
+  "test": "ios : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours",
+  "ok": true,
+  "detail": "« Palouquin » ajouté avant la suite. Arrêt en cours : Palouquin."
+ },
+ {
+  "test": "ios : « Ignorer » : la proposition disparaît et n'est plus refaite ce jour-là",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : journée 2 terminée : compte rendu avec « Refaits » et « Positions corrigées sur place »",
+  "ok": true,
+  "detail": "bon synthetique, journée 2 du vendredi 11 décembre | 2 arrêts faits, 2 reportés. | Reportés : Palouquin, Aimé Césaire. | Refaits : Stade Méano (déjà fait le ven. 11 déc.). | Positions corrigées sur place : Campéou (22426"
+ },
+ {
+  "test": "ios : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée",
+  "ok": true,
+  "detail": "True : Urgence ajoutée en tête de la prochaine journée : Cougnaou : 1 | Cougnaou Urgent | Bouc-Bel-Air | Vitre cassée à remplacer"
+ },
+ {
+  "test": "ios : clés de stockage propres à la V3",
+  "ok": true,
+  "detail": "ra3_osrm, ra3_voix, ra3_depot, ra3_trajets, ra3_tuiles, ra3_tours, ra3_guide, ra3_mx_mxj8b0dtpa48, ra3_horaires, ra3_device"
+ },
+ {
+  "test": "ios : caches propres à la V3",
+  "ok": true,
+  "detail": "arrets-v3-data, arrets-v3-shell-3.9.0"
+ },
+ {
+  "test": "ios : hors ligne, journée et liste disponibles",
+  "ok": true,
+  "detail": "bon synthetique : 4 arrêts faits sur 14, environ 1 journée restante"
+ },
+ {
+  "test": "ios : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : aucun emoji dans l'interface",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : journal d'utilisation branché (Google Sheets), muet pendant les tests, signalé à l'écran",
+  "ok": true,
+  "detail": "0 envois pendant les tests"
+ },
+ {
+  "test": "ios : aucun « · » ni « × » dans l'application (page et code)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : aucun tutoiement à l'écran",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : boutons et champs nommés pour VoiceOver / TalkBack (23 écrans)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : contraste du texte suffisant (WCAG AA, 23 écrans)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "ios : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
  }
 ]
