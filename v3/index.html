@@ -3037,10 +3037,13 @@ $("run").addEventListener("click", async e => {
 const FIX_ACC = 25;
 let FIX_WAIT = 15000;                        // attente maximale d'une position précise (ms)
 const POS_FLAGS = new Set(["sans_pos", "pos_reseau", "code_loin", "pos_code", "pos_nom", "choix", "code_absent", "pos_manuel"]);
-function precisePosition(maxWait = FIX_WAIT) {  // meilleure position obtenue en quelques secondes ; arrêt dès 25 m de précision
+function precisePosition(maxWait = FIX_WAIT) {  // position récente et précise ; arrêt dès 25 m de précision, sinon la meilleure obtenue
   return new Promise(resolve => {
-    if (!navigator.geolocation) return resolve(null);
-    let best = null, id = null, over = false, timer = null;
+    // position suivie à l'instant par l'écran de la journée (relevé de moins de 5 s) : déjà précise, elle suffit
+    const live = RUN_POS && RUN_POS.acc != null && Date.now() - RUN_POS.at < 5000 ? { lat: RUN_POS.lat, lon: RUN_POS.lon, acc: RUN_POS.acc } : null;
+    if (live && live.acc <= FIX_ACC) return resolve(live);
+    if (!navigator.geolocation) return resolve(live);
+    let best = live, id = null, over = false, timer = null;
     const finish = () => { if (over) return; over = true; clearTimeout(timer); if (id != null) navigator.geolocation.clearWatch(id); resolve(best); };
     timer = setTimeout(finish, maxWait);
     id = navigator.geolocation.watchPosition(p => {
