@@ -2,30 +2,30 @@ Installing dependencies...
 Switching to root user to install dependencies...
 Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
-Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
 Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
 Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
 Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
-Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [206 kB]
-Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [990 kB]
-Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
-Get:17 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [191 kB]
-Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
-Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [475 kB]
-Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [160 kB]
-Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
-Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
-Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
-Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
-Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [829 kB]
-Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [181 kB]
-Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [287 kB]
-Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [103 kB]
-Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [680 kB]
-Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [141 kB]
-Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
-Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
-Fetched 5787 kB in 1s (11.4 MB/s)
+Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+Get:23 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [836 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [182 kB]
+Get:24 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+Get:25 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [197 kB]
+Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [287 kB]
+Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [103 kB]
+Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+Fetched 5819 kB in 0s (15.6 MB/s)
 Reading package lists...
 Reading package lists...
 Building dependency tree...
@@ -200,7 +200,7 @@ The following packages will be upgraded:
   icu-devtools libasound2-data libasound2t64 libcups2t64 libdbus-1-3
   libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libevent-core-2.1-7t64
   libgbm1 libgl1-mesa-dri libglx-mesa0 libicu-dev libicu78 mesa-libgallium
-21 upgraded, 186 newly installed, 0 to remove and 133 not upgraded.
+21 upgraded, 186 newly installed, 0 to remove and 144 not upgraded.
 Need to get 177 MB of archives.
 After this operation, 440 MB of additional disk space will be used.
 Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
@@ -323,7 +323,7 @@ Get:117 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavif
 Get:118 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libavtp0 amd64 0.2.0-2build1 [6596 B]
 Get:119 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libcairo-script-interpreter2 amd64 1.18.4-3 [61.4 kB]
 Get:120 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libcpuinfo0 amd64 0.0~git20250905.877328f-1 [23.8 kB]
-Get:121 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 libcups2t64 amd64 2.4.16-1ubuntu1.5 [272 kB]
+Get:121 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 libcups2t64 amd64 2.4.16-1ubuntu1.6 [272 kB]
 Get:122 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libdc1394-25 amd64 2.2.6-6 [101 kB]
 Get:123 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libde265-0 amd64 1.0.16-1build1 [177 kB]
 Get:124 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libdecor-0-0 amd64 0.2.5-1 [16.5 kB]
@@ -411,7 +411,7 @@ Get:205 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 libsbc1 amd
 Get:206 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-aacenc0 amd64 0.1.3-3build1 [73.4 kB]
 Get:207 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libvo-amrwbenc0 amd64 0.1.3-2build2 [80.3 kB]
 Get:208 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 gstreamer1.0-plugins-bad amd64 1.28.2-1ubuntu1.3 [3093 kB]
-Fetched 177 MB in 2s (81.5 MB/s)
+Fetched 177 MB in 3s (50.7 MB/s)
 Selecting previously unselected package fonts-ipafont-gothic.
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
 Preparing to unpack .../000-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
@@ -757,8 +757,8 @@ Unpacking libcairo-script-interpreter2:amd64 (1.18.4-3) ...
 Selecting previously unselected package libcpuinfo0:amd64.
 Preparing to unpack .../118-libcpuinfo0_0.0~git20250905.877328f-1_amd64v3.deb ...
 Unpacking libcpuinfo0:amd64 (0.0~git20250905.877328f-1) ...
-Preparing to unpack .../119-libcups2t64_2.4.16-1ubuntu1.5_amd64v3.deb ...
-Unpacking libcups2t64:amd64 (2.4.16-1ubuntu1.5) over (2.4.16-1ubuntu1.3) ...
+Preparing to unpack .../119-libcups2t64_2.4.16-1ubuntu1.6_amd64v3.deb ...
+Unpacking libcups2t64:amd64 (2.4.16-1ubuntu1.6) over (2.4.16-1ubuntu1.3) ...
 Selecting previously unselected package libdc1394-25:amd64.
 Preparing to unpack .../120-libdc1394-25_2.2.6-6_amd64v3.deb ...
 Unpacking libdc1394-25:amd64 (2.2.6-6) ...
@@ -1140,7 +1140,7 @@ update-alternatives: using /usr/share/sounds/sf2/TimGM6mb.sf2 to provide /usr/sh
 Setting up libdrm-common (2.4.134-3~ubuntu0.26.04.1) ...
 Setting up libyuv0:amd64 (0.0.1922.20260106-1) ...
 Setting up libicu-dev:amd64 (78.2-2ubuntu1.1) ...
-Setting up libcups2t64:amd64 (2.4.16-1ubuntu1.5) ...
+Setting up libcups2t64:amd64 (2.4.16-1ubuntu1.6) ...
 Setting up libtensorflow-lite2.14.1:amd64 (2.14.1+dfsg-3build1) ...
 Setting up libopenmpt0t64:amd64 (0.8.4-1) ...
 Setting up dbus-bin (1.16.2-2ubuntu4.1) ...
@@ -1253,19 +1253,19 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-Downloading WebKit 27.2 (playwright webkit v2388) from https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2388/webkit-ubuntu-26.04.zip
-|                                                                                |   0% of 94.2 MiB
-|■■■■■■■■                                                                        |  10% of 94.2 MiB
-|■■■■■■■■■■■■■■■■                                                                |  20% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 94.2 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 94.2 MiB
-WebKit 27.2 (playwright webkit v2388) downloaded to /home/runner/.cache/ms-playwright/webkit-2388
+Downloading WebKit 27.2 (playwright webkit v2405) from https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2405/webkit-ubuntu-26.04.zip
+|                                                                                |   0% of 99.9 MiB
+|■■■■■■■■                                                                        |  10% of 99.9 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 99.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 99.9 MiB
+WebKit 27.2 (playwright webkit v2405) downloaded to /home/runner/.cache/ms-playwright/webkit-2405
 Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
 |                                                                                |   0% of 2.2 MiB
 |■■■■■■■■                                                                        |  10% of 2.2 MiB
@@ -1279,29 +1279,29 @@ Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dba
 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
 FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
-Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-linux64.zip
-|                                                                                |   0% of 199.3 MiB
-|■■■■■■■■                                                                        |  10% of 199.3 MiB
-|■■■■■■■■■■■■■■■■                                                                |  20% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 199.3 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 199.3 MiB
-Chrome for Testing 159.0.8154.6 (playwright chromium v1255) downloaded to /home/runner/.cache/ms-playwright/chromium-1255
-Downloading Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip
-|                                                                                |   0% of 125.7 MiB
-|■■■■■■■■                                                                        |  10% of 125.7 MiB
-|■■■■■■■■■■■■■■■■                                                                |  20% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 125.7 MiB
-|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 125.7 MiB
-Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1255
+Downloading Chrome for Testing 160.0.8195.19 (playwright chromium v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-linux64.zip
+|                                                                                |   0% of 206.2 MiB
+|■■■■■■■■                                                                        |  10% of 206.2 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 206.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 206.2 MiB
+Chrome for Testing 160.0.8195.19 (playwright chromium v1259) downloaded to /home/runner/.cache/ms-playwright/chromium-1259
+Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) from https://cdn.playwright.dev/builds/cft/160.0.8195.19/linux64/chrome-headless-shell-linux64.zip
+|                                                                                |   0% of 131.1 MiB
+|■■■■■■■■                                                                        |  10% of 131.1 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.1 MiB
+Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1259
