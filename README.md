@@ -45,8 +45,8 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   « Travaux », « À charger », carte de la journée, les 3 premiers arrêts, « Modifier la journée » pour les heures, le premier
   arrêt, l'ordre à la main, retirer des arrêts et en ajouter), « Bon » (calendrier prévu avec sa carte, à
   vérifier, à refaire, journées, réglages repliés) et « Recherche »
-- « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Recalculer depuis ma position »
-  fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. Les arrêts ajoutés ou retirés à la main
+- « Commencer par » : Auto, « Ma position » (la journée part de la position relevée ; « Refaire la suite depuis ma
+  position » fait de même pendant la journée), une ville, ou « Un arrêt » choisi en premier. Les arrêts ajoutés ou retirés à la main
   restent ajoutés ou retirés quand on change ce choix (« Revenir à la proposition de l'application » efface tout). La ville choisie passe en premier dans tout le bon (on en sort par l'arrêt le plus proche du reste),
   choix gardé dans le bon (`cfg.startCity`) jusqu'à ce que la ville soit finie, puis retour à « Auto ». Sous les villes,
   le coût du choix par rapport à « Auto » (journées, minutes de route sur tout le bon). « Auto » essaie la boucle la plus
@@ -63,12 +63,38 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Ordre à la main dans « Modifier la journée » : « Monter », « Descendre », « En premier », puis « Revenir à l'ordre
   automatique »
 - Ajouter des arrêts, dans « Modifier la journée » (avant et pendant la journée) : tous les arrêts restants du bon, les
-  plus proches de la journée d'abord, filtre par ville et recherche (nom, commune, code). L'arrêt ajouté se place là où il
-  rallonge le moins le trajet (insertion la moins chère ; pendant la journée, après l'arrêt en cours), puis se déplace à la
-  main. Aussi « Ajouter à la journée » dans la fiche d'un arrêt et dans la bulle d'une épingle de la carte
+  plus proches d'abord (de la position actuelle pendant la journée si la localisation est autorisée, sinon de l'arrêt en
+  cours ; de la journée proposée avant), filtre par ville et recherche (nom, commune, code). L'arrêt ajouté se place là où
+  il rallonge le moins le trajet (insertion la moins chère ; pendant la journée, après l'arrêt en cours), puis se déplace à
+  la main. Aussi « Ajouter à la journée » dans la fiche d'un arrêt et dans la bulle d'une épingle de la carte.
+  En cherchant, la même fenêtre montre aussi : les arrêts déjà dans la journée (pour ne pas les chercher ailleurs), les
+  arrêts déjà faits (« Refaire »), les arrêts du réseau hors du bon (« Ajouter » demande le travail à faire : prestation du
+  bon ou « Autre »). Pendant la journée, « Arrêt introuvable : créer un arrêt à ma position » (nom, travail ; précision GPS
+  de 25 m exigée) : l'arrêt créé devient l'arrêt en cours
+- « Refaire aujourd'hui » (V3.9) : un arrêt validé un autre jour (porte changée le lendemain, par exemple) revient dans la
+  journée, depuis sa fiche ou « Refaire » dans la recherche. Les cases restent cochées : cocher ce qui est fait en plus ou
+  « Ajouter un travail ». Sur place (moins de 150 m), il devient l'arrêt en cours, sinon il passe juste après ; sans journée
+  lancée, il va dans la prochaine journée. L'état du passage précédent est gardé (`passes`) : la journée d'origine reste
+  juste, chaque journée ne compte que les cases cochées ce jour-là, « Annuler » (10 s) ou « Annuler la journée » le
+  remettent fait comme avant ; une fois revalidé, il prend la date et la journée du jour
 - Journée lancée : « Modifier la journée » (Monter, Descendre, En premier qui en fait l'arrêt en cours, Retirer qui le remet
-  dans le bon, « Revenir à l'ordre automatique » à partir de l'arrêt en cours, « Recalculer depuis ma position ») ; bouton
-  texte « Accueil » pour revenir à l'écran du jour, la journée restant en cours
+  dans le bon, « Revenir à l'ordre automatique » à partir de l'arrêt en cours) ; bouton texte « Accueil » pour revenir à
+  l'écran du jour, la journée restant en cours
+- « Refaire la suite depuis ma position » (V3.9, dans « Modifier la journée ») : tous les arrêts restants du bon, pas
+  seulement ceux du jour, les plus proches de la position d'abord, tant que la journée le permet (heure de fin moins la
+  pause, gardée comme marge) ; les urgences restent en tête, l'arrêt où l'on se trouve (150 m) passe en premier. Résumé
+  avant tout changement (arrêts proches ajoutés, arrêts éloignés remis dans le bon, heure de retour) : « Appliquer »,
+  « Réordonner seulement » (garder les arrêts prévus) ou « Annuler » ; « Annuler » aussi pendant 10 s après
+- Proposition (V3.9) : après chaque arrêt validé, si le prochain arrêt est à plus de 1 km (ou s'il n'y en a plus) et que des
+  arrêts du bon prévus un autre jour sont à moins de 500 m, une carte les propose au-dessus de l'arrêt en cours
+  (« Ajouter » un par un, « Tout ajouter », « Ignorer » qui ne les repropose plus ce jour-là). Les arrêts ajoutés passent
+  avant la suite, là où ils rallongent le moins le trajet
+- Position corrigée sur place (V3.9) : « Corriger la position ici » sur l'écran de l'arrêt et pour chaque mobilier de la
+  fiche (« Enregistrer la position ici » s'il n'en a pas, aussi dans « À vérifier »). Précision GPS de 25 m exigée (sinon
+  « Réessayer »), distance annoncée avant de déplacer, choix du mobilier quand l'arrêt en a plusieurs, rien ne change si la
+  position est déjà juste (à moins de 10 m ou de la précision). Les alertes de position de la ligne disparaissent ; la
+  fiche, le compte rendu de la journée (« Positions corrigées sur place ») et la colonne CSV « Position corrigée sur place »
+  le signalent ; « Annuler » pendant 10 s
 - Urgences (annoncées par SMS ou par téléphone) : « Marquer urgent » dans la fiche d'un arrêt du bon, ou « Ajouter en
   urgence » depuis la recherche pour un arrêt hors du bon (avec la description du travail). L'arrêt passe en tête de la
   prochaine journée, ou juste après l'arrêt en cours si la journée est commencée ; étiquette « Urgent » dans les listes.
@@ -79,7 +105,8 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   « Tout a été fait ? » (« Oui, tout est fait » coche tout), puis « Ce qui n'a pas été fait » : une raison en gros bouton
   (pièce manquante, accès impossible, déjà fait, autre raison) et un commentaire pour le chef. « Maintenant » sur un arrêt
   suivant recalcule la suite à partir de lui.
-  « Autres quais » de l'arrêt (réseau, < 150 m) et « Tâche en plus » pour ajouter une tâche. Carte de la journée en
+  « Ajouter un travail » sous la liste des travaux (un travail fait en plus, à choisir dans les prestations du bon pour
+  qu'il compte dans sa colonne, ou « Autre ») ; « Autres quais » de l'arrêt (réseau, < 150 m) dans « Plus ». Carte de la journée en
   cours : arrêt en cours en vert, la suite numérotée, arrêts faits en gris, point bleu de la position (si la localisation
   est autorisée, demandée au démarrage de la journée), « Ma position », plein écran. Google Maps, Waze et Street View
   (voir l'arrêt et l'endroit avant d'y aller)
@@ -116,9 +143,11 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
 - Dépôt par défaut : dépôt Urbanéo de La Seyne-sur-Mer (43.1165564, 5.8559871), modifiable
 - Journée terminée : carte en haut d'« Aujourd'hui » (bilan faits / pas tout faits / reportés, horaires, à refaire),
   détail de la journée (carte des arrêts par état, travaux faits, liste des arrêts) et « Journées réalisées » pour tout le bon
-- Compte rendu : résumé de la journée en texte, prêt à coller dans un message, et fichier CSV (une ligne par ligne du bon :
-  unités faites par prestation, statut, motif, commentaire, date de passage, journée, ajouts sur place), envoyés ensemble par
-  la feuille de partage du téléphone ; sinon résumé copié et CSV téléchargé
+- Compte rendu : résumé de la journée en texte, prêt à coller dans un message (pas tout faits, reportés, refaits, positions
+  corrigées sur place, travaux faits ce jour-là, ajouts compris), et fichier CSV (une ligne par ligne du bon : unités faites
+  par prestation, statut, motif, commentaire, date de passage, journée ou journées pour un arrêt refait « J1, J2 », ajouts
+  sur place, position retenue, position corrigée sur place), envoyés ensemble par la feuille de partage du téléphone ;
+  sinon résumé copié et CSV téléchargé
 - Barre d'état iOS 26/27 : pas de `apple-mobile-web-app-status-bar-style` (avec `black-translucent`, iOS garde un flou blanc
   au-dessus de la page) ; WebKit remplit alors la barre d'état avec la couleur de l'en-tête fixe. Le réglage est lu à
   l'installation : supprimer l'icône de l'écran d'accueil et la rajouter

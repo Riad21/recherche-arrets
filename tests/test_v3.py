@@ -35,6 +35,11 @@ pendant la journée, depuis la fiche et depuis une bulle de la carte ; « Commen
 « Modifier la journée » une fois lancée (Monter, Descendre, En premier, Retirer, ordre automatique, depuis ma position) ;
 bouton texte « Accueil ». V3.8.1 : « Ajouter des arrêts » rangé dans « Modifier la journée », bouton « Travaux non faits »,
 « ? » bien rond, barre d'actions de l'arrêt dans la bordure de la carte.
+V3.9 (journée 2) : « Ajouter un travail » sous les travaux ; « Refaire aujourd'hui » un arrêt fait la veille (recherche et
+fiche, cases gardées, journée d'origine intacte, rien compté deux fois, « J1, J2 » dans le CSV, « Annuler ») ; position d'un
+mobilier corrigée sur place (précision exigée, choix du mobilier, compte rendu) ; arrêt hors du bon et arrêt créé à ma position
+depuis « Ajouter des arrêts » ; « Refaire la suite depuis ma position » (Appliquer, Réordonner seulement, Annuler) ; proposition
+des arrêts du bon tout près quand le prochain arrêt est loin (« Ajouter », « Ignorer »).
 Code de sortie 1 en cas d'échec.
 """
 import json
@@ -43,6 +48,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -900,10 +906,22 @@ def run(p, engine):
     if n_day >= 3:
         page.click("#run-edit")
         page.wait_for_selector("#dlg-suite[open]")
-        page.click("#suite-reorder")
-        page.wait_for_function("/réordonnés|moins de deux/.test(document.getElementById('toast-msg').textContent)", timeout=15000)
+        sr_lbl = page.inner_text("#suite-reorder").strip()
+        page.click("#suite-reorder")                                        # V3.9 : résumé avant de changer la journée
+        page.wait_for_function("""document.getElementById('dlg-confirm').open
+            || /plus proches|réordonnés|moins de deux/.test(document.getElementById('toast-msg').textContent)""", timeout=15000)
+        sm = ""
+        if page.locator("#dlg-confirm[open]").count():
+            sm = page.inner_text("#dlg-confirm-title") + " | " + page.inner_text("#dlg-confirm-text") + " | " + \
+                " / ".join(page.inner_text(x) for x in ("#cf-ok", "#cf-alt", "#cf-back"))
+            audit(page, "refaire la suite depuis ma position", a11y)
+            page.screenshot(path=str(OUT / f"{engine}_9e_suite.png"))
+            page.click("#cf-alt")                                           # « Réordonner seulement » : la journée garde ses arrêts
+            page.wait_for_function("/réordonnés|moins de deux/.test(document.getElementById('toast-msg').textContent)", timeout=15000)
         ro = page.inner_text("#toast-msg")
-        check(f"{tag} : « Recalculer depuis ma position » (dans « Modifier la journée ») : arrêts restants recalculés", "réordonnés depuis la position actuelle" in ro, ro)
+        check(f"{tag} : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés",
+              sr_lbl == "Refaire la suite depuis ma position" and ("réordonnés depuis la position actuelle" in ro or "déjà les plus proches" in ro)
+              and (not sm or ("dans la suite, retour au dépôt vers" in sm and sm.endswith("Appliquer / Réordonner seulement / Annuler"))), (sm or ro)[:200])
         page.click("#suite-done")
         page.wait_for_function("!document.getElementById('dlg-suite').open")
         guard(page)
@@ -1130,6 +1148,325 @@ def run(p, engine):
     rt = page.evaluate("reportText(curTour(), curTour().days[0])")
     check(f"{tag} : texte du compte rendu, prêt à coller dans un message", rt.startswith("bon synthetique, journée 1 du ") and "Pas tout fait à Foin de Craux (Istres) : " in rt
           and "raison : pièce manquante" in rt and "commentaire : « pièce à commander »" in rt and not TU.search(rt), rt.replace("\n", " | ")[:220])
+
+    # 12d. V3.9, journée 2 : « Ajouter un travail » sous les travaux ; « Refaire aujourd'hui » un arrêt fait en journée 1 (cases gardées,
+    # historique juste, rien compté deux fois) ; position d'un mobilier corrigée sur place (précision exigée, choix du mobilier) ;
+    # arrêt hors du bon et arrêt créé à ma position depuis « Ajouter des arrêts » ; suite refaite depuis ma position ; proposition
+    # des arrêts du bon tout près quand le prochain arrêt est loin
+    ctx.grant_permissions(["geolocation"])
+
+    def put_me(lat, lon, acc=10):              # position émulée du téléphone et position suivie par l'application
+        ctx.set_geolocation({"latitude": lat, "longitude": lon, "accuracy": acc})
+        page.evaluate(f"RUN_POS = {{ lat: {lat}, lon: {lon}, acc: {acc}, at: Date.now() }}; RUN_POS_AT = Date.now();")
+
+    plain = lambda x: unicodedata.normalize("NFD", x).encode("ascii", "ignore").decode().lower()
+
+    def toast_has(txt, timeout=8000):
+        page.wait_for_function(f"document.getElementById('toast-msg').textContent.includes({json.dumps(txt)})", timeout=timeout)
+        return page.inner_text("#toast-msg")
+
+    js_site = lambda sid: page.evaluate(f"""(() => {{ const t = curTour(), s = siteById(t, {json.dumps(sid)}), d = curDay(t);
+        return {{ id: s.id, name: s.name, done: !!s.done, day: s.day, lat: s.lat, lon: s.lon, passes: (s.passes || []).map(p => p.day),
+                  inDay: !!(d && d.order.includes(s.id)), cur: !!(d && currentSite(t, d) && currentSite(t, d).id === s.id),
+                  lines: linesOf(t, s).map(L => ({{ id: L.id, lat: L.lat, lon: L.lon, posFix: L.posFix || null, flags: L.flags.map(f => f.k),
+                                                    done: L.tasks.map(x => x.done.filter(Boolean).length) }})) }}; }})()""")
+    j1 = page.evaluate("""(() => { const t = curTour(), r = dayReport(t, t.days[0]);
+        return { full: r.full.filter(s => s.lat != null).map(s => s.id), done: r.done.length, rows: JSON.stringify(r.rows) }; })()""")
+    page.evaluate("FIX_WAIT = 1500")
+    page.click("#today-start")
+    page.wait_for_selector("#run:not([hidden])")
+    page.evaluate("(() => { const t = curTour(), d = curDay(t); d.e = minutesNow() + 300; d.p = 0; saveStore(); renderRun(); })()")
+    guard(page)
+    ab = page.evaluate("""() => { const b = document.getElementById('now-addtask'), m = document.getElementById('now-more');
+        return { txt: b.textContent.trim(), vis: !!(b.offsetWidth && b.offsetHeight), inMore: !!b.closest('#now-more'), more: m.open,
+                 sum: m.querySelector('summary').textContent.trim() }; }""")
+    page.screenshot(path=str(OUT / f"{engine}_9_arret.png"), full_page=True)
+    check(f"{tag} : « Ajouter un travail » sous la liste des travaux (plus dans « Plus »)", ab["txt"] == "Ajouter un travail" and ab["vis"]
+          and not ab["inMore"] and not ab["more"] and "tâche" not in ab["sum"], json.dumps(ab, ensure_ascii=False))
+
+    # « Refaire aujourd'hui » depuis « Ajouter des arrêts » : sur place, l'arrêt devient l'arrêt en cours
+    redo_id = j1["full"][0] if j1["full"] else None
+    if redo_id:
+        r0 = js_site(redo_id)
+        put_me(r0["lat"], r0["lon"])
+        page.click("#run-edit")
+        page.wait_for_selector("#dlg-suite[open]")
+        page.click("#suite-add")
+        page.wait_for_selector("#dlg-add[open]")
+        hint = page.inner_text("#add-hint")
+        page.fill("#add-q", r0["name"])
+        page.wait_for_selector(f"#add-redo li[data-site={json.dumps(redo_id)}] [data-redo]", timeout=5000)
+        audit(page, "ajouter des arrêts (déjà faits, hors du bon)", a11y)
+        page.screenshot(path=str(OUT / f"{engine}_9a_refaire.png"))
+        rh = page.inner_text("#add-redo-h") + " | " + page.inner_text(f"#add-redo li[data-site={json.dumps(redo_id)}]")
+        net_names = page.inner_text("#add-net") if page.is_visible("#add-net") else ""
+        page.locator(f"#add-redo li[data-site={json.dumps(redo_id)}] [data-redo]").click()
+        rt1 = toast_has("à refaire")
+        r1 = js_site(redo_id)
+        check(f"{tag} : « Ajouter des arrêts » trie depuis la position actuelle ; un arrêt déjà fait se retrouve en cherchant (« Déjà faits »), pas dans « Hors du bon »",
+              "de la position actuelle" in hint and rh.startswith("Déjà faits, à refaire") and "Refaire" in rh and plain(r0["name"]) not in plain(net_names),
+              rh.replace("\n", " ")[:120] + (" | hors du bon : " + net_names.replace("\n", " ")[:80] if net_names else ""))
+        check(f"{tag} : « Refaire » sur place : arrêt rouvert en arrêt en cours, cases gardées, passage de la journée 1 conservé",
+              "c'est l'arrêt en cours" in rt1 and "Les cases déjà cochées le restent" in rt1 and not r1["done"] and r1["cur"] and r1["passes"] == [1]
+              and [l["done"] for l in r1["lines"]] == [l["done"] for l in r0["lines"]], rt1)
+        page.click("#add-done")
+        page.wait_for_function("!document.getElementById('dlg-add').open")
+        page.click("#suite-done")
+        page.wait_for_function("!document.getElementById('dlg-suite').open")
+        guard(page)
+        # le travail fait en plus aujourd'hui : « Ajouter un travail », coché, puis « Arrêt terminé »
+        page.click("#now-addtask")
+        page.wait_for_selector("#dlg-task[open]")
+        tk = [page.inner_text("#dlg-task-title"), page.is_visible("#task-quai-row"), page.is_hidden("#task-name-row")]
+        page.select_option("#task-presta", "autre")
+        page.fill("#task-note", "Porte changée")
+        page.click("#dlg-task button.ok")
+        toast_has("Travail ajouté")
+        nb = page.locator("#now-lines input[data-u]:not(:checked), #now-lines input[data-chk]:not(:checked)")
+        n_unchecked = nb.count()
+        for i in range(n_unchecked):
+            nb.first.check()
+        guard(page)
+        n_before = int(re.match(r"\s*(\d+) /", page.inner_text("#run-count")).group(1))
+        page.click("#now-done")
+        page.wait_for_function(f"document.getElementById('run-count').textContent.trim().startsWith('{n_before + 1} /')", timeout=8000)
+        r2 = js_site(redo_id)
+        rep = page.evaluate("""(id) => { const t = curTour(), a = dayReport(t, t.days[0]), b = dayReport(t, t.days[1]);
+            return { j1done: a.done.some(s => s.id === id), j1n: a.done.length, j1rows: JSON.stringify(a.rows), j2done: b.done.some(s => s.id === id),
+                     j2rows: b.rows, txt: reportText(t, t.days[1]) }; }""", redo_id)
+        csv = page.evaluate("reportCSV(curTour())").split("\r\n")
+        hd = csv[0].split(";")
+        jcol = {r.split(";")[hd.index("Journée")] for r in csv[1:-1] if r.split(";")[hd.index("Nom de l'arrêt")] and r0["name"].split(" / ")[0] in r}
+        check(f"{tag} : « Ajouter un travail » (boîte « Ajouter un travail », prestation ou « Autre »), cases restées cochées", tk == ["Ajouter un travail", True, True]
+              and n_unchecked == 1, json.dumps(tk, ensure_ascii=False))
+        check(f"{tag} : arrêt refait validé : date et journée du jour, journée 1 inchangée (historique et travaux), journée 2 ne compte que le travail du jour",
+              r2["done"] and r2["day"] == 2 and r2["passes"] == [1] and rep["j1done"] and rep["j1n"] == j1["done"] and rep["j1rows"] == j1["rows"]
+              and rep["j2done"] and [(x["label"], x["n"]) for x in rep["j2rows"]] == [("Porte changée", 1)], json.dumps(rep["j2rows"], ensure_ascii=False))
+        check(f"{tag} : compte rendu : « Refaits : … (déjà fait le …) », colonne Journée « J1, J2 »", f"Refaits : {r0['name']} (déjà fait le " in rep["txt"]
+              and jcol == {"J1, J2"}, f"{sorted(jcol)} | " + rep["txt"].replace("\n", " | ")[-160:])
+
+    # « Refaire aujourd'hui » depuis la fiche, puis « Annuler » : l'arrêt redevient fait comme avant
+    other = next((x for x in j1["full"] if x != redo_id), None)
+    if other:
+        o0 = js_site(other)
+        page.evaluate(f"openSite({json.dumps(other)})")
+        page.wait_for_selector("#dlg-site[open]")
+        fl = [page.inner_text("#site-redo").strip() if page.is_visible("#site-redo") else "", page.inner_text("#site-state")]
+        page.click("#site-redo")
+        rt2 = toast_has("à refaire")
+        o1 = js_site(other)
+        page.click("#site-close")
+        page.wait_for_function("!document.getElementById('dlg-site').open")
+        page.click("#toast-btn")                                                # « Annuler »
+        page.wait_for_timeout(150)
+        o2 = js_site(other)
+        check(f"{tag} : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant", fl[0] == "Refaire aujourd'hui"
+              and fl[1].startswith("Fait le") and o1["inDay"] and not o1["done"] and o2["done"] and o2["day"] == 1 and not o2["inDay"] and not o2["passes"],
+              f"{fl} | {rt2}")
+
+    # Position d'un mobilier corrigée sur place (écran de l'arrêt) : précision exigée, distance annoncée, compte rendu
+    guard(page)
+    cur = page.evaluate("(() => { const t = curTour(), s = currentSite(t, curDay(t)); return s && s.lat != null ? s.id : null; })()")
+    if cur:
+        c0 = js_site(cur)
+        put_me(c0["lat"] + 0.001, c0["lon"], 80)
+        page.click("#now-pos [data-fixpos]")
+        page.wait_for_function("document.getElementById('dlg-confirm').open", timeout=8000)
+        imp = page.inner_text("#dlg-confirm-title") + " | " + page.inner_text("#dlg-confirm-text")
+        page.click("#cf-back")
+        page.wait_for_function("!document.getElementById('dlg-confirm').open")
+        put_me(c0["lat"] + 0.001, c0["lon"], 8)
+        page.click("#now-pos [data-fixpos]")
+        page.wait_for_selector("#dlg-fixpos[open]", timeout=8000)
+        audit(page, "corriger la position", a11y)
+        page.screenshot(path=str(OUT / f"{engine}_9b_position.png"))
+        fx_txt, choose = page.inner_text("#fixpos-text"), page.is_visible("#fixpos-lines")
+        if choose:
+            page.click("#fixpos-ok")
+            page.wait_for_selector("#fixpos-err:not([hidden])", timeout=3000)
+            page.locator("#fixpos-lines input[name=fixline]").first.check()
+        page.click("#fixpos-ok")
+        fxt = toast_has("corrigée : déplacée de")
+        c1 = js_site(cur)
+        moved = [l for l in c1["lines"] if l["posFix"]]
+        L1 = moved[0] if moved else {"lat": 0, "posFix": {"d": 0}, "flags": []}
+        one = not choose                                                        # un seul mobilier : 111 m annoncés
+        check(f"{tag} : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
+              imp.startswith("Position trop imprécise") and "80 m" in imp and len(moved) == 1 and abs(L1["lat"] - (c0["lat"] + 0.001)) < 1e-9
+              and "pos_manuel" in L1["flags"] and abs(c1["lat"] - c0["lat"]) > 1e-6
+              and (not one or ("111 m" in fx_txt and "111 m" in fxt and 100 <= L1["posFix"]["d"] <= 125)), f"{imp[:60]} | {fx_txt[:90]} | {fxt}")
+        dj = "Position déjà juste"
+        if one:
+            page.click("#now-pos [data-fixpos]")                                # déjà juste : rien ne change
+            dj = toast_has("Position déjà juste")
+        rp = page.evaluate("reportText(curTour(), curDay(curTour()))")
+        page.evaluate(f"openSite({json.dumps(cur)})")
+        page.wait_for_selector("#dlg-site[open]")
+        note = page.inner_text("#site-lines")
+        page.click("#site-close")
+        page.wait_for_function("!document.getElementById('dlg-site').open")
+        check(f"{tag} : position corrigée : signalée dans la fiche et le compte rendu", "Position corrigée sur place le" in note
+              and "Positions corrigées sur place : " in rp and (not one or "déplacé de 111 m" in rp) and dj.startswith("Position déjà juste"), rp.replace("\n", " | ")[-150:])
+    gare = page.evaluate("(() => { const s = curTour().sites.find(x => x.lineIds.length >= 3); return s ? s.id : null; })()")
+    if gare:                                                                    # arrêt à plusieurs mobiliers : on choisit lequel
+        g0 = js_site(gare)
+        put_me(g0["lines"][1]["lat"] + 0.0005, g0["lines"][1]["lon"], 6)
+        page.evaluate(f"openFixPos(curTour(), siteById(curTour(), {json.dumps(gare)}))")
+        page.wait_for_selector("#dlg-fixpos[open]", timeout=8000)
+        n_opts = page.locator("#fixpos-lines input[name=fixline]").count()
+        page.click("#fixpos-ok")
+        page.wait_for_selector("#fixpos-err:not([hidden])", timeout=3000)
+        page.locator("#fixpos-lines input[name=fixline]").nth(1).check()
+        page.click("#fixpos-ok")
+        toast_has("corrigée : déplacée de")
+        g1 = js_site(gare)
+        ch = [i for i, (a, b) in enumerate(zip(g0["lines"], g1["lines"])) if a["lat"] != b["lat"]]
+        check(f"{tag} : arrêt à plusieurs mobiliers : choix obligatoire, seul le mobilier choisi est déplacé", n_opts == len(g0["lines"]) >= 3 and ch == [1], f"{n_opts} mobiliers, déplacés {ch}")
+
+    # Arrêt hors du bon (réseau) et arrêt créé à ma position, depuis « Ajouter des arrêts »
+    guard(page)
+    net = page.evaluate("""(() => { const t = curTour();
+        const g = GROUPS.find(g => /istres|miramas/i.test(g.commune) && g.name.length > 6 && g.quais.length === 1
+            && !t.lines.some(L => L.lat != null && dist(L, g.quais[0]) < 300) && search(g.name, false).length <= 3);
+        return g ? { name: g.name, lat: g.quais[0].lat, lon: g.quais[0].lon } : null; })()""")
+    if net:
+        put_me(net["lat"] + 0.002, net["lon"])
+        page.click("#run-edit")
+        page.wait_for_selector("#dlg-suite[open]")
+        page.click("#suite-add")
+        page.wait_for_selector("#dlg-add[open]")
+        cur_name = page.evaluate("(() => { const t = curTour(); return currentSite(t, curDay(t)).name; })()")
+        page.fill("#add-q", cur_name)
+        page.wait_for_timeout(150)
+        inday = page.inner_text("#add-inday") if page.is_visible("#add-inday") else ""
+        page.fill("#add-q", net["name"])
+        page.wait_for_selector("#add-net li[data-net] [data-addnet]", timeout=5000)
+        first_net = page.inner_text("#add-net li[data-net]")
+        page.locator("#add-net li[data-net] [data-addnet]").first.click()
+        page.wait_for_selector("#dlg-task[open]")
+        nt = [page.inner_text("#dlg-task-title"), page.is_hidden("#task-quai-row"), page.is_visible("#task-hint"), page.inner_text("#task-ok")]
+        audit(page, "arrêt hors du bon", a11y)
+        page.screenshot(path=str(OUT / f"{engine}_9c_hors_bon.png"))
+        page.select_option("#task-presta", index=0)
+        page.click("#dlg-task button.ok")
+        nt_toast = toast_has("(hors du bon) ajouté à la journée en cours")
+        ns = page.evaluate(f"""(() => {{ const t = curTour(), L = t.lines.find(x => x.manual && x.name === {json.dumps(net['name'])}), s = L && siteById(t, L.site);
+            return L ? {{ tasks: L.tasks.length, added: !!L.tasks[0].added, inDay: curDay(t).order.includes(s.id) }} : null; }})()""")
+        check(f"{tag} : « Ajouter des arrêts » : arrêt déjà dans la journée signalé ; arrêt du réseau hors du bon ajouté avec son travail",
+              inday.startswith("Déjà dans la journée : ") and cur_name in inday and net["name"] in first_net and "à 2" in first_net
+              and nt == ["Arrêt hors du bon", True, True, "Ajouter l'arrêt"] and ns and ns["tasks"] == 1 and ns["added"] and ns["inDay"], nt_toast)
+        put_me(net["lat"] + 0.004, net["lon"] + 0.004, 6)
+        page.click("#add-create")
+        page.wait_for_selector("#dlg-task[open]", timeout=8000)
+        ct = [page.inner_text("#dlg-task-title"), page.is_visible("#task-name-row"), page.is_hidden("#task-quai-row")]
+        audit(page, "créer un arrêt à ma position", a11y)
+        page.select_option("#task-presta", "autre")
+        page.fill("#task-note", "Poteau à redresser")
+        page.click("#dlg-task button.ok")                                       # nom obligatoire
+        page.wait_for_timeout(200)
+        still = page.locator("#dlg-task[open]").count() == 1
+        page.fill("#task-name", "Arrêt test créé")
+        page.click("#dlg-task button.ok")
+        ctt = toast_has("créé à la position actuelle")
+        page.wait_for_function("!document.getElementById('dlg-add').open && !document.getElementById('dlg-suite').open", timeout=5000)
+        csv = page.evaluate("reportCSV(curTour())").split("\r\n")
+        hd = csv[0].split(";")
+        crow = next((r.split(";") for r in csv[1:] if ";Arrêt test créé;" in r), None)
+        check(f"{tag} : « Créer un arrêt à ma position » : nom obligatoire, arrêt en cours, compte rendu (ligne ajoutée sur place)",
+              ct == ["Créer un arrêt à ma position", True, True] and still and page.inner_text("#now-name") == "Arrêt test créé" and crow
+              and crow[hd.index("Ligne ajoutée")] == "oui (sur place)" and crow[hd.index("Position corrigée sur place")].startswith("arrêt créé sur place"), ctt)
+
+    # « Refaire la suite depuis ma position » : arrêt du bon proche ajouté (Appliquer), arrêts éloignés proposés au retrait (Annuler)
+    guard(page)
+    page.click("#run-edit")
+    page.wait_for_selector("#dlg-suite[open]")
+    rows_s = page.eval_on_selector_all("#suite-list li[data-site]", "els => els.map(e => e.dataset.site)")
+    xs = page.evaluate("""(ids) => { const t = curTour(); return ids.slice(1).map(id => siteById(t, id)).filter(s => s.lat != null).map(s => s.id); }""", rows_s)
+    if xs:
+        x_id = xs[-1]
+        page.locator(f"#suite-list li[data-site={json.dumps(x_id)}] [data-rm]").click()
+        toast_has("retiré de la journée")
+        x0 = js_site(x_id)
+        put_me(x0["lat"], x0["lon"])
+        page.click("#suite-reorder")
+        page.wait_for_selector("#dlg-confirm[open]", timeout=15000)
+        st1 = page.inner_text("#dlg-confirm-text")
+        page.click("#cf-ok")                                                    # « Appliquer »
+        st1t = toast_has("Suite refaite depuis la position actuelle")
+        x1 = js_site(x_id)
+        x_first = page.evaluate(f"""(() => {{ const t = curTour(), l = leftOfDay(t, curDay(t)), i = l.findIndex(s => s.id === {json.dumps(x_id)});
+            return i >= 0 && l.slice(0, i).every(s => s.urgent); }})()""")
+        order_a = page.evaluate("curDay(curTour()).order.slice()")
+        page.evaluate("(() => { const d = curDay(curTour()); d.e = minutesNow() + 15; })()")
+        page.click("#suite-reorder")
+        page.wait_for_selector("#dlg-confirm[open]", timeout=15000)
+        st2 = page.inner_text("#dlg-confirm-text")
+        page.click("#cf-back")                                                  # « Annuler » : rien ne change
+        page.wait_for_function("!document.getElementById('dlg-confirm').open")
+        order_b = page.evaluate("curDay(curTour()).order.slice()")
+        page.evaluate("(() => { const d = curDay(curTour()); d.e = minutesNow() + 300; saveStore(); })()")
+        check(f"{tag} : « Refaire la suite depuis ma position » : l'arrêt du bon où l'on se trouve passe en premier, après les urgences (Appliquer)",
+              ("arrêt proche ajouté" in st1 or "arrêts proches ajoutés" in st1) and x0["name"] in st1 and x1["inDay"] and x_first, st1[:160])
+        check(f"{tag} : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien",
+              "remis dans le bon" in st2 and order_a == order_b, st2[:160])
+    page.click("#suite-done")
+    page.wait_for_function("!document.getElementById('dlg-suite').open")
+
+    # Proposition : le prochain arrêt est loin, un arrêt du bon prévu un autre jour est tout près
+    guard(page)
+    sg = page.evaluate("""(() => { const t = curTour(), d = curDay(t), left = leftOfDay(t, d), c = left[0];
+        if (!c || c.lat == null) return null;
+        let y = plannable(t).find(s => !d.order.includes(s.id) && s.id !== c.id);
+        if (!y) { y = left.slice(1).reverse().find(s => s.lat != null); if (!y) return null; d.order = d.order.filter(id => id !== y.id); }
+        y.lat = c.lat + 0.0025; y.lon = c.lon;                                 // à 280 m de l'arrêt en cours (données du test)
+        for (const L of linesOf(t, y)) { L.lat = y.lat; L.lon = y.lon; }
+        let far = leftOfDay(t, d).slice(1).find(s => s.lat != null && dist(c, s) > 1500);
+        if (!far) { far = leftOfDay(t, d).slice(1).find(s => s.lat != null);   // sinon : un arrêt de la journée éloigné de 2 km (données du test)
+                    if (far) { far.lat = c.lat + 0.02; far.lon = c.lon; for (const L of linesOf(t, far)) { L.lat = far.lat; L.lon = far.lon; } } }
+        if (far) setLeft(t, d, [c.id, far.id, ...leftOfDay(t, d).map(s => s.id).filter(id => id !== c.id && id !== far.id)]);
+        for (const s of plannable(t)) if (s !== y && !d.order.includes(s.id) && dist(c, s) <= 500) d.noSuggest = [...(d.noSuggest || []), s.id];
+        saveStore(); renderRun();
+        return { c: c.id, y: y.id, yname: y.name, far: far ? far.name : null, lat: c.lat, lon: c.lon }; })()""")
+    if sg:
+        put_me(sg["lat"], sg["lon"])
+        bx = page.locator("#now-lines input[data-u]:not(:checked), #now-lines input[data-chk]:not(:checked)")
+        while bx.count():
+            bx.first.check()
+        guard(page)
+        page.click("#now-done")
+        page.wait_for_selector("#run-suggest:not([hidden])", timeout=8000)
+        sug = page.inner_text("#run-suggest")
+        audit(page, "proposition d'arrêts tout près", a11y)
+        page.locator("#run-suggest").scroll_into_view_if_needed()
+        page.screenshot(path=str(OUT / f"{engine}_9d_proposition.png"))
+        page.locator(f"#suggest-list li[data-site={json.dumps(sg['y'])}] [data-sugadd]").click()
+        sat = toast_has("avant la suite")
+        y1 = js_site(sg["y"])
+        lead = f"Le prochain arrêt, « {sg['far']} », est à" if sg["far"] else "Les arrêts prévus aujourd'hui sont faits."
+        check(f"{tag} : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours",
+              lead in sug and sg["yname"] in sug and "à 2" in sug and y1["cur"] and page.is_hidden("#run-suggest"), sat)
+        ign = page.evaluate("""(() => { const t = curTour(), d = curDay(t), z = plannable(t).find(s => !d.order.includes(s.id));
+            if (!z) return null; SUGGEST = { day: d.n, ids: [z.id], ref: { lat: z.lat, lon: z.lon }, next: null }; renderRun(); return z.id; })()""")
+        if ign:
+            page.wait_for_selector("#run-suggest:not([hidden])", timeout=3000)
+            page.click("#suggest-no")
+            page.wait_for_selector("#run-suggest", state="hidden", timeout=3000)
+            check(f"{tag} : « Ignorer » : la proposition disparaît et n'est plus refaite ce jour-là",
+                  ign in page.evaluate("curDay(curTour()).noSuggest || []"))
+    else:
+        check(f"{tag} : proposition après validation (configuration de test introuvable)", False, "aucun arrêt loin")
+
+    # Fin de la journée 2 : compte rendu (refait, position corrigée), journée 1 toujours complète
+    guard(page)
+    page.click("#end-day")
+    page.wait_for_selector("#dlg-endday[open]")
+    page.click('#dlg-endday button[value="end"]')
+    page.wait_for_function("document.getElementById('finish-title').textContent.includes('terminée')")
+    r2t = page.evaluate("reportText(curTour(), curTour().days[1])")
+    check(f"{tag} : journée 2 terminée : compte rendu avec « Refaits » et « Positions corrigées sur place »", r2t.startswith("bon synthetique, journée 2 du ")
+          and (not redo_id or "Refaits : " in r2t) and (not cur or "Positions corrigées sur place : " in r2t) and not TU.search(r2t), r2t.replace("\n", " | ")[:220])
+    page.click("#depot-actions [data-back]")
+    page.wait_for_selector("#panel-today:not([hidden])")
 
     # 12c. Urgence reçue par SMS ou téléphone, hors du bon : « Ajouter en urgence » depuis la recherche (Cougnaou, Bouc-Bel-Air)
     page.click("#tab-search")

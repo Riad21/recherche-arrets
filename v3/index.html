@@ -399,6 +399,22 @@
   .now-actions .done-btn, .now-actions .skip-btn { margin:0; }
   .now-actions .two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
   .now-actions .two .btn { min-block-size:48px; }
+  .add-work { margin-top:8px; }
+  .fixpos-row { margin:6px 0 0; }
+  .fixpos-row .linkish { display:inline-flex; align-items:center; gap:6px; min-block-size:44px; }
+  .suggest { border:2px solid #b45309; background:#fffbeb; }
+  .suggest h2 { margin:0 0 4px; font-size:calc(17rem / 17); }
+  .suggest p { margin:0 0 8px; color:var(--ink); font-size:calc(14rem / 17); }
+  .suggest .two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:4px; }
+  .add-h { font-size:calc(16rem / 17); margin:14px 0 6px; color:var(--ink); }
+  .tag-redo { display:inline-block; margin-inline-start:6px; padding:1px 8px; border-radius:99px; background:#fef3c7; color:#78350f; font-size:calc(12rem / 17); font-weight:700; vertical-align:middle; }
+  .fix-lines { border:0; margin:0 0 10px; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .fix-lines legend { font-weight:700; margin-bottom:6px; padding:0; color:var(--ink); }
+  .fix-lines label { display:flex; align-items:flex-start; gap:10px; padding:10px; border:2px solid #c9d2da; border-radius:12px; background:#fff; color:var(--ink); font-weight:600; }
+  .fix-lines label:has(input:checked) { border-color:var(--accent); background:#e8eef4; }
+  .fix-lines input { inline-size:22px; block-size:22px; margin:2px 0 0; flex:none; accent-color:var(--accent); }
+  .fix-lines small { display:block; color:var(--mute); font-weight:400; }
+  .fix-far { background:#fef3c7; color:#78350f !important; border-radius:10px; padding:8px 10px; }
   .reason-left { list-style:none; margin:0 0 10px; padding:0; }
   .reason-left li { display:flex; gap:8px; align-items:flex-start; padding:4px 0; color:var(--ink); }
   .reason-left li .ic { color:var(--danger); flex:none; margin-top:2px; }
@@ -733,6 +749,15 @@
       <button type="button" class="map-open btn" aria-label="Agrandir la carte de la journée"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
     </div>
 
+    <section class="card suggest" id="run-suggest" aria-labelledby="suggest-title" hidden>
+      <h2 id="suggest-title">Arrêts du bon tout près</h2>
+      <p id="suggest-text"></p>
+      <ul class="mini" id="suggest-list"></ul>
+      <div class="two">
+        <button type="button" class="primary btn" id="suggest-all">Tout ajouter</button>
+        <button type="button" class="secondary btn" id="suggest-no">Ignorer</button>
+      </div>
+    </section>
     <div id="run-current">
       <div class="card now">
         <div class="now-head">
@@ -746,10 +771,10 @@
         <div class="leg" id="now-leg"></div>
         <div id="now-pos"></div>
         <div id="now-lines"></div>
+        <button type="button" class="secondary btn wide add-work" id="now-addtask"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un travail</button>
         <details class="now-more" id="now-more">
-          <summary>Plus : autres quais, tâche en plus, coordonnées, à proximité</summary>
+          <summary>Plus : autres quais, coordonnées, à proximité</summary>
           <div id="now-coords"></div>
-          <button type="button" class="secondary btn wide" id="now-addtask"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tâche en plus</button>
           <div id="now-sisters"></div>
           <h3 class="run-section" id="near-title" hidden>À proximité (prévus un autre jour)</h3>
           <ul class="mini" id="run-near"></ul>
@@ -830,15 +855,17 @@
 
 <dialog id="dlg-task" aria-labelledby="dlg-task-title">
   <form method="dialog">
-    <h1 id="dlg-task-title">Ajouter une tâche</h1>
+    <h1 id="dlg-task-title">Ajouter un travail</h1>
     <p id="dlg-task-where"></p>
-    <label class="field">Quai / mobilier<select id="task-quai"></select></label>
+    <label class="field" id="task-name-row" hidden>Nom de l'arrêt<input type="text" id="task-name" maxlength="60" autocomplete="off" placeholder="Ex. : Les Écoles"></label>
+    <label class="field" id="task-quai-row">Quai / mobilier<select id="task-quai"></select></label>
     <label class="field">Prestation<select id="task-presta"></select></label>
     <label class="field">Quantité<input type="number" id="task-qty" min="1" max="20" step="1" value="1" inputmode="numeric"></label>
     <label class="field">Précision (facultatif)<input type="text" id="task-note" maxlength="120" autocomplete="off"></label>
+    <p class="hint" id="task-hint" hidden></p>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
-      <button value="ok" class="ok">Ajouter</button>
+      <button value="ok" class="ok" id="task-ok">Ajouter</button>
     </div>
   </form>
 </dialog>
@@ -913,6 +940,7 @@
     <p class="site-sub" id="site-sub"></p>
     <div class="site-state-row"><p class="site-state" id="site-state"></p><button type="button" class="urgent-toggle" id="site-urgent" aria-pressed="false">Marquer urgent</button></div>
     <button type="button" class="secondary btn wide site-addday" id="site-addday" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter à la journée</button>
+    <button type="button" class="secondary btn wide site-addday" id="site-redo" hidden><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span id="site-redo-lbl">Refaire aujourd'hui</span></button>
     <div class="map-box site-map-box" id="site-map-box" hidden>
       <div class="map" id="site-map"></div>
       <button type="button" class="map-locate" id="site-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
@@ -928,12 +956,33 @@
     <button type="button" class="map-close btn" id="add-done"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Terminé</button>
   </div>
   <div class="site-body">
-    <p class="hint">Tous les arrêts restants du bon, les plus proches d'abord. Un arrêt ajouté se place là où il rallonge le moins le trajet.</p>
+    <p class="hint" id="add-hint">Arrêts restants du bon, les plus proches d'abord. Un arrêt ajouté se place là où il rallonge le moins le trajet.</p>
     <label class="field">Rechercher (nom, commune ou code)<input type="search" id="add-q" autocomplete="off" enterkeyhint="search"></label>
+    <p class="hint">La recherche trouve aussi les arrêts déjà faits (à refaire) et les arrêts hors du bon.</p>
     <div class="chip-row add-towns" id="add-towns" role="group" aria-label="Ville"></div>
     <ul class="mini" id="add-list"></ul>
     <p class="hint" id="add-more" hidden></p>
+    <p class="hint" id="add-inday" hidden></p>
+    <h2 class="add-h" id="add-redo-h" hidden>Déjà faits, à refaire</h2>
+    <ul class="mini" id="add-redo"></ul>
+    <h2 class="add-h" id="add-net-h" hidden>Hors du bon (réseau)</h2>
+    <ul class="mini" id="add-net"></ul>
+    <button type="button" class="secondary btn wide" id="add-create" hidden><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Arrêt introuvable : créer un arrêt à ma position</button>
   </div>
+</dialog>
+
+<dialog id="dlg-fixpos" aria-labelledby="fixpos-title" aria-describedby="fixpos-text">
+  <form method="dialog">
+    <h1 id="fixpos-title">Corriger la position</h1>
+    <p id="fixpos-text"></p>
+    <fieldset class="fix-lines" id="fixpos-lines" hidden></fieldset>
+    <p class="err" id="fixpos-err" role="alert" hidden>Choisir le mobilier à déplacer.</p>
+    <p class="hint">Se placer devant le mobilier. La position du téléphone remplace celle qui est enregistrée ; le compte rendu le signale.</p>
+    <div class="dlg-actions">
+      <button value="cancel" formnovalidate>Annuler</button>
+      <button value="ok" class="ok" id="fixpos-ok">Déplacer ici</button>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="dlg-suite" class="map-dlg site-dlg" aria-labelledby="suite-title">
@@ -944,9 +993,10 @@
   <div class="site-body">
     <p class="hint">Arrêts restants de la journée, l'arrêt en cours en haut. « En premier » le remplace par l'arrêt choisi ; « Retirer » le remet dans le bon pour une autre journée.</p>
     <p class="estimate" id="suite-estimate"></p>
+    <button type="button" class="primary btn wide" id="suite-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Refaire la suite depuis ma position</button>
+    <p class="hint" id="suite-reorder-hint">Reprend les arrêts du bon les plus proches de la position actuelle, jusqu'à la fin de la journée. Un résumé s'affiche avant tout changement.</p>
     <button type="button" class="secondary btn wide" id="suite-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des arrêts</button>
     <ul class="mini" id="suite-list"></ul>
-    <button type="button" class="secondary btn wide" id="suite-reorder"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Recalculer depuis ma position</button>
     <button type="button" class="linkish" id="suite-auto">Revenir à l'ordre automatique</button>
   </div>
 </dialog>
@@ -1218,7 +1268,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.8.4";
+const APP_VERSION = "3.9.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -2695,6 +2745,7 @@ function renderRun() {
   }
   $("run-current").hidden = !cur;
   $("run-finish").hidden = !!cur;
+  renderSuggest(t, day);
   $("end-day").hidden = !!day.ended;
   $("cancel-day").hidden = !!day.ended;
   drawRunMap(t, day, cur);
@@ -2751,19 +2802,20 @@ function renderCurrent(t, day, s, sites, doneToday) {
     const l = leg(t, prev || day.from || getDepot(), s);
     $("now-leg").innerHTML = `${ic("route")}<span>${l.est ? "environ " : ""}${fmtKm(l.d)}, ${fmtMin(l.t)} depuis ${prev ? "l'arrêt précédent" : day.from ? "le point de départ" : "le dépôt"}</span>`;
     const item = navItem(s, s.name, s.commune, codes);
-    $("now-pos").innerHTML = actionsHtml(item, "nav", { coords: false }) + altHtml(lines);
+    $("now-pos").innerHTML = actionsHtml(item, "nav", { coords: false }) + altHtml(lines) +
+      `<p class="fixpos-row"><button type="button" class="linkish" data-fixpos="${esc(s.id)}">${ic("locate")}Mobilier ailleurs ? Corriger la position ici</button></p>`;
     $("now-coords").innerHTML = coordsHtml(item);
   } else {
     $("now-leg").innerHTML = ""; $("now-coords").innerHTML = "";
     $("now-pos").innerHTML = `<p class="pos-warn">Position inconnue pour cet arrêt. Une fois sur place :
-      <button type="button" class="linkish" data-here="${esc(s.id)}">Placer l'arrêt à ma position</button></p>`;
+      <button type="button" class="linkish" data-fixpos="${esc(s.id)}">Enregistrer la position ici</button></p>`;
   }
   const spread = siteSpread(lines);
   $("now-lines").innerHTML = lines.map(L => lineCardHtml(L, spread)).join("");
   SISTERS = sistersOf(t, s);
   $("now-sisters").innerHTML = SISTERS.map((q, i) =>
     `<div class="sister"><span class="grow">Autre quai : ${esc(q.name)}${q.code ? ` ${esc(q.code)}` : ""}<small>à ${fmtKm(q.d)}${q.lines ? ", lignes " + esc(q.lines) : ""}</small></span>
-      <button type="button" data-sister="${i}">${ic("plus")} Tâche</button></div>`).join("");
+      <button type="button" data-sister="${i}" aria-label="Ajouter un travail sur ${esc(q.name)}${q.code ? ` ${esc(q.code)}` : ""}">${ic("plus")} Travail</button></div>`).join("");
   announceStop(t, s);
 }
 
@@ -2842,6 +2894,7 @@ function validateSite(t, day, s) {
   }
   completeSite(t, day, s);
   log("arret_fait", { arret: s.name, commune: s.commune, nb_resultats: s.lineIds.length });
+  computeSuggest(t, day, s);                   // prochain arrêt loin, arrêts du bon tout près : proposition sur l'écran
   const next = currentSite(t, day);
   RUN_TAP_GUARD = Date.now() + 600;            // le bouton « Terminé » de l'arrêt suivant apparaît au même endroit
   renderRun();
@@ -2971,26 +3024,126 @@ $("run").addEventListener("click", async e => {
     $(`c-${id}`).focus();
     return;
   }
-  const here = e.target.closest("[data-here]");
-  if (here) { await placeSiteHere(t, siteById(t, here.dataset.here)); return; }
+  const here = e.target.closest("[data-fixpos]");
+  if (here) { await openFixPos(t, siteById(t, here.dataset.fixpos)); return; }
   if (e.target.closest("[data-back]")) { RUN_ENDED_DAY = null; selectView("today"); return; }
   if (e.target.closest("[data-export]")) { shareReport(t, day); return; }
   if (e.target.closest("a[data-action], .coords")) onCardClick(e);
 });
 
-async function placeSiteHere(t, s) {
-  if (!s) return;
-  const p = await getPosition();
-  if (!p) { toast("Position indisponible : autoriser la localisation pour cette application."); return; }
-  s.lat = p.lat; s.lon = p.lon;
-  for (const L of linesOf(t, s)) {
-    L.lat = p.lat; L.lon = p.lon; L.pos = "manuel";
-    L.flags = L.flags.filter(f => f.k !== "sans_pos");
-    L.flags.push({ k: "pos_manuel", t: `Position enregistrée sur place le ${fmtDay(nowISO())}.` });
+// ---------------------------------------------------------------- position d'un mobilier corrigée (ou enregistrée) sur place
+// Coordonnées du bon imprécises (mobilier trouvé 100 m plus loin, dans une autre rue) : une fois devant le mobilier,
+// la position du téléphone la remplace. Précision exigée : 25 m. Plusieurs mobiliers : on choisit lequel. Le compte rendu le signale.
+const FIX_ACC = 25;
+let FIX_WAIT = 15000;                        // attente maximale d'une position précise (ms)
+const POS_FLAGS = new Set(["sans_pos", "pos_reseau", "code_loin", "pos_code", "pos_nom", "choix", "code_absent", "pos_manuel"]);
+function precisePosition(maxWait = FIX_WAIT) {  // meilleure position obtenue en quelques secondes ; arrêt dès 25 m de précision
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    let best = null, id = null, over = false, timer = null;
+    const finish = () => { if (over) return; over = true; clearTimeout(timer); if (id != null) navigator.geolocation.clearWatch(id); resolve(best); };
+    timer = setTimeout(finish, maxWait);
+    id = navigator.geolocation.watchPosition(p => {
+      const q = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 0 };
+      if (!best || q.acc < best.acc) best = q;
+      if (q.acc <= FIX_ACC) finish();
+    }, err => { if (!best || (err && err.code === 1)) finish(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: maxWait });   // relevé de moins de 5 s accepté
+  });
+}
+function recenterSite(t, s) {                 // un arrêt est au milieu de ses mobiliers placés
+  const ls = linesOf(t, s).filter(L => L.lat != null);
+  s.lat = ls.length ? ls.reduce((a, L) => a + L.lat, 0) / ls.length : null;
+  s.lon = ls.length ? ls.reduce((a, L) => a + L.lon, 0) / ls.length : null;
+}
+function setLinePos(L, p) {
+  const from = L.lat != null ? { lat: L.lat, lon: L.lon } : null;
+  L.posFix = { at: nowISO(), acc: Math.round(p.acc || 0), from, d: from ? Math.round(dist(from, p)) : null };
+  L.lat = p.lat; L.lon = p.lon; L.pos = "terrain"; L.alt = null;
+  L.flags = L.flags.filter(f => !POS_FLAGS.has(f.k));
+  L.flags.push({ k: "pos_manuel", t: `Position ${from ? "corrigée" : "enregistrée"} sur place le ${fmtDay(L.posFix.at)}.` });
+}
+let FIX_CTX = null;
+async function openFixPos(t, s, lineId) {     // lineId : mobilier déjà choisi (fiche, liste « À vérifier »)
+  if (!t || !s || FIX_CTX) return;
+  FIX_CTX = { busy: true };
+  toast("Recherche de la position précise du téléphone…", null, null, FIX_WAIT + 1000);
+  let p;
+  try { p = await precisePosition(); } finally { FIX_CTX = null; }
+  hideToast();
+  if (!p) { toast("Position indisponible : autoriser la localisation pour cette application dans les réglages du téléphone."); return; }
+  if (p.acc > FIX_ACC) {
+    const v = await confirmBox({ title: "Position trop imprécise", ok: "Réessayer", back: "Annuler",
+      text: `Précision actuelle : ${Math.round(p.acc)} m, il faut ${FIX_ACC} m au plus. Se mettre à découvert, attendre quelques secondes, puis réessayer.` });
+    const t2 = curTour();
+    if (v === "ok" && t2) return openFixPos(t2, siteById(t2, s.id), lineId);
+    return;
   }
+  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+  const t2 = curTour(), s2 = t2 && siteById(t2, s.id);
+  if (!s2) return;
+  const lines = linesOf(t2, s2), all = !lines.some(L => L.lat != null);
+  const one = all ? null : lineId ? lineById(t2, lineId) : lines.length === 1 ? lines[0] : null;
+  const acc = `précision ${Math.max(1, Math.round(p.acc))} m`;
+  if (one && one.lat != null && dist(one, p) <= Math.max(10, p.acc)) {
+    toast(`Position déjà juste : « ${one.name} » est enregistré à ${fmtKm(dist(one, p))} d'ici.`);
+    return;
+  }
+  FIX_CTX = { tourId: t2.id, siteId: s2.id, p, all, lineId: one ? one.id : null };
+  const far = d => d > 1000 ? " Attention : plus de 1 km, vérifier d'être devant le bon mobilier." : "";
+  $("fixpos-title").textContent = all || (one && one.lat == null) ? "Enregistrer la position" : "Corriger la position";
+  $("fixpos-ok").textContent = all || (one && one.lat == null) ? "Enregistrer ici" : "Déplacer ici";
+  const txt = $("fixpos-text");
+  txt.classList.remove("fix-far");
+  if (all) txt.textContent = `Enregistrer la position actuelle (${acc}) pour « ${s2.name} » ?`;
+  else if (one) {
+    const d = one.lat != null ? dist(one, p) : null;
+    txt.textContent = d == null ? `Enregistrer la position actuelle (${acc}) pour « ${one.name} » ?`
+      : `« ${one.name} » est enregistré à ${fmtKm(d)} d'ici. Le déplacer à la position actuelle (${acc}) ?${far(d)}`;
+    txt.classList.toggle("fix-far", d != null && d > 1000);
+  } else txt.textContent = `Position actuelle : ${acc}. Choisir le mobilier qui se trouve ici.`;
+  const fs = $("fixpos-lines");
+  fs.hidden = !!(all || one);
+  fs.innerHTML = all || one ? "" : `<legend>Mobilier à déplacer</legend>` + lines.map(L => {
+    const d = L.lat != null ? dist(L, p) : null;
+    return `<label><input type="radio" name="fixline" value="${esc(L.id)}"><span>${esc(L.name)}${L.code ? `, code ${esc(L.code)}` : ""}
+      <small>${esc([mobilierTxt(L), d == null ? "sans position" : `enregistré à ${fmtKm(d)} d'ici`].filter(Boolean).join(", "))}${esc(far(d || 0))}</small></span></label>`;
+  }).join("");
+  $("fixpos-err").hidden = true;
+  const dlg = $("dlg-fixpos");
+  dlg.returnValue = "";
+  dlg.showModal();
+}
+$("dlg-fixpos").querySelector("form").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value === "ok" && !$("fixpos-lines").hidden && !$("dlg-fixpos").querySelector('input[name="fixline"]:checked')) {
+    e.preventDefault(); $("fixpos-err").hidden = false;
+  }
+});
+$("dlg-fixpos").addEventListener("change", () => { $("fixpos-err").hidden = true; });
+$("dlg-fixpos").addEventListener("close", () => {
+  const d = $("dlg-fixpos"), ok = d.returnValue === "ok", ctx = FIX_CTX;
+  d.returnValue = ""; FIX_CTX = null;
+  if (!ok || !ctx || !ctx.p) return;
+  const t = curTour(), s = t && t.id === ctx.tourId && siteById(t, ctx.siteId);
+  if (!s) return;
+  const r = d.querySelector('input[name="fixline"]:checked');
+  const targets = ctx.all ? linesOf(t, s) : [lineById(t, ctx.lineId || (r && r.value))].filter(Boolean);
+  if (!targets.length) return;
+  const L0 = targets[0], moved = !ctx.all && L0.lat != null ? dist(L0, ctx.p) : null;
+  if (moved != null && moved <= Math.max(10, ctx.p.acc)) { toast(`Position déjà juste : « ${L0.name} » est enregistré à ${fmtKm(moved)} d'ici.`); return; }
+  const snap = targets.map(L => ({ L, lat: L.lat, lon: L.lon, pos: L.pos, alt: L.alt, flags: L.flags.slice(), posFix: L.posFix }));
+  for (const L of targets) setLinePos(L, ctx.p);
+  recenterSite(t, s);
   t.plan = null; saveStore();
-  if (currentView === "run") renderRun(); else if (currentView === "today") renderToday(); else renderTour();
-  toast(`Position de « ${s.name} » enregistrée.`);
+  afterPosChange(t, s);
+  log("position_corrigee", { arret: s.name, commune: s.commune, code: L0.code, nb_resultats: moved == null ? 0 : Math.round(moved) });
+  toast(moved == null ? `Position de « ${ctx.all ? s.name : L0.name} » enregistrée.` : `Position de « ${L0.name} » corrigée : déplacée de ${fmtKm(moved)}.`, "Annuler", () => {
+    for (const x of snap) { x.L.lat = x.lat; x.L.lon = x.lon; x.L.pos = x.pos; x.L.alt = x.alt; x.L.flags = x.flags; if (x.posFix) x.L.posFix = x.posFix; else delete x.L.posFix; }
+    recenterSite(t, s); t.plan = null; saveStore(); afterPosChange(t, s);
+  });
+});
+function afterPosChange(t, s) {               // écrans à jour après un changement de position
+  refreshViews();
+  if ($("dlg-site").open && SITE_ID === s.id) { renderSite(t, s); drawSiteMap(t, s); }
 }
 function getPosition() {
   return new Promise(resolve => {
@@ -3055,6 +3208,10 @@ $("cancel-day").addEventListener("click", async () => {
   toast("Journée annulée : ses arrêts sont de nouveau à faire.", "Rétablir", () => restoreTour(snap));
 });
 function cancelDay(t, day) {
+  for (const s of t.sites) {                    // arrêts refaits pendant cette journée : de nouveau faits comme avant
+    const ps = s.passes || [];
+    if (ps.length && ps[ps.length - 1].reopen === day.n) restorePass(t, s);
+  }
   for (const s of daySites(t, day)) {
     if (!(s.done && s.day === day.n)) continue;
     s.done = false; s.doneAt = null; s.day = null;
@@ -3127,39 +3284,67 @@ function openTaskDialog(t, s, target) {
     const i = opts.findIndex(o => o.quai && pkey(o.quai) === pkey(target.quai));
     if (i >= 0) sel = i; else { opts.push({ label: `${target.quai.name}${target.quai.code ? ", quai " + target.quai.code : ""}`, quai: target.quai }); sel = opts.length - 1; }
   }
-  const cat = prestaCatalog(t);
-  TASK_CTX = { tourId: t.id, siteId: s.id, opts, cat };
-  $("dlg-task-where").textContent = `Arrêt : ${s.name}${s.commune ? ", " + s.commune : ""}`;
-  $("task-quai").innerHTML = opts.map((o, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(o.label)}</option>`).join("");
-  $("task-presta").innerHTML = cat.map((p, i) => `<option value="${i}">${esc(p.c)} ${esc(p.label)}</option>`).join("") +
+  showWorkDialog({ mode: "task", tourId: t.id, siteId: s.id, opts, sel, title: "Ajouter un travail", ok: "Ajouter",
+    where: `Arrêt : ${s.name}${s.commune ? ", " + s.commune : ""}` });
+}
+// Même boîte pour : un travail en plus sur un arrêt (mode « task »), un arrêt du réseau hors du bon (« net »),
+// un arrêt créé à la position du téléphone (« create »). On choisit la prestation dans la liste du bon, sinon « Autre ».
+function showWorkDialog(ctx) {
+  const t = curTour();
+  if (!t) return;
+  ctx.cat = prestaCatalog(t);
+  TASK_CTX = ctx;
+  $("dlg-task-title").textContent = ctx.title;
+  $("task-ok").textContent = ctx.ok;
+  $("dlg-task-where").textContent = ctx.where;
+  $("task-hint").textContent = ctx.hint || ""; $("task-hint").hidden = !ctx.hint;
+  $("task-quai-row").hidden = ctx.mode !== "task";
+  $("task-quai").innerHTML = ctx.mode === "task" ? ctx.opts.map((o, i) => `<option value="${i}"${i === ctx.sel ? " selected" : ""}>${esc(o.label)}</option>`).join("") : "";
+  $("task-name-row").hidden = ctx.mode !== "create";
+  $("task-name").value = ""; $("task-name").setCustomValidity("");
+  $("task-presta").innerHTML = ctx.cat.map((p, i) => `<option value="${i}">${esc(p.c)} ${esc(p.label)}</option>`).join("") +
     `<option value="autre">Autre (préciser ci-dessous)</option>`;
-  $("task-qty").value = 1; $("task-note").value = "";
+  $("task-qty").value = 1; $("task-note").value = ""; $("task-note").setCustomValidity("");
   const d = $("dlg-task");
   d.returnValue = "";
-  d.addEventListener("close", () => { if (d.returnValue === "ok") addTaskFromDialog(); d.returnValue = ""; }, { once: true });
+  d.addEventListener("close", () => { const ok = d.returnValue === "ok"; d.returnValue = ""; if (ok) addTaskFromDialog(); else TASK_CTX = null; }, { once: true });
   d.showModal();
+  if (ctx.mode === "create") $("task-name").focus();
 }
 $("dlg-task").querySelector("form").addEventListener("submit", e => {
-  const note = $("task-note").value.trim();
-  if ($("task-presta").value === "autre" && !note && e.submitter && e.submitter.value === "ok") {
+  if (!e.submitter || e.submitter.value !== "ok") return;
+  if (TASK_CTX && TASK_CTX.mode === "create" && !$("task-name").value.trim()) {
     e.preventDefault();
-    $("task-note").setCustomValidity("Décrire la tâche à faire.");
+    $("task-name").setCustomValidity("Indiquer le nom de l'arrêt.");
+    $("task-name").reportValidity();
+    return;
+  }
+  if ($("task-presta").value === "autre" && !$("task-note").value.trim()) {
+    e.preventDefault();
+    $("task-note").setCustomValidity("Décrire le travail à faire.");
     $("task-note").reportValidity();
   }
 });
 $("task-note").addEventListener("input", () => $("task-note").setCustomValidity(""));
+$("task-name").addEventListener("input", () => $("task-name").setCustomValidity(""));
 
+function readTask(ctx) {                       // prestation choisie dans la boîte → tâche à cocher
+  const pv = $("task-presta").value, note = $("task-note").value.trim();
+  const p = pv === "autre" ? null : ctx.cat[+pv];
+  if (!p && !note) return null;
+  const qty = Math.max(1, Math.min(20, parseInt($("task-qty").value, 10) || 1));
+  return { c: p ? p.c : "+", label: p ? p.label : note, note: p ? note : "", qty, done: Array(qty).fill(false), added: nowISO() };
+}
 function addTaskFromDialog() {
   const ctx = TASK_CTX; TASK_CTX = null;
   const t = curTour();
   if (!ctx || !t || t.id !== ctx.tourId) return;
+  const task = readTask(ctx);
+  if (!task) { toast("Travail non ajouté : le décrire dans « Précision »."); return; }
+  if (ctx.mode === "net") { addNetStop(t, ctx.item, task); return; }
+  if (ctx.mode === "create") { addCreatedStop(t, ctx, $("task-name").value.trim(), task); return; }
   const s = siteById(t, ctx.siteId), o = ctx.opts[+$("task-quai").value];
   if (!s || !o) return;
-  const pv = $("task-presta").value, note = $("task-note").value.trim();
-  const p = pv === "autre" ? null : ctx.cat[+pv];
-  if (!p && !note) { toast("Tâche non ajoutée : la décrire dans « Précision »."); return; }
-  const qty = Math.max(1, Math.min(20, parseInt($("task-qty").value, 10) || 1));
-  const task = { c: p ? p.c : "+", label: p ? p.label : note, note: p ? note : "", qty, done: Array(qty).fill(false), added: nowISO() };
   let L = o.line;
   if (!L) {
     const q = o.quai;
@@ -3175,7 +3360,7 @@ function addTaskFromDialog() {
   L.tasks.push(task);
   if (!L.doneAt) { L.status = null; L.motif = null; }
   saveStore(); renderRun();
-  toast(`Tâche ajoutée : ${L.name}${L.code ? ", " + L.code : ""}.`);
+  toast(`Travail ajouté : ${L.name}${L.code ? ", " + L.code : ""}.`);
   log("tache_ajoutee", { arret: L.name, code: L.code, action: task.c });
 }
 
@@ -3590,10 +3775,10 @@ function shortLabel(label, group) {         // « Changement de la tête entièr
 }
 // Nom court d'une tâche pour les listes (« 5.14 Plexi poteau » → « Plexi », « AB fond de CH PVC » → « Fond de cadre horaire PVC »)
 const taskWord = k => !k.c || k.c === "+" ? k.label : shortLabel(String(k.label).replace(/\bCH\b/g, "cadre horaire"), workGroup(k.label));
-function worksOf(lines) {
+function worksOf(lines, withAdded) {
   const m = new Map();
   for (const L of lines) for (const k of L.tasks) {
-    if (k.added) continue;                                        // ajouts sur place : comptés à part
+    if (k.added && !withAdded) continue;                          // ajouts sur place : comptés à part (sauf dans le bilan d'une journée)
     const key = prestaKey(k);
     let w = m.get(key);
     if (!w) m.set(key, w = { key, c: k.c, label: k.label, group: workGroup(k.label), qty: 0, done: 0, sites: new Map() });
@@ -3603,8 +3788,8 @@ function worksOf(lines) {
   }
   return [...m.values()];
 }
-function workRows(lines) {                  // Map groupe → lignes (plus grosse quantité d'abord)
-  const items = worksOf(lines), vit = items.filter(w => isVitre(w.label)).sort((a, b) => b.qty - a.qty);
+function workRows(lines, withAdded) {       // Map groupe → lignes (plus grosse quantité d'abord)
+  const items = worksOf(lines, withAdded), vit = items.filter(w => isVitre(w.label)).sort((a, b) => b.qty - a.qty);
   const groups = new Map(["Poteaux", "Abris", "Sérigraphies", "Autres"].map(g => [g, []]));
   for (const w of items) if (!(vit.length > 1 && vit.includes(w))) groups.get(w.group).push(w);
   if (vit.length > 1) {
@@ -3721,15 +3906,17 @@ function siteSpread(lines) {             // plus grand écart entre deux mobilie
 const longDay = x => new Date(x).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 const clockOf = iso => { const d = new Date(iso); return fmtClock(d.getHours() * 60 + d.getMinutes()); };
 function siteState(t, s) {
-  if (s.done) return { cls: "done", txt: `Fait le ${fmtDay(s.doneAt)} à ${clockOf(s.doneAt)}` };
+  const prev = (s.passes || []).slice(-1)[0], again = prev ? ` (déjà fait le ${fmtDay(prev.at)})` : "";
+  if (s.done) return { cls: "done", txt: `Fait le ${fmtDay(s.doneAt)} à ${clockOf(s.doneAt)}${again}` };
   const day = curDay(t);
   if (day && daySites(t, day).some(x => x.id === s.id)) {
     const cur = currentSite(t, day);
-    return { cls: "today", txt: cur && cur.id === s.id ? "Arrêt en cours" : "Dans la journée en cours" };
+    return { cls: "today", txt: (cur && cur.id === s.id ? "Arrêt en cours" : "Dans la journée en cours") + (prev ? `, à refaire${again}` : "") };
   }
   if (s.lat == null) return { cls: "warn", txt: "À faire, position manquante (voir « À vérifier » dans l'onglet Bon)" };
   const d = t.draft;
-  if (!day && d && d.sel.includes(s.id)) return { cls: "today", txt: sameDay(new Date(d.date), new Date()) ? "Prévu aujourd'hui" : `Prévu ${longDay(d.date)}` };
+  if (!day && d && d.sel.includes(s.id)) return { cls: "today", txt: (sameDay(new Date(d.date), new Date()) ? "Prévu aujourd'hui" : `Prévu ${longDay(d.date)}`) + (prev ? `, à refaire${again}` : "") };
+  if (prev) return { cls: "", txt: `À refaire${again}` };
   const p = currentPlan(t), j = p.days.findIndex(x => x.includes(s.id));
   if (j > 0 && p.dates && p.dates[j]) return { cls: "", txt: `À faire, prévu vers ${longDay(p.dates[j])} (jour ${j + 1} du calendrier)` };
   return { cls: "", txt: "À faire" };
@@ -3749,9 +3936,12 @@ function siteLineHtml(L, i) {
   const flags = L.flags.filter(f => f.k !== "pos_manuel").map(f => `<p class="flag">${esc(f.t)}</p>`).join("");
   const state = L.status ? `<p class="site-note"><strong>${esc(capFirst(lineStatusText(L)))}</strong>${L.comment ? ` : « ${esc(L.comment)} »` : ""}</p>` : "";
   const nav = L.lat != null ? actionsHtml(navItem(L, L.name, prettyCommune(L.commune), L.code), "view") : `<p class="flag">Position manquante : pas d'épingle sur la carte.</p>`;
+  const pf = L.posFix, fixed = pf ? `<p class="site-note">${pf.created ? `Arrêt créé sur place le ${esc(fmtDay(pf.at))}.`
+    : pf.d != null ? `Position corrigée sur place le ${esc(fmtDay(pf.at))} (déplacée de ${esc(fmtKm(pf.d))}).` : `Position enregistrée sur place le ${esc(fmtDay(pf.at))}.`}</p>` : "";
+  const fix = `<p class="fixpos-row"><button type="button" class="linkish" data-fixline="${esc(L.id)}" aria-label="${L.lat != null ? "Corriger" : "Enregistrer"} la position de ${esc(L.name)} ici">${ic("locate")}${L.lat != null ? "Corriger la position ici" : "Enregistrer la position ici"}</button></p>`;
   return `<section class="site-line" data-line="${esc(L.id)}" aria-labelledby="sl-${esc(L.id)}">
     <h2 id="sl-${esc(L.id)}"><span class="pin-n" aria-hidden="true">${i + 1}</span>${esc(L.name)}</h2>
-    <p class="line-meta">${esc(meta)}</p>${works}${obs}${flags}${state}${nav}
+    <p class="line-meta">${esc(meta)}</p>${works}${obs}${flags}${state}${nav}${fixed}${fix}
   </section>`;
 }
 
@@ -3789,6 +3979,8 @@ function renderSite(t, s) {
   const ab = $("site-addday");
   ab.hidden = !canAddToDay(t, s);
   ab.lastChild.textContent = curDay(t) ? "Ajouter à la journée en cours" : "Ajouter à la journée";
+  $("site-redo").hidden = !canRedo(t, s);
+  $("site-redo-lbl").textContent = curDay(t) ? "Refaire aujourd'hui" : "Refaire dans la prochaine journée";
   $("site-hint").hidden = spread <= 15;
   $("site-hint").textContent = `Mobiliers jusqu'à ${fmtKm(spread)} les uns des autres : chaque épingle numérotée correspond à un mobilier ci-dessous.`;
   $("site-lines").innerHTML = lines.map(siteLineHtml).join("");
@@ -3851,7 +4043,11 @@ $("site-locate").addEventListener("click", async () => {
   placeMe(MAPS.site);
   if (RUN_POS) fitSite(MAPS.site, linesOf(t, s).filter(L => L.lat != null), true);
 });
-$("site-lines").addEventListener("click", e => { if (e.target.closest("a[data-action], .coords")) onCardClick(e); });
+$("site-lines").addEventListener("click", e => {
+  const fx = e.target.closest("[data-fixline]");
+  if (fx) { const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID); if (s) openFixPos(t, s, fx.dataset.fixline); return; }
+  if (e.target.closest("a[data-action], .coords")) onCardClick(e);
+});
 // Liste d'Aujourd'hui, arrêts restants, bulle d'une épingle (Leaflet arrête certains événements : écoute en capture)
 document.addEventListener("click", e => {
   const b = e.target.closest(".site-row[data-site], .pop-site[data-site]");
@@ -3864,29 +4060,66 @@ document.addEventListener("click", e => {
 // Une journée finie reste visible : en haut d'Aujourd'hui jusqu'au soir, puis dans « Journées réalisées » (Aujourd'hui et onglet Bon).
 // Le compte rendu part par le partage du téléphone : un texte lisible pour le chef et le fichier CSV pour le bureau.
 const longDate = iso => new Date(iso).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+// Un arrêt refait (« Refaire aujourd'hui ») garde l'état de chaque passage précédent dans s.passes : sa journée d'origine
+// le montre toujours, et chaque journée ne compte que les cases cochées ce jour-là (les cases restées cochées ne comptent pas deux fois).
+function passLines(t, s, i) {          // mobiliers à la fin du passage i (i = nombre de passages gardés : état actuel)
+  const snap = (s.passes || [])[i];
+  if (!snap) return linesOf(t, s);
+  return linesOf(t, s).filter(L => snap.lines.some(x => x.id === L.id)).map(L => {
+    const a = snap.lines.find(x => x.id === L.id);
+    return { ...L, status: a.status, motif: a.motif, comment: a.comment, checked: a.checked, doneAt: a.doneAt || snap.at,
+             tasks: L.tasks.map((x, k) => ({ ...x, done: a.done[k] ? a.done[k].slice() : x.done.map(() => false) })) };
+  });
+}
+function workLines(t, s, i) {          // seulement ce qui a été coché pendant ce passage
+  const now = passLines(t, s, i);
+  if (!i) return now;
+  const prev = passLines(t, s, i - 1);
+  return now.map(L => {
+    const P = prev.find(x => x.id === L.id);
+    return { ...L, tasks: L.tasks.map((x, k) => { const b = P && P.tasks[k] ? P.tasks[k].done : [];
+      return { ...x, done: x.done.map((v, u) => !!v && !b[u]) }; }) };
+  });
+}
+function dayVisits(t, n) {             // passages de la journée n : { s, at, i } (i : rang du passage)
+  const out = [];
+  for (const s of t.sites) {
+    const ps = s.passes || [];
+    ps.forEach((p, i) => { if (p.day === n) out.push({ s, at: p.at, i }); });
+    if (s.done && s.day === n) out.push({ s, at: s.doneAt, i: ps.length });
+  }
+  return out.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+const fixedIn = (t, day) => t.lines.filter(L => {   // positions corrigées sur place pendant la journée
+  const at = L.posFix ? Date.parse(L.posFix.at) : NaN;
+  return at >= Date.parse(day.started) && (!day.ended || at <= Date.parse(day.ended));
+});
 function dayReport(t, day) {           // arrêts faits, pas tout faits, reportés ; travaux faits ; horaires
-  const inDay = daySites(t, day);
-  const done = t.sites.filter(s => s.done && s.day === day.n).sort((a, b) => Date.parse(a.doneAt) - Date.parse(b.doneAt));
-  const partial = done.filter(s => linesOf(t, s).some(L => L.status && L.status !== "fait"));
+  const visits = dayVisits(t, day.n).map(v => ({ ...v, lines: passLines(t, v.s, v.i) }));
+  const isPartial = v => v.lines.some(L => L.status && L.status !== "fait");
+  const done = visits.map(v => v.s), partial = visits.filter(isPartial).map(v => v.s);
   const full = done.filter(s => !partial.includes(s));
-  const later = inDay.filter(s => !s.done);
-  const rows = [...workRows(done.flatMap(s => linesOf(t, s))).values()].flat()
+  const seen = new Set(done.map(s => s.id)), later = daySites(t, day).filter(s => !s.done && !seen.has(s.id));
+  const rows = [...workRows(visits.flatMap(v => workLines(t, v.s, v.i)), true).values()].flat()
     .map(r => ({ label: capFirst(r.label), n: r.done })).filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+  const at = new Map(visits.map(v => [v.s.id, v.at])), lines = new Map(visits.map(v => [v.s.id, v.lines]));
+  const redone = visits.filter(v => v.i > 0).map(v => ({ s: v.s, before: v.s.passes[v.i - 1] }));
   const start = day.started, end = day.ended;
   const dur = end ? (Date.parse(end) - Date.parse(start)) / 1000 : 0, pause = dur > (day.p || 0) * 60 ? (day.p || 0) * 60 : 0;
-  return { done, full, partial, later, rows, start, end, work: dur - pause, pause };
+  return { done, full, partial, later, rows, at, lines, redone, fixed: fixedIn(t, day), start, end, work: dur - pause, pause };
 }
 function countsTxt(r) {
   return [plural(r.full.length, "arrêt fait", "arrêts faits"), r.partial.length ? plural(r.partial.length, "pas tout fait", "pas tout faits") : "",
     r.later.length ? plural(r.later.length, "reporté", "reportés") : ""].filter(Boolean).join(", ");
 }
 const hoursTxt = r => `De ${clockOf(r.start)} à ${clockOf(r.end)}`;
-function leftOf(t, s) {                // « Gare Routière quai 6, vitre HUT (1 restant sur 1), raison : pièce manquante »
-  return linesOf(t, s).filter(L => L.status && L.status !== "fait").map(L => {
+function leftOf(t, s, lines = linesOf(t, s)) {   // « Gare Routière quai 6, vitre HUT (1 restant sur 1), raison : pièce manquante »
+  return lines.filter(L => L.status && L.status !== "fait").map(L => {
     const what = leftTxt(L), why = L.motif ? MOTIF_TXT[L.motif] || L.motif : "";
-    return `${linesOf(t, s).length > 1 ? L.name + ", " : ""}${what}${why ? `, raison : ${why.toLowerCase()}` : ""}${L.comment ? `, commentaire : « ${L.comment} »` : ""}`;
+    return `${lines.length > 1 ? L.name + ", " : ""}${what}${why ? `, raison : ${why.toLowerCase()}` : ""}${L.comment ? `, commentaire : « ${L.comment} »` : ""}`;
   }).join(" ; ");
 }
+const fixTxt = L => `${L.name}${L.code ? ` (${L.code})` : ""} ${L.posFix.created ? "créé sur place" : L.posFix.d != null ? `déplacé de ${fmtKm(L.posFix.d)}` : "placé sur place"}`;
 const todayEnded = t => (t && !curDay(t) && [...t.days].reverse().find(d => d.ended && sameDay(new Date(d.ended), new Date()))) || null;
 
 // Aujourd'hui : la journée finie reste en haut jusqu'au soir
@@ -3923,10 +4156,14 @@ function openDayView(n) {
   const item = (s, cls, txt) => `<li><button type="button" class="site-row ${cls}" data-site="${esc(s.id)}" aria-haspopup="dialog">
       <span class="st" aria-hidden="true">${ic(cls === "ok" ? "check" : cls === "ko" ? "x" : "skip")}</span>
       <span class="grow">${esc(s.name)}<small>${esc(txt)}</small></span>${ic("chev")}</button></li>`;
+  const extra = s => {                   // refait ce jour-là, position corrigée ce jour-là
+    const rd = r.redone.find(x => x.s === s), fx = r.fixed.filter(L => L.site === s.id);
+    return (rd ? `, refait (déjà fait le ${fmtDay(rd.before.at)})` : "") + (fx.length ? `, position corrigée sur place` : "");
+  };
   $("day-list").innerHTML = [
     ...r.done.map(s => r.partial.includes(s)
-      ? item(s, "ko", `${clockOf(s.doneAt)}, ${leftOf(t, s)}`)
-      : item(s, "ok", `Fait à ${clockOf(s.doneAt)} : ${siteTasks(t, s)}`)),
+      ? item(s, "ko", `${clockOf(r.at.get(s.id))}, ${leftOf(t, s, r.lines.get(s.id))}${extra(s)}`)
+      : item(s, "ok", `Fait à ${clockOf(r.at.get(s.id))} : ${siteTasks(t, s)}${extra(s)}`)),
     ...r.later.map(s => item(s, "later", `Reporté : ${siteTasks(t, s)}`))].join("");
   const dlg = $("dlg-day");
   if (!dlg.open) dlg.showModal();
@@ -3981,8 +4218,10 @@ document.addEventListener("click", e => {
 // Compte rendu : un texte lisible et le fichier CSV, par le partage du téléphone (SMS, WhatsApp, mail…)
 function reportText(t, day) {
   const r = dayReport(t, day), lines = [`${t.name}, journée ${day.n} du ${longDate(day.started)}`, `${capFirst(countsTxt(r))}.`];
-  for (const s of r.partial) lines.push(`Pas tout fait à ${s.name} (${s.commune || "commune inconnue"}) : ${leftOf(t, s)}.`);
+  for (const s of r.partial) lines.push(`Pas tout fait à ${s.name} (${s.commune || "commune inconnue"}) : ${leftOf(t, s, r.lines.get(s.id))}.`);
   if (r.later.length) lines.push(`Reportés : ${r.later.map(s => s.name).join(", ")}.`);
+  if (r.redone.length) lines.push(`Refaits : ${r.redone.map(x => `${x.s.name} (déjà fait le ${fmtDay(x.before.at)})`).join(", ")}.`);
+  if (r.fixed.length) lines.push(`Positions corrigées sur place : ${r.fixed.map(fixTxt).join(", ")}.`);
   if (r.rows.length) lines.push(`Travaux faits : ${r.rows.map(w => `${w.n} ${w.label.toLowerCase()}`).join(", ")}.`);
   if (day.ended) lines.push(`${hoursTxt(r)}.`);
   return lines.join("\n");
@@ -4068,57 +4307,229 @@ function addedToast(s, r) {
 function refreshViews() {
   if (currentView === "today") renderToday(); else if (currentView === "tour") renderTour(); else if (currentView === "run") renderRun();
 }
+const freshPos = (ms, acc = 150) => RUN_POS && Date.now() - RUN_POS.at < ms && (RUN_POS.acc == null || RUN_POS.acc <= acc) ? RUN_POS : null;
 
-// ---------------------------------------------------------------- « Ajouter des arrêts » : tous les arrêts restants du bon
-let ADD = { q: "", town: "" };
-const ADD_MAX = 40;
+// ---------------------------------------------------------------- « Refaire aujourd'hui » : un arrêt validé un autre jour revient dans la journée
+// Les cases restent cochées (on coche en plus ce qui est fait aujourd'hui, ou « Ajouter un travail »). L'état du passage
+// précédent est gardé (s.passes) : sa journée d'origine reste juste. Revalidé, l'arrêt prend la date et la journée du jour.
+function canRedo(t, s) {
+  if (!t || !s || !s.done || !s.lineIds.length) return false;
+  const day = curDay(t);
+  return !day || s.day !== day.n;               // validé aujourd'hui : « Rouvrir » dans la liste « Faits aujourd'hui »
+}
+function redoSite(t, s) {                       // renvoie { pos, total, run, here } (place dans la journée)
+  const day = curDay(t);
+  const before = { order: day ? day.order.slice() : null, draft: t.draft ? JSON.parse(JSON.stringify(t.draft)) : null };
+  s.passes = [...(s.passes || []), { day: s.day, at: s.doneAt, reopen: day ? day.n : null,
+    lines: linesOf(t, s).map(L => ({ id: L.id, status: L.status, motif: L.motif, comment: L.comment, checked: !!L.checked, doneAt: L.doneAt,
+                                     done: L.tasks.map(x => x.done.slice()) })) }];
+  s.done = false; s.doneAt = null; s.day = null;
+  for (const L of linesOf(t, s)) { L.doneAt = null; L.status = null; L.motif = null; }
+  t.plan = null;
+  let r = null;
+  if (day) {                                    // sur place (moins de 150 m) : arrêt en cours ; sinon juste après l'arrêt en cours
+    const p = freshPos(120000), here = !!(p && s.lat != null && dist(p, s) <= 150);
+    const ids = leftOfDay(t, day).map(x => x.id).filter(id => id !== s.id), at = here || !ids.length ? 0 : 1;
+    ids.splice(at, 0, s.id);
+    setLeft(t, day, ids);
+    saveStore();
+    r = { pos: at + 1, total: ids.length, run: true, here };
+  } else r = addToDay(t, s) || { pos: 0, total: 0, run: false };
+  log("journee_modifiee", { action: "refaire", arret: s.name, commune: s.commune });
+  return { ...r, undo: () => { restorePass(t, s); if (before.order && curDay(t)) curDay(t).order = before.order; t.draft = before.draft; t.plan = null; saveStore(); } };
+}
+function restorePass(t, s) {                    // l'arrêt redevient fait comme lors de son passage précédent
+  const p = (s.passes || []).pop();
+  if (!p) return;
+  if (!s.passes.length) delete s.passes;
+  s.done = true; s.day = p.day; s.doneAt = p.at;
+  for (const L of linesOf(t, s)) {
+    const a = p.lines.find(x => x.id === L.id);
+    if (!a) continue;
+    L.status = a.status; L.motif = a.motif; L.comment = a.comment; L.checked = a.checked; L.doneAt = a.doneAt || p.at;
+    L.tasks.forEach((x, k) => { if (a.done[k]) x.done = a.done[k].slice(); });
+  }
+  const day = curDay(t);
+  if (day) day.order = day.order.filter(id => id !== s.id);
+  t.plan = null;
+}
+function redoToast(s, r) {
+  const where = r.run ? (r.here ? "c'est l'arrêt en cours" : r.pos <= 1 ? "en premier" : "juste après l'arrêt en cours") : "dans la prochaine journée";
+  toast(`« ${s.name} » à refaire : ${where}. Les cases déjà cochées le restent.`, "Annuler", () => { r.undo(); refreshAll(); });
+}
+function refreshAll() {
+  if ($("dlg-add").open) renderAdd();
+  if ($("dlg-suite").open) renderSuite();
+  const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
+  if ($("dlg-site").open && s) renderSite(t, s);
+  refreshViews();
+}
+
+// ---------------------------------------------------------------- « Ajouter des arrêts » : tous les arrêts restants du bon ; en cherchant,
+// aussi les arrêts déjà faits (à refaire) et les arrêts du réseau hors du bon ; pendant la journée, « créer un arrêt à ma position »
+let ADD = { q: "", town: "", net: [] };
+const ADD_MAX = 40, NET_MAX = 8;
 function addCandidates(t) {
   const day = curDay(t), inDay = new Set(day ? day.order : ensureDraft(t).sel);
   return remainingSites(t).filter(s => !inDay.has(s.id) && (s.lat != null || day));
 }
-function addRefs(t) {                         // « les plus proches » : de l'arrêt en cours, sinon des arrêts de la journée proposée
+function addRefs(t) {                         // « les plus proches » : de la position actuelle, sinon de l'arrêt en cours ou de la journée proposée
   const day = curDay(t);
-  if (day) { const cur = currentSite(t, day); return [cur && cur.lat != null ? cur : (lastDoneSite(t, day) || getDepot())]; }
+  if (day) {
+    const p = freshPos(120000);
+    if (p) return { pts: [p], txt: "de la position actuelle" };
+    const cur = currentSite(t, day), last = lastDoneSite(t, day);
+    return cur && cur.lat != null ? { pts: [cur], txt: "de l'arrêt en cours" } : last ? { pts: [last], txt: "du dernier arrêt fait" } : { pts: [getDepot()], txt: "du dépôt" };
+  }
   const sites = draftOrder(t, ensureDraft(t));
-  return sites.length ? sites : [getDepot()];
+  return sites.length ? { pts: sites, txt: "des arrêts de la journée" } : { pts: [getDepot()], txt: "du dépôt" };
 }
 function openAdd() {
   const t = curTour();
   if (!t) return;
-  ADD = { q: "", town: "" };
+  ADD = { q: "", town: "", net: [] };
   $("add-q").value = "";
   $("add-title").textContent = curDay(t) ? "Ajouter à la journée en cours" : "Ajouter des arrêts";
   renderAdd();
   const dlg = $("dlg-add");
   if (!dlg.open) dlg.showModal();
+  if (curDay(t)) refreshRunPos(false).then(() => { if ($("dlg-add").open) renderAdd(); });   // position déjà autorisée : distances depuis ici
+}
+function inBon(t, q) {                        // quai du réseau déjà dans le bon : même endroit, ou même nom à moins de 150 m (sauf codes différents)
+  const n = normX(q.name), codes = q.codeList || [];
+  return t.lines.some(L => {
+    if (L.lat == null) return false;
+    const d = dist(L, q);
+    if (d <= 12) return true;
+    if (d > 150 || !nameSim(n, L.nameN || normX(L.name))) return false;
+    return d <= 40 || !(L.code && codes.length && !codes.includes(L.code));
+  });
+}
+function netMatches(t, q, refs) {             // quais du réseau trouvés par la recherche, hors du bon, les plus proches d'abord
+  if (!GROUPS.length || norm(q).length < 3) return [];
+  let groups = search(q, false);
+  if (!groups.length) groups = search(q, true);
+  const out = [];
+  for (const g of groups.slice(0, 30)) for (const p of g.quais) {
+    const item = { key: quaiKey(g.name, p.lat, p.lon), name: g.name, commune: g.commune, insee: g.insee, lat: p.lat, lon: p.lon,
+                   codes: p.codes.join(" / "), lines: p.lines || "" };
+    if (!inBon(t, { ...item, codeList: p.codes })) out.push({ item, d: Math.min(...refs.map(r => dist(r, item))) });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, NET_MAX);
 }
 function renderAdd() {
   const t = curTour();
   if (!t) return;
-  const all = addCandidates(t), refs = addRefs(t);
+  const all = addCandidates(t), ref = addRefs(t), refs = ref.pts;
+  $("add-hint").textContent = `Arrêts restants du bon, les plus proches ${ref.txt} d'abord. Un arrêt ajouté se place là où il rallonge le moins le trajet.`;
   const towns = new Map();
   for (const s of all) { const k = s.commune || "Commune inconnue"; towns.set(k, (towns.get(k) || 0) + 1); }
   if (ADD.town && !towns.has(ADD.town)) ADD.town = "";
   $("add-towns").innerHTML = [["", all.length], ...[...towns].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"))]
     .map(([k, n]) => `<button type="button" class="chip" data-town="${esc(k)}" aria-pressed="${ADD.town === k}">${k ? esc(k) : "Toutes les villes"} <span class="k">${n}</span></button>`).join("");
   const words = norm(ADD.q).split(" ").filter(Boolean);
-  const rows = all.filter(s => !ADD.town || (s.commune || "Commune inconnue") === ADD.town)
-    .filter(s => {
-      if (!words.length) return true;
-      const hay = norm([s.name, s.commune, ...linesOf(t, s).map(L => `${L.name} ${L.code || ""}`)].join(" "));
-      return words.every(w => hay.includes(w));
-    })
-    .map(s => ({ s, d: s.lat != null ? Math.min(...refs.map(r => dist(r, s))) : Infinity }))
+  const match = s => !words.length || words.every(w => norm([s.name, s.commune, ...linesOf(t, s).map(L => `${L.name} ${L.code || ""}`)].join(" ")).includes(w));
+  const inTown = s => !ADD.town || (s.commune || "Commune inconnue") === ADD.town;
+  const near = s => s.lat != null ? Math.min(...refs.map(r => dist(r, s))) : Infinity;
+  const rows = all.filter(s => inTown(s) && match(s)).map(s => ({ s, d: near(s) }))
     .sort((a, b) => a.d - b.d || a.s.name.localeCompare(b.s.name, "fr"));
   $("add-list").innerHTML = rows.slice(0, ADD_MAX).map(({ s, d }) => `<li data-site="${esc(s.id)}"><span class="n">${ic("plus")}</span>
-      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>${esc(s.commune)}, ${Number.isFinite(d) ? "à " + fmtKm(d) : "position inconnue"}, ${esc(siteTasks(t, s))}</small></span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}${s.passes ? '<span class="tag-redo">À refaire</span>' : ""}<small>${esc(s.commune)}, ${Number.isFinite(d) ? "à " + fmtKm(d) : "position inconnue"}, ${esc(siteTasks(t, s))}</small></span>
       <button type="button" data-addstop aria-label="Ajouter ${esc(s.name)}">Ajouter</button></li>`).join("") ||
-    `<li><span class="txt">${all.length ? "Aucun arrêt ne correspond à la recherche." : "Tous les arrêts restants du bon sont déjà dans la journée."}</span></li>`;
+    `<li><span class="txt">${all.length ? "Aucun arrêt restant du bon ne correspond à la recherche." : "Tous les arrêts restants du bon sont déjà dans la journée."}</span></li>`;
   const more = $("add-more");
   more.hidden = rows.length <= ADD_MAX;
   more.textContent = `${plural(rows.length - ADD_MAX, "autre arrêt")} : préciser la recherche ou choisir une ville.`;
+  // En cherchant : déjà dans la journée (pour ne pas le chercher ailleurs), déjà faits (à refaire), hors du bon (réseau)
+  const day = curDay(t), inDay = words.length ? (day ? leftOfDay(t, day) : draftOrder(t, ensureDraft(t))).filter(match) : [];
+  $("add-inday").hidden = !inDay.length;
+  $("add-inday").textContent = `Déjà dans la journée : ${inDay.slice(0, 4).map(s => s.name).join(", ")}${inDay.length > 4 ? "…" : ""}.`;
+  const redo = words.length ? t.sites.filter(s => canRedo(t, s) && inTown(s) && match(s)).sort((a, b) => near(a) - near(b)).slice(0, 10) : [];
+  $("add-redo-h").hidden = !redo.length;
+  $("add-redo").innerHTML = redo.map(s => `<li data-site="${esc(s.id)}"><span class="n">${ic("undo")}</span>
+      <span class="txt">${esc(s.name)}<small>${esc(s.commune)}, fait le ${esc(fmtDay(s.doneAt))} (journée ${s.day})${Number.isFinite(near(s)) ? ", à " + fmtKm(near(s)) : ""}</small></span>
+      <button type="button" data-redo aria-label="Refaire ${esc(s.name)}">Refaire</button></li>`).join("");
+  ADD.net = words.length ? netMatches(t, ADD.q, refs) : [];
+  $("add-net-h").hidden = !ADD.net.length;
+  $("add-net").innerHTML = ADD.net.map(({ item, d }, i) => `<li data-net="${i}"><span class="n">${ic("plus")}</span>
+      <span class="txt">${esc(item.name)}<small>${esc([prettyCommune(item.commune), item.lines ? `lignes ${item.lines}` : "", item.codes ? `code ${item.codes}` : "", `à ${fmtKm(d)}`].filter(Boolean).join(", "))}</small></span>
+      <button type="button" data-addnet aria-label="Ajouter ${esc(item.name)}, hors du bon">Ajouter</button></li>`).join("");
+  $("add-create").hidden = !day;
 }
 $("add-q").addEventListener("input", e => { ADD.q = e.target.value; renderAdd(); });
+$("add-redo").addEventListener("click", e => {
+  const li = e.target.closest("li[data-site]");
+  if (!li || !e.target.closest("[data-redo]")) return;
+  const t = curTour(), s = t && siteById(t, li.dataset.site);
+  if (!s || !canRedo(t, s)) return;
+  const r = redoSite(t, s);
+  redoToast(s, r);
+  announce(`${s.name} à refaire`);
+  refreshAll();
+  $("add-q").focus();
+});
+$("add-net").addEventListener("click", e => {
+  const li = e.target.closest("li[data-net]"), x = li && e.target.closest("[data-addnet]") && ADD.net[+li.dataset.net];
+  if (x) openNetStop(x.item);
+});
+$("add-create").addEventListener("click", createHere);
+
+// Arrêt hors du bon : un quai du réseau (avec le travail à faire), ou un arrêt créé à la position du téléphone
+function openNetStop(item) {
+  const t = curTour();
+  if (!t) return;
+  showWorkDialog({ mode: "net", tourId: t.id, item, title: "Arrêt hors du bon", ok: "Ajouter l'arrêt",
+    where: [item.name, prettyCommune(item.commune), item.codes ? `code ${item.codes}` : ""].filter(Boolean).join(", "),
+    hint: `Travail à faire sur cet arrêt, absent du bon. L'arrêt est ajouté à ${curDay(t) ? "la journée en cours" : "la journée"}, là où il rallonge le moins le trajet.` });
+}
+function addNetStop(t, item, task) {
+  const { L, s } = createManualSite(t, item);
+  L.tasks.push(task);
+  const r = addToDay(t, s);
+  saveStore();
+  log("tournee", { action: "hors_bon", arret: item.name, commune: item.commune, code: item.codes });
+  toast(r ? `« ${s.name} » (hors du bon) ajouté à la journée${r.run ? " en cours" : ""}, ${r.pos === 1 ? "en premier" : `en position ${r.pos} sur ${r.total}`}.`
+          : `Travail ajouté à « ${s.name} », déjà dans la journée.`);
+  refreshAll();
+}
+async function createHere() {
+  const t0 = curTour();
+  if (!t0 || !curDay(t0) || FIX_CTX) return;
+  FIX_CTX = { busy: true };
+  toast("Recherche de la position précise du téléphone…", null, null, FIX_WAIT + 1000);
+  let p;
+  try { p = await precisePosition(); } finally { FIX_CTX = null; }
+  hideToast();
+  if (!p) { toast("Position indisponible : autoriser la localisation pour cette application dans les réglages du téléphone."); return; }
+  if (p.acc > FIX_ACC) {
+    const v = await confirmBox({ title: "Position trop imprécise", ok: "Réessayer", back: "Annuler",
+      text: `Précision actuelle : ${Math.round(p.acc)} m, il faut ${FIX_ACC} m au plus. Se mettre à découvert, attendre quelques secondes, puis réessayer.` });
+    if (v === "ok") return createHere();
+    return;
+  }
+  RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
+  const t = curTour(), q = nearNet(p, 1000)[0], commune = q ? prettyCommune(q.q.commune) : "";
+  showWorkDialog({ mode: "create", tourId: t.id, pos: p, commune, title: "Créer un arrêt à ma position", ok: "Créer l'arrêt",
+    where: `Position actuelle, précision ${Math.max(1, Math.round(p.acc))} m${commune ? `, ${commune}` : ""}.`,
+    hint: "Pour un arrêt absent du bon et des données du réseau. Il devient l'arrêt en cours de la journée." });
+}
+function addCreatedStop(t, ctx, name, task) {
+  const p = ctx.pos, at = nowISO();
+  const L = { id: uid(), n: t.lines.length + 1, ref: "ajout", added: true, code: "", commune: ctx.commune || "", name, nameN: normX(name),
+              x: "", y: "", type: "", tasks: [task], obsU: "", obsM: "", verif: "", note: "", lat: p.lat, lon: p.lon, pos: "terrain", alt: null, net: null,
+              flags: [{ k: "pos_manuel", t: `Arrêt créé sur place le ${fmtDay(at)}.` }], posFix: { at, acc: Math.round(p.acc || 0), from: null, d: null, created: true },
+              status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null, addedAt: at };
+  t.lines.push(L);
+  const s = makeSite([L]);
+  t.sites.push(s); L.site = s.id;
+  const day = curDay(t);
+  if (day) setLeft(t, day, [s.id, ...leftOfDay(t, day).map(x => x.id)]);
+  t.plan = null; saveStore();
+  log("tournee", { action: "arret_cree", arret: name, commune: L.commune });
+  for (const id of ["dlg-add", "dlg-suite"]) if ($(id).open) $(id).close();
+  toast(`Arrêt « ${s.name} » créé à la position actuelle : c'est l'arrêt en cours.`);
+  refreshAll();
+}
 $("add-towns").addEventListener("click", e => {
   const b = e.target.closest("[data-town]");
   if (!b) return;
@@ -4171,7 +4582,7 @@ function renderSuite() {
   est.className = "estimate" + (day.e && sameDay(back, new Date()) && backMin > day.e ? " warn" : "");
   est.textContent = left.length ? `${plural(left.length, "arrêt restant", "arrêts restants")}, retour au dépôt estimé vers ${fmtHour(back)}` + (day.e ? ` (fin prévue ${fmtClock(day.e)}).` : ".") : "";
   $("suite-auto").hidden = left.length < 3;
-  $("suite-reorder").hidden = left.filter(s => s.lat != null).length < 2;
+  $("suite-reorder").hidden = $("suite-reorder-hint").hidden = !plannable(t).length;
 }
 $("suite-list").addEventListener("click", e => {
   const li = e.target.closest("li[data-site]"), t = curTour(), day = t && curDay(t);
@@ -4212,27 +4623,151 @@ $("suite-auto").addEventListener("click", () => {   // l'arrêt en cours reste e
   saveStore(); renderSuite(); renderRun();
   toast("Suite recalculée à partir de l'arrêt en cours.", "Annuler", () => { day.order = before; saveStore(); renderSuite(); renderRun(); });
 });
-async function reorderFromPos() {             // arrêts restants du jour réordonnés depuis l'endroit où l'on se trouve
-  const p = await getPosition();
+// « Refaire la suite depuis ma position » : tous les arrêts restants du bon (pas seulement ceux du jour), les plus proches
+// d'abord, tant que la journée le permet (la pause sert de marge) ; les urgences restent. Résumé avant d'appliquer.
+function suitePlan(t, day, p) {
+  const left = leftOfDay(t, day), inLeft = new Set(left.map(s => s.id)), pool = new Map();
+  for (const s of [...left, ...planSites(t)]) if (!s.done && s.lat != null && s.lineIds.length) pool.set(s.id, s);
+  const all = [...pool.values()], depot = getDepot();
+  const near0 = all.filter(s => !s.urgent).map(s => ({ s, d: dist(p, s) })).sort((a, b) => a.d - b.d)[0];
+  const here = near0 && near0.d <= 150 ? near0.s : null;                    // déjà sur place (150 m) : cet arrêt d'abord, après les urgences
+  let order = orderDay(t, all, null, p, null);
+  if (here) order = [...order.filter(s => s.urgent), here, ...order.filter(s => !s.urgent && s !== here)];
+  const end = day.e != null ? day.e - (day.p || 0) : minutesNow() + 240, secs = Math.max(0, (end - minutesNow()) * 60), sel = [];
+  let used = 0, prev = p;
+  for (const s of order) {
+    const add = leg(t, prev, s).t + siteSvc(t, s);
+    if (!s.urgent && sel.length && used + add + leg(t, s, depot).t > secs) break;
+    sel.push(s); used += add; prev = s;
+  }
+  let ordered = orderDay(t, sel, null, p, null);
+  if (here && sel.includes(here) && !sel.some(s => s.urgent) && ordered[0] !== here) ordered = [here, ...orderFrom(t, here, ordered.filter(s => s !== here))];
+  const noPos = left.filter(s => s.lat == null), selIds = new Set(sel.map(s => s.id));
+  let back = 0, q = p;
+  for (const s of ordered) { back += leg(t, q, s).t + siteSvc(t, s); q = s; }
+  back += noPos.reduce((a, s) => a + siteSvc(t, s), 0) + leg(t, q, depot).t;
+  return { ids: [...ordered, ...noPos].map(s => s.id), n: ordered.length + noPos.length, back: new Date(Date.now() + back * 1000),
+           added: sel.filter(s => !inLeft.has(s.id)), dropped: left.filter(s => s.lat != null && !selIds.has(s.id)) };
+}
+const someNames = list => list.slice(0, 3).map(s => s.name).join(", ") + (list.length > 3 ? ` et ${plural(list.length - 3, "autre")}` : "");
+function suiteText(plan, day) {
+  const parts = [plan.added.length ? `${plural(plan.added.length, "arrêt proche ajouté", "arrêts proches ajoutés")} : ${someNames(plan.added)}` : "",
+    plan.dropped.length ? `${plural(plan.dropped.length, "arrêt éloigné remis", "arrêts éloignés remis")} dans le bon : ${someNames(plan.dropped)}` : ""].filter(Boolean);
+  return `${capFirst(parts.join(". "))}. ${plural(plan.n, "arrêt")} dans la suite, retour au dépôt vers ${fmtHour(plan.back)} (pause non comptée)` +
+    (day.e != null ? `, fin prévue ${fmtClock(day.e)}.` : ".");
+}
+async function suiteFromPosition() {
+  const t0 = curTour();
+  if (!t0 || !curDay(t0) || CHECKING) return;
+  CHECKING = true;
+  let p;
+  try { p = freshPos(30000) || await getPosition(); } finally { CHECKING = false; }
   if (!p) { toast("Position indisponible : vérifier que la localisation est autorisée pour l'application."); return; }
   RUN_POS = { ...p, at: Date.now() }; RUN_POS_AT = Date.now();
   const t = curTour(), day = curDay(t);
   if (!day) return;
-  const left = leftOfDay(t, day), placed = left.filter(s => s.lat != null);
-  if (placed.length < 2) { toast("Il reste moins de deux arrêts : rien à réordonner."); return; }
-  const before = day.order.slice();
-  setLeft(t, day, [...orderDay(t, placed, null, { lat: p.lat, lon: p.lon }, null), ...left.filter(s => s.lat == null)].map(s => s.id));
-  saveStore(); renderRun();
-  if ($("dlg-suite").open) renderSuite();
-  toast("Arrêts restants réordonnés depuis la position actuelle.", "Annuler", () => { day.order = before; saveStore(); renderRun(); if ($("dlg-suite").open) renderSuite(); });
+  const plan = suitePlan(t, day, p), before = day.order.slice();
+  const undo = () => { day.order = before; t.plan = null; saveStore(); refreshAll(); };
+  const apply = (ids, msg) => {
+    setLeft(t, day, ids); SUGGEST = null; t.plan = null; saveStore(); refreshAll();
+    log("journee_modifiee", { action: "suite_position", nb_resultats: ids.length });
+    toast(msg, "Annuler", undo);
+  };
+  if (!plan.ids.length) { toast("Aucun arrêt restant dans le bon."); return; }
+  if (!plan.added.length && !plan.dropped.length) {
+    apply(plan.ids, `Les arrêts prévus sont déjà les plus proches : ordre recalculé depuis la position actuelle, retour vers ${fmtHour(plan.back)}.`);
+    return;
+  }
+  const v = await confirmBox({ title: "Refaire la suite depuis ma position ?", ok: "Appliquer", alt: "Réordonner seulement", back: "Annuler", text: suiteText(plan, day) });
+  if (!curDay(t) || curDay(t) !== day) return;
+  if (v === "ok") apply(plan.ids, "Suite refaite depuis la position actuelle.");
+  else if (v === "alt") {                       // garder les arrêts prévus, seulement les réordonner depuis ici
+    const left = leftOfDay(t, day), placed = left.filter(s => s.lat != null);
+    if (placed.length < 2) { toast("Il reste moins de deux arrêts : rien à réordonner."); return; }
+    apply([...orderDay(t, placed, null, { lat: p.lat, lon: p.lon }, null), ...left.filter(s => s.lat == null)].map(s => s.id),
+      "Arrêts restants réordonnés depuis la position actuelle.");
+  }
 }
-$("suite-reorder").addEventListener("click", reorderFromPos);
+$("suite-reorder").addEventListener("click", suiteFromPosition);
+
+// ---------------------------------------------------------------- proposition : le prochain arrêt est loin, des arrêts du bon sont tout près
+// Après chaque validation : si le prochain arrêt est à plus de 1 km (ou s'il n'y en a plus) et que des arrêts du bon, prévus
+// un autre jour, sont à moins de 500 m, une carte les propose avant la suite. « Ignorer » ne les repropose plus ce jour-là.
+const NEAR_M = 500, FAR_M = 1000;
+let SUGGEST = null;
+function computeSuggest(t, day, from) {
+  SUGGEST = null;
+  if (!day || day.ended) return;
+  const p = freshPos(60000, 100), ref = p || (from && from.lat != null ? from : null);
+  if (!ref) return;
+  const next = currentSite(t, day);
+  if (next && (next.lat == null || dist(ref, next) <= FAR_M)) return;
+  const inDay = new Set(day.order), no = new Set(day.noSuggest || []);
+  const near = plannable(t).filter(s => !inDay.has(s.id) && !no.has(s.id)).map(s => ({ s, d: dist(ref, s) }))
+    .filter(x => x.d <= NEAR_M).sort((a, b) => a.d - b.d).slice(0, 6);
+  if (near.length) SUGGEST = { day: day.n, ids: near.map(x => x.s.id), ref: { lat: ref.lat, lon: ref.lon }, next: next ? next.id : null };
+}
+function suggestItems(t, day) {
+  if (!SUGGEST || !day || day.ended || SUGGEST.day !== day.n) return [];
+  return SUGGEST.ids.map(id => siteById(t, id)).filter(s => s && !s.done && !day.order.includes(s.id));
+}
+function renderSuggest(t, day) {
+  const items = suggestItems(t, day), box = $("run-suggest");
+  box.hidden = !items.length;
+  if (!items.length) return;
+  const next = SUGGEST.next && siteById(t, SUGGEST.next);
+  $("suggest-text").textContent = (next && !next.done ? `Le prochain arrêt, « ${next.name} », est à ${fmtKm(dist(SUGGEST.ref, next))}. ` : "Les arrêts prévus aujourd'hui sont faits. ") +
+    (items.length > 1 ? `Ces ${items.length} arrêts du bon, prévus un autre jour, sont à moins de 500 m.` : "Cet arrêt du bon, prévu un autre jour, est à moins de 500 m.");
+  $("suggest-list").innerHTML = items.map(s => `<li data-site="${esc(s.id)}"><span class="n">${ic("pin")}</span>
+      <span class="txt">${esc(s.name)}${urgentTag(s)}<small>à ${fmtKm(dist(SUGGEST.ref, s))}, ${esc(siteTasks(t, s))}</small></span>
+      <button type="button" data-sugadd aria-label="Ajouter ${esc(s.name)} avant la suite">Ajouter</button></li>`).join("");
+  $("suggest-all").textContent = items.length > 1 ? "Tout ajouter" : "Ajouter";
+}
+function addNear(t, day, s, ref) {            // tout près : avant la suite, là où il rallonge le moins le trajet depuis ici
+  const left = leftOfDay(t, day), ids = left.map(x => x.id);
+  ids.splice(bestIndex(t, left, s, ref), 0, s.id);
+  setLeft(t, day, ids);
+}
+function addSuggested(list) {
+  const t = curTour(), day = t && curDay(t);
+  if (!day || !SUGGEST || !list.length) return;
+  const before = day.order.slice(), ref = SUGGEST.ref;
+  for (const s of list.slice().sort((a, b) => dist(ref, a) - dist(ref, b))) addNear(t, day, s, ref);
+  t.plan = null; saveStore();
+  log("journee_modifiee", { action: "proposition", nb_resultats: list.length });
+  RUN_TAP_GUARD = Date.now() + 600;
+  renderRun();
+  const cur = currentSite(t, day);
+  toast(`${list.length > 1 ? `${list.length} arrêts ajoutés` : `« ${list[0].name} » ajouté`} avant la suite.${cur ? ` Arrêt en cours : ${cur.name}.` : ""}`, "Annuler",
+    () => { day.order = before; saveStore(); renderRun(); });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("suggest-list").addEventListener("click", e => {
+  const li = e.target.closest("li[data-site]"), t = curTour();
+  if (!li || !t || !e.target.closest("[data-sugadd]")) return;
+  const s = siteById(t, li.dataset.site);
+  if (s) addSuggested([s]);
+});
+$("suggest-all").addEventListener("click", () => { const t = curTour(); if (t) addSuggested(suggestItems(t, curDay(t))); });
+$("suggest-no").addEventListener("click", () => {
+  const t = curTour(), day = t && curDay(t);
+  if (!day || !SUGGEST) return;
+  day.noSuggest = [...new Set([...(day.noSuggest || []), ...SUGGEST.ids])];
+  SUGGEST = null; saveStore(); renderRun();
+});
 $("suite-add").addEventListener("click", openAdd);
 $("suite-done").addEventListener("click", () => $("dlg-suite").close());
 $("run-edit").addEventListener("click", openSuite);
 $("edit-search").addEventListener("click", openAdd);
 
-// Fiche d'un arrêt et bulle d'une épingle : « Ajouter à la journée »
+// Fiche d'un arrêt et bulle d'une épingle : « Ajouter à la journée », « Refaire aujourd'hui »
+$("site-redo").addEventListener("click", () => {
+  const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
+  if (!s || !canRedo(t, s)) return;
+  const r = redoSite(t, s);
+  redoToast(s, r);
+  refreshAll();
+});
 $("site-addday").addEventListener("click", () => {
   const t = curTour(), s = t && SITE_ID && siteById(t, SITE_ID);
   if (!s) return;
@@ -4601,7 +5136,7 @@ function reportCSV(t) {
   const presta = t.presta || [];
   const head = ["Page", "Ligne", "Code Pégase", "Commune", "Nom de l'arrêt", "Localisation X WGS84", "Localisation Y WGS84", "Type de Mobilier",
     ...presta.map(p => `${p.c} ${p.label} (fait)`), "Statut", "Motif", "Commentaire", "Passage", "Journée", "Ajouts sur place",
-    "Observations URBANEO", "Observations METROPOLE", "Ligne ajoutée", "Latitude retenue", "Longitude retenue"];
+    "Observations URBANEO", "Observations METROPOLE", "Ligne ajoutée", "Latitude retenue", "Longitude retenue", "Position corrigée sur place"];
   const siteOf = new Map(t.sites.map(s => [s.id, s]));
   const when = d => d ? new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
   const num = v => v == null ? "" : Number(v).toFixed(7).replace(".", ",");
@@ -4618,10 +5153,12 @@ function reportCSV(t) {
     });
     const extra = L.tasks.filter(x => x.added).map(x => `${x.c !== "+" ? x.c + " " : ""}${x.label}${x.note ? " — " + x.note : ""} : ${x.done.filter(Boolean).length}/${x.qty}`).join(" ; ");
     const s = siteOf.get(L.site), treated = isTreated(L);
+    const days = s ? [...(s.passes || []).map(p => p.day), ...(s.day ? [s.day] : [])].map(n => `J${n}`).join(", ") : "";   // arrêt refait : « J2, J3 »
+    const fix = L.posFix ? `${L.posFix.created ? "arrêt créé sur place" : L.posFix.d != null ? `déplacée de ${L.posFix.d} m` : "enregistrée sur place"}, le ${when(L.posFix.at)}` : "";
     return [m ? m[1] : "", m ? m[2] : (m2 ? m2[1] : ""), L.code, L.commune, L.name, L.x, L.y, L.type, ...q,
       treated ? STATUS_TXT[L.status] : (L.status ? `${STATUS_TXT[L.status]} (arrêt non validé)` : "À faire"),
-      L.motif && L.status !== "fait" ? MOTIF_TXT[L.motif] : "", L.comment, treated ? when(L.doneAt) : "", s && s.day ? `J${s.day}` : "",
-      extra, L.obsU, L.obsM, L.added ? "oui (sur place)" : L.manual ? "oui (recherche)" : "", num(L.lat), num(L.lon)];
+      L.motif && L.status !== "fait" ? MOTIF_TXT[L.motif] : "", L.comment, treated ? when(L.doneAt) : "", days,
+      extra, L.obsU, L.obsM, L.added ? "oui (sur place)" : L.manual ? "oui (recherche)" : "", num(L.lat), num(L.lon), fix];
   });
   const total = ["", "", "", "", "TOTAL fait", "", "", "", ...totals];
   return [head, ...rows, total].map(r => r.map(csvCell).join(";")).join("\r\n");
@@ -4653,7 +5190,7 @@ $("export-btn").addEventListener("click", () => exportReport(curTour()));
 function flagRowHtml(t, L) {
   const s = siteById(t, L.site), flags = L.flags.filter(f => f.k !== "pos_manuel");
   const acts = [];
-  if (L.lat == null) acts.push(`<button type="button" class="linkish" data-fix="here" data-line="${esc(L.id)}">Placer à ma position (sur place)</button>`);
+  if (L.lat == null) acts.push(`<button type="button" class="linkish" data-fix="here" data-line="${esc(L.id)}">Enregistrer la position ici (sur place)</button>`);
   if (L.alt) acts.push(`<button type="button" class="linkish" data-fix="swap" data-line="${esc(L.id)}">Utiliser plutôt la ${L.alt.src === "reseau" ? "position du réseau" : "position de la feuille"}</button>`);
   const maps = [L.lat != null && ["position retenue", L], L.alt && ["autre position", L.alt]].filter(Boolean)
     .map(([lab, p]) => `<a href="https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}" target="_blank" rel="noopener">${lab}</a>`).join(", ");
@@ -4746,7 +5283,7 @@ $("panel-tour").addEventListener("click", async e => {
       t.plan = null; saveStore(); renderTour();
       toast("Position modifiée. Les temps de trajet se mettent à jour au prochain calcul (Réglages, « Recalculer les temps de trajet »).");
     } else if (fix.dataset.fix === "here") {
-      await placeSiteHere(t, siteById(t, L.site));
+      await openFixPos(t, siteById(t, L.site), L.id);
     }
     return;
   }
@@ -4766,6 +5303,19 @@ $("panel-tour").addEventListener("click", async e => {
 const quaiKey = (name, lat, lon) => `${norm(name)}|${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
 const manualLine = (t, key) => t && t.lines.find(L => L.manual && L.key === key);
 const inCurrent = key => !!manualLine(curTour(), key);
+function createManualSite(t, item) {          // ligne « ajoutée depuis la recherche » et son arrêt (regroupée avec un arrêt à faire tout proche)
+  const L = { id: uid(), n: t.lines.length + 1, ref: "recherche", manual: true, key: item.key, code: String(item.codes || "").split(" / ")[0] || "",
+              commune: item.commune || "", name: item.name, nameN: normX(item.name), x: "", y: "", type: "", tasks: [], obsU: "", obsM: "",
+              verif: "", note: "", lat: item.lat, lon: item.lon, pos: "reseau", alt: null, net: null, flags: [],
+              status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null, addedAt: nowISO() };
+  t.lines.push(L);
+  let s = t.sites.find(x => !x.done && x.lat != null && linesOf(t, x).some(o => o.lat != null && sameSite(o, L)));
+  if (s) s.lineIds.push(L.id);
+  else { s = makeSite([L]); t.sites.push(s); }
+  L.site = s.id;
+  t.plan = null;
+  return { L, s };
+}
 function toggleStop(item) {
   let t = curTour();
   if (!t) { t = newTour("Ma tournée"); STORE.tours.push(t); STORE.current = t.id; }
@@ -4779,15 +5329,7 @@ function toggleStop(item) {
     toast(`Retiré de « ${t.name} » : ${item.name}`);
     log("tournee", { action: "retrait", arret: item.name, commune: item.commune, code: item.codes });
   } else {
-    const L = { id: uid(), n: t.lines.length + 1, ref: "recherche", manual: true, key: item.key, code: String(item.codes || "").split(" / ")[0] || "",
-                commune: item.commune || "", name: item.name, nameN: normX(item.name), x: "", y: "", type: "", tasks: [], obsU: "", obsM: "",
-                verif: "", note: "", lat: item.lat, lon: item.lon, pos: "reseau", alt: null, net: null, flags: [],
-                status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null, addedAt: nowISO() };
-    t.lines.push(L);
-    let s = t.sites.find(x => !x.done && x.lat != null && linesOf(t, x).some(o => o.lat != null && sameSite(o, L)));
-    if (s) s.lineIds.push(L.id);
-    else { s = makeSite([L]); t.sites.push(s); }
-    L.site = s.id;
+    const { s } = createManualSite(t, item);
     const day = curDay(t);
     if (day && !day.order.includes(s.id)) {
       const cur = currentSite(t, day), at = cur ? day.order.indexOf(cur.id) + 1 : day.order.length;
