@@ -1,17 +1,17 @@
 ﻿Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;1.1 Nettoyage vitre (fait);2.3 Remplacement plexi (fait);4.5 Pose affiche (fait);Statut;Motif;Commentaire;Passage;Journée;Ajouts sur place;Observations URBANEO;Observations METROPOLE;Ligne ajoutée;Latitude retenue;Longitude retenue;Position corrigée sur place
-1;1;31901;ISTRES;Foin de Craux;4,9624676;43,5255385;cirrus;;;1;Fait;;;11/12/2026 16:40;J1;;;affiche manquante;;43,5255385;4,9624676;
+1;1;31901;ISTRES;Foin de Craux;4,9624676;43,5255385;cirrus;;;1;Fait;;;11/12/2026 16:48;J1;;;affiche manquante;;43,5255385;4,9624676;
 1;2;21260;MIRAMAS;Palouquin;5,018906;43,582685;poteau;0;;;À faire;;;;;;;;;43,5804980;5,0221140;
 1;3;40179;ISTRES;Stade Essai;43.4831159;4.986488965;poteau;;2;;À faire;;;;;;;;;43,4831159;4,9864890;
 1;4;26254;PORT-SAINT-LOUIS;La Tour;;;abri;0;;0;À faire;;;;;;;;;43,3841340;4,8061230;
-1;5;;MIRAMAS;Stade Méano;;;abri;;;2;Fait;;;11/12/2026 16:40;J1;;;;;43,5787553;5,0054430;
+1;5;;MIRAMAS;Stade Méano;;;abri;;;2;Fait;;;11/12/2026 16:48;J1;;;;;43,5787553;5,0054430;
 1;6;;NULLEPART;Arrêt Imaginaire;;;abri;0;;;À faire;;;;;;;;;;;
 1;7;22914;MIRAMAS;Briand Avenir;"5°00'09.1""";"43°35'11.8""N";abri;;0;;À faire;;;;;;;;;43,5866111;5,0025278;
 1;8;22426;MARTIGUES;Campéou;43.410475;5.0085117;poteau;0;0;;À faire;;;;;;;;;43,4104750;5,0085117;
 1;9;;PORT DE BOUC;Campéou;43.4104666;5.0085323;poteau;0;0;;À faire;;;;;;;;;43,4104666;5,0085323;
 1;10;23611;ISTRES;Jean Moulin;4,9884257;43,5023451;abri;;;;À faire;;;;;;;;;43,5023451;4,9884257;
-1;11;ZZ999;FOS-SUR-MER;Essai Code Inconnu;4,9434231;43,4555286;abri;2;;;Fait;;;11/12/2026 16:40;J1;;;;;43,4555286;4,9434231;
+1;11;ZZ999;FOS-SUR-MER;Essai Code Inconnu;4,9434231;43,4555286;abri;2;;;Fait;;;11/12/2026 16:48;J1;;;;;43,4555286;4,9434231;
 1;12;;MIRAMAS;Gare Routière quai 1;5,0010;43,5850;poteau;;;0;À faire;;;;;;;;;43,5850000;5,0010000;
 1;13;;MIRAMAS;Gare Routière quai 4;5,0013;43,5852;poteau;;;0;À faire;;;;;;;;;43,5852000;5,0013000;
 1;14;;MIRAMAS;Gare Routière Quai 7;5,0020;43,5849;abri;0;;;À faire;;;;;;;;;43,5849000;5,0020000;
-;;31902;Istres;Foin de Crau;;;;;0;;Non fait;Pièce manquante;pièce à commander;11/12/2026 16:40;J1;2.3 Remplacement plexi : 0/2;;;oui (sur place);43,5253690;4,9623280;
+;;31902;Istres;Foin de Crau;;;;;0;;Non fait;Pièce manquante;pièce à commander;11/12/2026 16:48;J1;2.3 Remplacement plexi : 0/2;;;oui (sur place);43,5253690;4,9623280;
 ;;;;TOTAL fait;;;;2;2;3

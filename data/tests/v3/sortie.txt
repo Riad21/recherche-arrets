@@ -60,7 +60,7 @@
   ✓ android : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 8 arrêts, 2 trajet(s), 12 tuile(s)
   ✓ android : carte en plein écran (arrêt touché → nom et tâches) — 1. Palouquin | Miramas | Nettoyage vitre | Voir la fiche
   ✓ android : « Voir la fiche » depuis une épingle (la carte reste ouverte derrière) — Palouquin
-  ✓ android : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier) — {"from": true, "premier": "mxj7nxa9nql3", "temps": "Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19", "cout": "Ordre calculé depuis la position relevée à 16 h 39."}
+  ✓ android : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier) — {"from": true, "premier": "mxj7yjg4nfvo", "temps": "Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19", "cout": "Ordre calculé depuis la position relevée à 16 h 47."}
   ✓ android : « Un arrêt » : l'arrêt choisi passe en premier — 10 arrêts au choix
   ✓ android : « Auto » rétablit l'ordre automatique après ma position / un arrêt
   ✓ android : filtre « Travaux » (tournée vitres par exemple) : seulement les arrêts avec ce travail, sur plusieurs villes — {"jour": 3, "bon": 3, "cfg": "2.3|Remplacement plexi"}
@@ -83,7 +83,7 @@
   ✓ android : arrêts du jour ajoutés / retirés à la main
   ✓ android : premier arrêt choisi par le technicien
   ✓ android : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 9 arrêts traités aujourd'hui
-  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 2 h 36 (pause non comptée), fin prévue 9 h
+  ✓ android : heure de retour au dépôt estimée — Retour au dépôt estimé vers 2 h 44 (pause non comptée), fin prévue 9 h
   ✓ android : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt
   ✓ android : « ? » bien rond, barre d'actions dans la bordure de la carte, libellé « Travaux non faits » — {"help": [44, 44], "gauche": 2, "droite": 2, "bas": 441.46875, "bord": 2, "partiel": "Travaux non faits"}
   ✓ android : arrêt lu à voix haute dès l'ouverture (transcription affichée) — Lecture : « Arrêt 1 sur 9. Foin de Craux, à Istres. Travaux : Pose affiche. »
@@ -101,7 +101,7 @@
   ✓ android : « Ce qui n'a pas été fait » : seul le mobilier incomplet, quatre raisons en gros boutons
   ✓ android : raison obligatoire
   ✓ android : statuts déduits (fait / non fait + motif + commentaire) — 1 fait, 1 non fait
-  ✓ android : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés — Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 11 (pause non compté
+  ✓ android : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés — Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 19 (pause non compté
   ✓ android : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision) — {"pres": 0, "loin": 500, "imprecise": 0, "douteuse": 0}
   ✓ android : tout coché → arrêt validé sans question — Stade Méano
   ✓ android : double appui sur « Arrêt terminé » : un seul arrêt validé — 2 / 9 arrêts traités aujourd'hui
@@ -126,11 +126,11 @@
   ✓ android : ligne « non faite » dans « À refaire » — 1
   ✓ android : journée 1 enregistrée
   ✓ android : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 12 sur 19
-  ✓ android : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire) — Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 39 à 16 h 39. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu
-  ✓ android : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts — {"full": 2, "partial": 1, "later": 7, "n": 10, "ok": 2, "ko": 1, "rep": 7, "arrets": 10, "heures": "De 16 h 39 à 16 h 39 (1 min de travail)", "tuiles": 2}
+  ✓ android : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire) — Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 47 à 16 h 47. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu
+  ✓ android : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts — {"full": 2, "partial": 1, "later": 7, "n": 10, "ok": 2, "ko": 1, "rep": 7, "arrets": 10, "heures": "De 16 h 47 à 16 h 47 (1 min de travail)", "tuiles": 2}
   ✓ android : journées réalisées : historique du bon — Journée 1, vendredi 11 décembre
 2 arrêts faits, 1 pas tout fait, 7 reportés
-De 16 h 39 à 16 h 39
+De 16 h 47 à 16 h 47
   ✓ android : texte du compte rendu, prêt à coller dans un message — bon synthetique, journée 1 du vendredi 11 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, 
   ✓ android : « Ajouter un travail » sous la liste des travaux (plus dans « Plus ») — {"txt": "Ajouter un travail", "vis": true, "inMore": false, "more": false, "sum": "Plus : autres quais, coordonnées, à proximité"}
   ✓ android : « Ajouter des arrêts » trie depuis la position actuelle ; un arrêt déjà fait se retrouve en cherchant (« Déjà faits »), pas dans « Hors du bon » — Déjà faits, à refaire | Stade Méano Miramas, fait le ven. 11 déc. (journée 1), à 0 m Refaire
@@ -138,19 +138,19 @@ De 16 h 39 à 16 h 39
   ✓ android : « Ajouter un travail » (boîte « Ajouter un travail », prestation ou « Autre »), cases restées cochées — ["Ajouter un travail", true, true]
   ✓ android : arrêt refait validé : date et journée du jour, journée 1 inchangée (historique et travaux), journée 2 ne compte que le travail du jour — [{"label": "Porte changée", "n": 1}]
   ✓ android : compte rendu : « Refaits : … (déjà fait le …) », colonne Journée « J1, J2 » — ['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le ven. 11 déc.). | Travaux faits : 1 porte changée.
-  ✓ android : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant — ["Refaire aujourd'hui", 'Fait le ven. 11 déc. à 16 h 39'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent.
+  ✓ android : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant — ["Refaire aujourd'hui", 'Fait le ven. 11 déc. à 16 h 47'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent.
   ✓ android : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée) — Position trop imprécise | Précision actuelle : 80 m, il faut | Position actuelle : précision 8 m. Choisir le mobilier qui se trouve ici. | Position de « Campéou » corrigée : déplacée de 111 m.
   ✓ android : position corrigée : signalée dans la fiche et le compte rendu — aits : Stade Méano (déjà fait le ven. 11 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée.
   ✓ android : arrêt à plusieurs mobiliers : choix obligatoire, seul le mobilier choisi est déplacé — 3 mobiliers, déplacés [1]
   ✓ android : « Ajouter des arrêts » : arrêt déjà dans la journée signalé ; arrêt du réseau hors du bon ajouté avec son travail — « Aimé Césaire » (hors du bon) ajouté à la journée en cours, en position 7 sur 7.
   ✓ android : « Créer un arrêt à ma position » : nom obligatoire, arrêt en cours, compte rendu (ligne ajoutée sur place) — Arrêt « Arrêt test créé » créé à la position actuelle : c'est l'arrêt en cours.
   ✓ android : « Refaire la suite depuis ma position » : l'arrêt du bon où l'on se trouve passe en premier, après les urgences (Appliquer) — 1 arrêt proche ajouté : Aimé Césaire. 6 arrêts éloignés remis dans le bon : Arrêt test créé, Stade Essai, Jean Moulin et 3 autres. 2 arrêts dans la suite, retou
-  ✓ android : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien — 1 arrêt éloigné remis dans le bon : Aimé Césaire. 1 arrêt dans la suite, retour au dépôt vers 18 h 53 (pause non comptée), fin prévue 16 h 54.
+  ✓ android : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien — 1 arrêt éloigné remis dans le bon : Aimé Césaire. 1 arrêt dans la suite, retour au dépôt vers 19 h 01 (pause non comptée), fin prévue 17 h 03.
   ✓ android : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours — « Palouquin » ajouté avant la suite. Arrêt en cours : Palouquin.
   ✓ android : « Ignorer » : la proposition disparaît et n'est plus refaite ce jour-là
   ✓ android : journée 2 terminée : compte rendu avec « Refaits » et « Positions corrigées sur place » — bon synthetique, journée 2 du vendredi 11 décembre | 2 arrêts faits, 2 reportés. | Reportés : Palouquin, Aimé Césaire. | Refaits : Stade Méano (déjà fait le ven. 11 déc.). | Positions corrigées sur place : Campéou (22426
   ✓ android : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée — True : Urgence ajoutée en tête de la prochaine journée : Cougnaou : 1 | Cougnaou Urgent | Bouc-Bel-Air | Vitre cassée à remplacer
-  ✓ android : clés de stockage propres à la V3 — ra3_mx_mxj7nxhxpcl0, ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide
+  ✓ android : clés de stockage propres à la V3 — ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_device, ra3_guide, ra3_mx_mxj7yjlmpkl1
   ✓ android : caches propres à la V3 — arrets-v3-data, arrets-v3-shell-3.9.0
   ✓ android : hors ligne, journée et liste disponibles — bon synthetique : 4 arrêts faits sur 14, environ 1 journée restante
   ✓ android : hors ligne, la carte du jour s'affiche (Leaflet gardé dans le téléphone)
@@ -223,7 +223,7 @@ De 16 h 39 à 16 h 39
   ✓ ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte — 8 arrêts, 1 trajet(s), 14 tuile(s)
   ✓ ios : carte en plein écran (arrêt touché → nom et tâches) — 1. Palouquin | Miramas | Nettoyage vitre | Voir la fiche
   ✓ ios : « Voir la fiche » depuis une épingle (la carte reste ouverte derrière) — Palouquin
-  ✓ ios : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier) — {"from": true, "premier": "mxj7onv0nbez", "temps": "Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19", "cout": "Ordre calculé depuis la position relevée à 16 h 40."}
+  ✓ ios : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier) — {"from": true, "premier": "mxj7zf2an784", "temps": "Départ 0 h de la position actuelle, retour au dépôt vers 7 h 19", "cout": "Ordre calculé depuis la position relevée à 16 h 48."}
   ✓ ios : « Un arrêt » : l'arrêt choisi passe en premier — 10 arrêts au choix
   ✓ ios : « Auto » rétablit l'ordre automatique après ma position / un arrêt
   ✓ ios : filtre « Travaux » (tournée vitres par exemple) : seulement les arrêts avec ce travail, sur plusieurs villes — {"jour": 3, "bon": 3, "cfg": "2.3|Remplacement plexi"}
@@ -246,7 +246,7 @@ De 16 h 39 à 16 h 39
   ✓ ios : arrêts du jour ajoutés / retirés à la main
   ✓ ios : premier arrêt choisi par le technicien
   ✓ ios : journée commencée par l'arrêt choisi — Foin de Craux · 0 / 9 arrêts traités aujourd'hui
-  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 2 h 36 (pause non comptée), fin prévue 9 h
+  ✓ ios : heure de retour au dépôt estimée — Retour au dépôt estimé vers 2 h 45 (pause non comptée), fin prévue 9 h
   ✓ ios : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt
   ✓ ios : « ? » bien rond, barre d'actions dans la bordure de la carte, libellé « Travaux non faits » — {"help": [44, 44], "gauche": 2, "droite": 2, "bas": 588.71875, "bord": 2, "partiel": "Travaux non faits"}
   ✓ ios : arrêt lu à voix haute dès l'ouverture (transcription affichée) — Lecture : « Arrêt 1 sur 9. Foin de Craux, à Istres. Travaux : Pose affiche. »
@@ -264,7 +264,7 @@ De 16 h 39 à 16 h 39
   ✓ ios : « Ce qui n'a pas été fait » : seul le mobilier incomplet, quatre raisons en gros boutons
   ✓ ios : raison obligatoire
   ✓ ios : statuts déduits (fait / non fait + motif + commentaire) — 1 fait, 1 non fait
-  ✓ ios : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés — Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 12 (pause non compté
+  ✓ ios : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés — Refaire la suite depuis ma position ? | 7 arrêts éloignés remis dans le bon : Gare Routière, Briand Avenir, Palouquin et 4 autres. 1 arrêt dans la suite, retour au dépôt vers 20 h 20 (pause non compté
   ✓ ios : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision) — {"pres": 0, "loin": 500, "imprecise": 0, "douteuse": 0}
   ✓ ios : tout coché → arrêt validé sans question — Stade Méano
   ✓ ios : double appui sur « Arrêt terminé » : un seul arrêt validé — 2 / 9 arrêts traités aujourd'hui
@@ -289,11 +289,11 @@ De 16 h 39 à 16 h 39
   ✓ ios : ligne « non faite » dans « À refaire » — 1
   ✓ ios : journée 1 enregistrée
   ✓ ios : « Travaux du bon » : reste à faire après la journée — Travaux du bon : reste 12 sur 19
-  ✓ ios : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire) — Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 40 à 16 h 40. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu
-  ✓ ios : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts — {"full": 2, "partial": 1, "later": 7, "n": 10, "ok": 2, "ko": 1, "rep": 7, "arrets": 10, "heures": "De 16 h 40 à 16 h 40 (1 min de travail)", "tuiles": 2}
+  ✓ ios : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire) — Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 16 h 48 à 16 h 48. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu
+  ✓ ios : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts — {"full": 2, "partial": 1, "later": 7, "n": 10, "ok": 2, "ko": 1, "rep": 7, "arrets": 10, "heures": "De 16 h 48 à 16 h 48 (1 min de travail)", "tuiles": 2}
   ✓ ios : journées réalisées : historique du bon — Journée 1, vendredi 11 décembre
 2 arrêts faits, 1 pas tout fait, 7 reportés
-De 16 h 40 à 16 h 40
+De 16 h 48 à 16 h 48
   ✓ ios : texte du compte rendu, prêt à coller dans un message — bon synthetique, journée 1 du vendredi 11 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau, Remplacement plexi (2 restants sur 2), raison : pièce manquante, 
   ✓ ios : « Ajouter un travail » sous la liste des travaux (plus dans « Plus ») — {"txt": "Ajouter un travail", "vis": true, "inMore": false, "more": false, "sum": "Plus : autres quais, coordonnées, à proximité"}
   ✓ ios : « Ajouter des arrêts » trie depuis la position actuelle ; un arrêt déjà fait se retrouve en cherchant (« Déjà faits »), pas dans « Hors du bon » — Déjà faits, à refaire | Stade Méano Miramas, fait le ven. 11 déc. (journée 1), à 0 m Refaire
@@ -301,7 +301,7 @@ De 16 h 40 à 16 h 40
   ✓ ios : « Ajouter un travail » (boîte « Ajouter un travail », prestation ou « Autre »), cases restées cochées — ["Ajouter un travail", true, true]
   ✓ ios : arrêt refait validé : date et journée du jour, journée 1 inchangée (historique et travaux), journée 2 ne compte que le travail du jour — [{"label": "Porte changée", "n": 1}]
   ✓ ios : compte rendu : « Refaits : … (déjà fait le …) », colonne Journée « J1, J2 » — ['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le ven. 11 déc.). | Travaux faits : 1 porte changée.
-  ✓ ios : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant — ["Refaire aujourd'hui", 'Fait le ven. 11 déc. à 16 h 40'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent.
+  ✓ ios : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant — ["Refaire aujourd'hui", 'Fait le ven. 11 déc. à 16 h 48'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent.
   ✗ webkit : test interrompu — Page.wait_for_function: Timeout 8000ms exceeded.
 
 298/299 vérifications réussies
