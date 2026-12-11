@@ -1154,10 +1154,21 @@ def run(p, engine):
     # arrêt hors du bon et arrêt créé à ma position depuis « Ajouter des arrêts » ; suite refaite depuis ma position ; proposition
     # des arrêts du bon tout près quand le prochain arrêt est loin
     ctx.grant_permissions(["geolocation"])
+    # GPS de test identique dans les deux moteurs : l'émulation de WebKit ne transmet pas la précision (« accuracy »),
+    # indispensable ici (précision exigée de 25 m). Les vrais appels de localisation sont vérifiés plus haut (journée 1).
+    page.evaluate("""() => {
+        const pos = () => ({ coords: { latitude: TESTGPS.lat, longitude: TESTGPS.lon, accuracy: TESTGPS.acc }, timestamp: Date.now() });
+        window.TESTGPS = { lat: 43.5, lon: 5, acc: 10, n: 0, w: new Map() };
+        window.setTestGps = (lat, lon, acc) => { Object.assign(TESTGPS, { lat, lon, acc }); for (const ok of TESTGPS.w.values()) setTimeout(() => ok(pos()), 0); };
+        Object.defineProperty(navigator, "geolocation", { configurable: true, value: {
+            getCurrentPosition: (ok) => setTimeout(() => ok(pos()), 20),
+            watchPosition: (ok) => { const id = ++TESTGPS.n; TESTGPS.w.set(id, ok); setTimeout(() => TESTGPS.w.has(id) && ok(pos()), 20); return id; },
+            clearWatch: id => TESTGPS.w.delete(id) } });
+        stopRunWatch();
+    }""")
 
-    def put_me(lat, lon, acc=10):              # position émulée du téléphone et position suivie par l'application
-        ctx.set_geolocation({"latitude": lat, "longitude": lon, "accuracy": acc})
-        page.evaluate(f"RUN_POS = {{ lat: {lat}, lon: {lon}, acc: {acc}, at: Date.now() }}; RUN_POS_AT = Date.now();")
+    def put_me(lat, lon, acc=10):              # position du téléphone (GPS de test) et position suivie par l'application
+        page.evaluate(f"setTestGps({lat}, {lon}, {acc}); RUN_POS = {{ lat: {lat}, lon: {lon}, acc: {acc}, at: Date.now() }}; RUN_POS_AT = Date.now();")
 
     plain = lambda x: unicodedata.normalize("NFD", x).encode("ascii", "ignore").decode().lower()
 
