@@ -43,7 +43,7 @@ Communes…
   ↓ communes_05.geojson
   ↓ communes_06.geojson
 
-14157 arrêts écrits dans site/stops.json (version fa988338a014)
+14157 arrêts écrits dans site/stops.json (version c783b4658276)
   sans commune trouvée : 53
   repérés « sur appel » : 291
   non desservis (aucun horaire) : 73
