@@ -6,7 +6,9 @@ itinéraire (serveur OSRM simulé), écran « tournée en cours » (valider, rep
 fermeture), hors ligne, marge iOS sous la barre d'état, absence d'emoji, mise à jour de la liste.
 V2.3 : cartes (liste, tournée en cours, plein écran avec « Ma position », hors ligne), option
 « le plus loin d'abord », et tournées d'un téléphone resté en V2.2.1 identiques après la mise à jour.
-Les tuiles du Plan IGN et le serveur OSRM sont simulés : aucune requête vers eux pendant les tests.
+Les tuiles du Plan IGN et le serveur OSRM sont simulés sous Chromium. Sous WebKit, Playwright n'intercepte pas les
+requêtes d'une page tenue par le service worker : quelques requêtes partent vers le vrai OSRM et le Plan IGN (déjà le
+cas pour OSRM avant la V2.3) ; les vérifications ne dépendent pas des chiffres renvoyés.
 Code de sortie 1 en cas d'échec.
 """
 import json
