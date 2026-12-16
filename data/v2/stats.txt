@@ -1,5 +1,5 @@
 Sources GTFS…
-  ✓ Référentiel complet (tous les réseaux) : 10081 quais
+  ✓ Référentiel complet (tous les réseaux) : 10085 quais
   ✓ GTFS CIOTABUS : 208 quais
   ✓ GTFS SANPROVENCE Ulysse (Navette Mille Sabords inclus)  : 1057 quais
   ✓ GTFS RTM : 2747 quais
@@ -19,17 +19,17 @@ GTFS supplémentaires…
   ↓ extra_zou_express.zip
   ↓ extra_zou_proximite.zip
   ✓ Mistral : 2013 quais, 336 rattachés à un quai existant, 1677 nouveaux
-  ✓ Zou! Express : 775 quais, 507 rattachés à un quai existant, 268 nouveaux
-  ✓ Zou! Proximité : 3978 quais, 1056 rattachés à un quai existant, 2922 nouveaux
+  ✓ Zou! Express : 764 quais, 507 rattachés à un quai existant, 257 nouveaux
+  ✓ Zou! Proximité : 3978 quais, 1055 rattachés à un quai existant, 2923 nouveaux
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : départements 13,83 + communes 84089
   ✓ Overpass https://overpass-api.de/api/interpreter
-  ✓ OpenStreetMap : 21553 arrêts lus, 2009 absents des données officielles ajoutés
+  ✓ OpenStreetMap : 21552 arrêts lus, 2007 absents des données officielles ajoutés
 Communes…
 
-14843 arrêts écrits dans site/v2/stops.json (version 866a5036c48d)
-  quais des GTFS supplémentaires hors zone ignorés : 2324
+14845 arrêts écrits dans site/v2/stops.json (version 970080c2680d)
+  quais des GTFS supplémentaires hors zone ignorés : 2314
   sans commune trouvée : 20
   repérés « sur appel » : 390
   non desservis (aucun horaire) : 72
