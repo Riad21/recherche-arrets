@@ -189,6 +189,49 @@
   .dlg-actions button { min-block-size:44px; border-radius:10px; padding:8px 14px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--ink); }
   .dlg-actions .ok { background:var(--accent); color:#fff; border-color:var(--accent); }
   .dlg-actions .del { background:var(--danger); color:#fff; border-color:var(--danger); }
+  /* Cartes (V2.3) : Leaflet + Plan IGN, comme dans la V3. Leaflet charge sa feuille de style après celle-ci :
+     sélecteurs un cran plus précis pour garder la main */
+  .map-box { position:relative; isolation:isolate; block-size:190px; margin:0 0 10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#e8eef4; cursor:pointer; }
+  .map-box .map, .map-full { inline-size:100%; block-size:100%; background:#e8eef4; }
+  .map-open, .map-locate { position:absolute; z-index:1001; top:8px; min-block-size:36px; padding:4px 10px; border:1px solid var(--line); border-radius:10px;
+                           background:#fff; color:var(--ink); font-weight:600; font-size:14px; box-shadow:0 1px 3px rgb(0 0 0 / .2); }
+  .map-open { right:8px; }
+  .map-locate { left:8px; }
+  :is(.map, .map-full).leaflet-container { font:inherit; }
+  :is(.map, .map-full).leaflet-container .leaflet-control-attribution { font-size:10px; line-height:1.4; }
+  .leaflet-marker-icon.map-pin { display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font:700 12px/1 system-ui,-apple-system,sans-serif;
+                                 border:2px solid #fff; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
+  .leaflet-marker-icon.map-pin.sm { font-size:11px; border-width:1.5px; }
+  .leaflet-marker-icon.map-pin.cur { background:var(--ok); box-shadow:0 0 0 4px rgb(21 128 61 / .3), 0 1px 3px rgb(0 0 0 / .45); }
+  .leaflet-marker-icon.map-pin.skip { background:#fde68a; color:#78350f; }
+  .leaflet-container .leaflet-popup-content { font-size:14px; line-height:1.4; margin:10px 30px 10px 14px; }
+  .leaflet-container a.leaflet-popup-close-button { display:grid; place-items:center; inline-size:30px; block-size:30px; color:var(--mute); }
+  .leaflet-container a.leaflet-popup-close-button .ic { inline-size:16px; block-size:16px; }
+  dialog.map-dlg { inline-size:100%; max-inline-size:none; block-size:100vh; block-size:100dvh; max-block-size:none; margin:0; padding:0; border-radius:0; background:var(--bg); }
+  dialog.map-dlg[open] { display:flex; flex-direction:column; }
+  .map-bar { flex:none; display:flex; align-items:center; gap:10px; background:var(--accent); color:#fff;
+             padding:calc(env(safe-area-inset-top, 0px) + var(--top-extra) + 8px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+  .map-bar h1 { flex:1; min-inline-size:0; margin:0; font-size:17px; color:#fff; overflow-wrap:anywhere; }
+  .map-close { border:0; border-radius:10px; background:#fff; color:var(--accent); font-weight:700; padding:6px 12px; }
+  .map-full { flex:1 1 auto; min-block-size:0; }
+  .map-legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; color:var(--mute); }
+  .map-legend span { display:inline-flex; align-items:center; gap:5px; }
+  .map-dlg .map-legend { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-bottom, 0px)); background:#fff; border-top:1px solid var(--line); }
+  .lg { display:inline-block; flex:none; inline-size:12px; block-size:12px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #aab6c2; }
+  .lg.pin { background:var(--accent); inline-size:16px; block-size:16px; }
+  .lg.cur { background:var(--ok); inline-size:16px; block-size:16px; }
+  .lg.skip { background:#fde68a; inline-size:16px; block-size:16px; }
+  .lg.done { background:#7b8794; }
+  .lg.me { background:#2563eb; }
+  .lg.depart { background:#15202b; border-radius:3px; }
+  .leaflet-marker-icon.map-depart { display:grid; place-items:center; border-radius:7px; background:#15202b; color:#fff; border:2px solid #fff; box-shadow:0 1px 3px rgb(0 0 0 / .45); }
+  .map-depart .ic { inline-size:15px; block-size:15px; vertical-align:0; }
+  .map-full-wrap { position:relative; isolation:isolate; flex:1 1 auto; min-block-size:0; }
+  .map-full-wrap .map-full { position:absolute; inset:0; }
+  .map-full-wrap .map-locate { left:auto; right:8px; }
+  .map-msg { flex:none; margin:0; padding:8px max(12px, env(safe-area-inset-left, 0px)); background:#fef3c7; color:#78350f; font-size:14px; }
+  /* Option « le plus loin d'abord » : grisée tant que « Partir de ma position actuelle » n'est pas cochée */
+  .check:has(input:disabled) { opacity:.5; }
 </style>
 </head>
 <body>
@@ -212,6 +255,8 @@
   <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 17l5-5-5-5M15 12H3"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
 </svg>
 
 <header id="top">
@@ -251,9 +296,14 @@
     </div>
     <div class="plan" id="plan">
       <label class="check"><input type="checkbox" id="from-here" checked> Partir de ma position actuelle</label>
+      <label class="check"><input type="checkbox" id="far-first"> Commencer par le plus loin et revenir vers ma position</label>
       <button type="button" class="secondary btn" id="optimize"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Calculer l'ordre le plus court</button>
       <p class="route-info" id="route-info" hidden></p>
       <button type="button" class="primary go btn" id="start-run"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Démarrer la tournée</button>
+    </div>
+    <div class="map-box" id="tour-map-box" hidden>
+      <div class="map" id="tour-map"></div>
+      <button type="button" class="map-open btn" aria-label="Agrandir la carte de la tournée"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
     </div>
     <ol id="tour-list"></ol>
     <p class="empty" id="tour-empty">Aucun arrêt dans cette liste. Cherche un arrêt puis appuie sur « Ajouter ».</p>
@@ -266,6 +316,11 @@
     </div>
     <div class="run-count" id="run-count"></div>
     <progress class="run-prog" id="run-prog" max="1" value="0" aria-labelledby="run-count"></progress>
+    <div class="map-box" id="run-map-box" hidden>
+      <div class="map" id="run-map"></div>
+      <button type="button" class="map-locate btn" id="run-locate"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
+      <button type="button" class="map-open btn" aria-label="Agrandir la carte de la tournée en cours"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Agrandir</button>
+    </div>
 
     <div id="run-current">
       <div class="card now">
@@ -326,6 +381,18 @@
   </form>
 </dialog>
 
+<dialog id="dlg-map" class="map-dlg" aria-labelledby="dlg-map-title">
+  <div class="map-bar">
+    <h1 id="dlg-map-title">Carte</h1>
+    <button type="button" class="map-close btn" id="map-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="map-full-wrap">
+    <div class="map-full" id="map-full"></div>
+    <button type="button" class="map-locate btn" id="full-locate" hidden><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Ma position</button>
+  </div>
+  <p class="map-msg" id="map-msg" role="status" hidden></p>
+  <p class="map-legend" id="map-legend" hidden></p>
+</dialog>
 <script>
 "use strict";
 const MAX_GROUPS = 40;
@@ -381,7 +448,7 @@ function log(evenement, data = {}) {
   if (!LOG_URL || navigator.webdriver) return;     // navigateur piloté (tests automatiques) : rien n'est envoyé
   const body = JSON.stringify({
     evenement, horodatage_client: new Date().toISOString(),
-    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v2.2.1",
+    appareil_id: DEVICE_ID, session_id: SESSION_ID, version_donnees: DATA_VERSION, version_app: "v2.3.0",
     hors_ligne: navigator.onLine ? "non" : "oui",
     ...DEVICE, ...data,
   });
@@ -844,6 +911,16 @@ function tourItemHtml(it, i, l) {
 function renderRouteInfo() {
   const l = curList(), info = $("route-info");
   info.classList.remove("warn");
+  if (l.route && l.route.far) {                // option « le plus loin d'abord » : total retour compris
+    const d = l.route.total.d + (l.route.back ? l.route.back.d : 0), t = l.route.total.t + (l.route.back ? l.route.back.t : 0);
+    info.hidden = false;
+    if (l.route.mode === "osrm") info.innerHTML = `${ic("route")} Le plus loin d'abord, par la route : <strong>${fmtKm(d)} en ${fmtMin(t)}</strong> depuis ta position, retour compris.`;
+    else {
+      info.innerHTML = `${ic("route")} Le plus loin d'abord, ordre approximatif (pas de réseau ou serveur indisponible, distances à vol d'oiseau) : ≈ ${fmtKm(d)} retour compris. Recalcule avec du réseau.`;
+      info.classList.add("warn");
+    }
+    return;
+  }
   if (l.route) {
     info.hidden = false;
     info.innerHTML = l.route.mode === "osrm"
@@ -867,6 +944,7 @@ function renderTour() {
   $("start-run").innerHTML = running ? `${ic("play")}Reprendre la tournée en cours` : `${ic("play")}Démarrer la tournée`;
   $("tour-list").innerHTML = l.stops.map((it, i) => tourItemHtml(it, i, l)).join("");
   renderRouteInfo();
+  drawTourMap();
 }
 
 // Réordonner en déplaçant les nœuds existants (le focus reste sur le bouton)
@@ -875,6 +953,7 @@ function refreshLegs() {
   const l = curList();
   [...$("tour-list").children].forEach((li, i) => { li.querySelector(".leg").innerHTML = legHtml(l.route && l.route.legs ? l.route.legs[i] : null); });
   renderRouteInfo();
+  drawTourMap();
 }
 
 $("tour-list").addEventListener("click", e => {
@@ -977,6 +1056,42 @@ function solveOrder(n, m, hasOrigin) {
   return best;
 }
 
+// « Le plus loin d'abord » (option) : nœud 0 = ma position. Premier arrêt = le plus loin en temps de route, puis le chemin
+// qui revient vers ma position en faisant les autres arrêts (le retour compte dans le calcul). Même forme de réponse que solveOrder.
+function twoOptFixedEnds(path, m) {          // 2-opt, premier et dernier nœuds fixes
+  const sym = (a, b) => (m[a][b] + m[b][a]) / 2;
+  let improved = true, guard = 0;
+  while (improved && guard++ < 50) {
+    improved = false;
+    for (let i = 1; i < path.length - 2; i++) {
+      for (let k = i + 1; k < path.length - 1; k++) {
+        const a = path[i - 1], b = path[i], c = path[k], d = path[k + 1];
+        if (sym(a, c) + sym(b, d) + 1e-6 < sym(a, b) + sym(c, d)) { path.splice(i, k - i + 1, ...path.slice(i, k + 1).reverse()); improved = true; }
+      }
+    }
+  }
+  return path;
+}
+function solveFarFirst(n, m) {
+  let far = 1;
+  for (let i = 2; i < n; i++) if (m[0][i] > m[0][far]) far = i;
+  const rest = [...Array(n).keys()].filter(i => i !== 0 && i !== far);
+  const greedy = (from, cost) => {           // plus proche voisin depuis « from » sur les autres arrêts
+    const path = [from], left = new Set(rest);
+    while (left.size) {
+      const last = path[path.length - 1]; let best = null, bd = Infinity;
+      for (const j of left) if (cost(last, j) < bd) { bd = cost(last, j); best = j; }
+      path.push(best); left.delete(best);
+    }
+    return path;
+  };
+  // deux départs possibles : du plus loin vers ma position, ou de ma position vers le plus loin (à l'envers) ; on garde le meilleur
+  const a = twoOptFixedEnds([...greedy(far, (x, y) => m[x][y]), 0], m);
+  const b = twoOptFixedEnds([far, ...greedy(0, (x, y) => m[y][x]).slice(1).reverse(), 0], m);
+  const best = pathCost(a, m) <= pathCost(b, m) ? a : b;
+  return [0, ...best.slice(0, -1)];
+}
+
 function getPosition() {
   return new Promise(resolve => {
     if (!navigator.geolocation) return resolve(null);
@@ -988,6 +1103,12 @@ function getPosition() {
 
 try { $("from-here").checked = localStorage.getItem("ra_from_here") !== "0"; } catch {}
 $("from-here").addEventListener("change", e => { try { localStorage.setItem("ra_from_here", e.target.checked ? "1" : "0"); } catch {} });
+// Option « le plus loin d'abord » : seulement en partant de ma position (le plus loin… de là où je pars), choix gardé dans le téléphone
+try { $("far-first").checked = localStorage.getItem("ra_far_first") === "1"; } catch {}
+const syncFarFirst = () => { $("far-first").disabled = !$("from-here").checked; };
+syncFarFirst();
+$("from-here").addEventListener("change", syncFarFirst);
+$("far-first").addEventListener("change", e => { try { localStorage.setItem("ra_far_first", e.target.checked ? "1" : "0"); } catch {} });
 
 async function optimize() {
   const l = curList();
@@ -1003,7 +1124,9 @@ async function optimize() {
       if (!navigator.onLine) throw new Error("hors ligne");
       mat = await osrmMatrix(pts);
     } catch { mat = approxMatrix(pts); mode = "approx"; }
-    const order = solveOrder(pts.length, mat.dur, !!origin);
+    const far = !!origin && $("far-first").checked && !$("far-first").disabled;
+    if (!origin && $("far-first").checked && !$("far-first").disabled) toast("Position indisponible : ordre calculé sans « le plus loin d'abord ».");
+    const order = far ? solveFarFirst(pts.length, mat.dur) : solveOrder(pts.length, mat.dur, !!origin);
     const seq = origin ? order.slice(1).map(i => i - 1) : order;          // indices dans l.stops
     const nodeSeq = origin ? order : order;
     const stops = seq.map(i => l.stops[i]);
@@ -1018,13 +1141,14 @@ async function optimize() {
     }
     l.stops = stops;
     l.route = { at: new Date().toISOString(), mode, origin: origin || null, legs, total: { d: D, t: T } };
+    if (far) { const end = order[order.length - 1]; l.route.far = true; l.route.back = { d: mat.dist[end][0], t: mat.dur[end][0] }; }
     saveStore();
     // réordonner les cartes existantes
     const list = $("tour-list"), byKey = new Map([...list.children].map(li => [li.dataset.key, li]));
     for (const s of l.stops) { const li = byKey.get(s.key); if (li) moveNode(list, li, null); }
     refreshLegs();
     announce(mode === "osrm" ? `Ordre calculé : ${fmtKm(D)}, ${fmtMin(T)}` : "Ordre approximatif calculé");
-    log("itineraire", { action: mode, nb_resultats: stops.length, arret: `${Math.round(D)} m / ${Math.round(T)} s` });
+    log("itineraire", { action: far ? mode + "_plus_loin" : mode, nb_resultats: stops.length, arret: `${Math.round(D)} m / ${Math.round(T)} s` });
   } finally {
     btn.disabled = l.stops.length < 2; btn.innerHTML = `${ic("route")}Calculer l'ordre le plus court`;
   }
@@ -1098,6 +1222,7 @@ function renderRun() {
   $("next-title").hidden = !upcoming.length && !skippedList.length;
   $("run-done").innerHTML = doneList.map(x => row(x, "is-done", `<button type="button" data-undo aria-label="Rétablir ${esc(x.s.name)}">Rétablir</button>`)).join("");
   $("done-title").hidden = !doneList.length;
+  drawRunMap();
 }
 
 function setStopStatus(key, status) {
@@ -1250,6 +1375,336 @@ let timer;
 qEl.addEventListener("input", () => { clearEl.hidden = qEl.value.length === 0; clearTimeout(timer); timer = setTimeout(run, 120); });
 qEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) qEl.blur(); });
 clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clearEl.hidden = true; run(); qEl.focus(); });
+
+// ---------------------------------------------------------------- cartes (V2.3) : Leaflet 1.9.4 (copié dans vendor/, chargé à la demande) + Plan IGN, comme la V3
+// La carte LIT les listes (arrêts, ordre, statuts de la tournée en cours) : elle n'écrit jamais dans « ra_tournees_v2 ».
+// Trajets par la route : même serveur OSRM que l'ordre calculé, gardés à part dans le cache « arrets-v2-trajets » ;
+// sans réseau et sans trajet gardé, lignes droites en pointillés.
+const IGN_TILES = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +
+  "&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
+const TILES_ATTR = 'Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a>, trajets © OpenStreetMap';
+const MAP_COLORS = { route: "#257de0", done: "#7b8794" };
+
+let LF = null;
+function loadLeaflet() {            // CSS + JS de Leaflet, une seule fois (gardés par le service worker pour le hors-ligne)
+  if (window.L && window.L.map) return Promise.resolve(window.L);
+  if (!LF) LF = new Promise((resolve, reject) => {
+    const css = document.createElement("link"), js = document.createElement("script");
+    let left = 2;
+    const fail = () => { LF = null; css.remove(); js.remove(); reject(new Error("Carte indisponible")); };
+    const one = () => { if (--left === 0) { if (window.L && window.L.map) resolve(window.L); else fail(); } };
+    css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css"; css.onload = one; css.onerror = fail;
+    js.src = "vendor/leaflet/leaflet.js"; js.onload = one; js.onerror = fail;
+    document.head.append(css, js);
+  });
+  return LF;
+}
+
+// ---------------------------------------------------------------- trajets par la route (OSRM « route »)
+const ROUTE_CACHE = "arrets-v2-trajets", ROUTE_MAX = 20;
+const ROUTES = new Map(), ROUTE_WAIT = new Map(), ROUTE_FAIL = new Map();
+const pkey = p => `${Number(p.lat).toFixed(5)},${Number(p.lon).toFixed(5)}`;
+const routeKey = pts => pts.map(pkey).join(";");
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function decodePolyline(str) {      // polyligne encodée, précision 5 (format « polyline » d'OSRM)
+  const out = [];
+  let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    const d = [0, 0];
+    for (let k = 0; k < 2; k++) {
+      let b, shift = 0, res = 0;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+      d[k] = res & 1 ? ~(res >> 1) : res >> 1;
+    }
+    lat += d[0]; lon += d[1];
+    out.push([lat / 1e5, lon / 1e5]);
+  }
+  return out;
+}
+const cachedRoute = pts => ROUTES.get(routeKey(pts)) || null;
+function fetchRoute(pts) {          // promesse : [[lat, lon]…] ou null (hors ligne sans trajet gardé, échec récent)
+  const key = routeKey(pts);
+  if (ROUTES.has(key)) return Promise.resolve(ROUTES.get(key));
+  if (ROUTE_WAIT.has(key)) return ROUTE_WAIT.get(key);
+  if ((ROUTE_FAIL.get(key) || 0) > Date.now()) return Promise.resolve(null);
+  const name = "trajets/" + hashStr(OSRM_URL + "|" + key);
+  const job = (async () => {
+    let c = null;
+    try { c = await caches.open(ROUTE_CACHE); } catch {}
+    try {
+      const hit = c && await c.match(name);
+      let geo = hit ? await hit.text() : "";
+      if (!geo) {
+        if (!navigator.onLine || pts.length > MAX_ROUTE_STOPS + 1) return null;
+        const coords = pts.map(p => `${Number(p.lon).toFixed(6)},${Number(p.lat).toFixed(6)}`).join(";");
+        const r = await fetch(`${OSRM_URL}/route/v1/driving/${coords}?overview=full&geometries=polyline`, { signal: timeoutSignal(20000) });
+        const j = r.ok ? await r.json() : null;
+        geo = j && j.code === "Ok" && j.routes && j.routes[0] && j.routes[0].geometry;
+        if (typeof geo !== "string" || !geo) throw new Error("trajet");
+        if (c) {
+          try {
+            await c.put(name, new Response(geo, { headers: { "Content-Type": "text/plain" } }));
+            const ks = await c.keys();
+            for (const k of ks.slice(0, Math.max(0, ks.length - ROUTE_MAX))) await c.delete(k);
+          } catch {}
+        }
+      }
+      const line = decodePolyline(geo);
+      ROUTES.set(key, line);
+      return line;
+    } catch {
+      ROUTE_FAIL.set(key, Date.now() + 5 * 60000);          // pas de nouvel essai avant 5 min
+      return null;
+    } finally { ROUTE_WAIT.delete(key); }
+  })();
+  ROUTE_WAIT.set(key, job);
+  return job;
+}
+
+// ---------------------------------------------------------------- dessin
+function newMap(Lf, el, interactive) {
+  const map = Lf.map(el, {
+    zoomControl: false, dragging: interactive, touchZoom: interactive, doubleClickZoom: interactive,
+    scrollWheelZoom: interactive, boxZoom: false, keyboard: interactive, zoomSnap: interactive ? 1 : 0.25,
+  });
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  if (interactive) Lf.control.zoom({ zoomInTitle: "Zoom avant", zoomOutTitle: "Zoom arrière" }).addTo(map);
+  map.on("popupopen", e => {                 // bouton de fermeture en français, avec l'icône de l'application
+    const b = e.popup.getElement() && e.popup.getElement().querySelector(".leaflet-popup-close-button");
+    if (b) { b.setAttribute("aria-label", "Fermer"); b.innerHTML = ic("x"); }
+  });
+  Lf.tileLayer(IGN_TILES, { maxZoom: 19, attribution: TILES_ATTR }).addTo(map);
+  map.setView([43.3, 5.7], 9);               // Bouches-du-Rhône et Var, recadré dès qu'il y a des arrêts
+  const group = Lf.layerGroup().addTo(map);
+  return { map, group };
+}
+const llOf = p => [p.lat, p.lon];
+const hasPos = s => s && s.lat != null && s.lon != null;
+function fitTo(map, pts, inline) {   // marges : boutons en haut, zoom en haut à gauche, mentions en bas
+  if (!pts.length) return;
+  map.fitBounds(pts.map(llOf), inline
+    ? { paddingTopLeft: [16, 48], paddingBottomRight: [16, 22], maxZoom: 15, animate: false }
+    : { paddingTopLeft: [56, 40], paddingBottomRight: [40, 40], maxZoom: 16, animate: false });
+}
+const popupHtml = (s, n, note) => `<strong>${n}. ${esc(s.name)}</strong><br>${esc(s.commune || "Commune inconnue")}` +
+  (s.codes ? `<br><small>code ${esc(s.codes)}</small>` : "") + (note ? `<br><em>${esc(note)}</em>` : "");
+function mapPin(Lf, s, n, cls, o) {
+  const px = o.popups ? 28 : 22;           // repères plus petits sur les aperçus
+  const m = Lf.marker(llOf(s), { icon: Lf.divIcon({ className: "map-pin" + (o.popups ? "" : " sm") + (cls ? " " + cls : ""), html: String(n), iconSize: [px, px] }),
+    title: `${n}. ${s.name}`, keyboard: !!o.popups, interactive: !!o.popups, zIndexOffset: o.z || 0 });
+  if (o.popups) m.bindPopup(popupHtml(s, n, o.note));
+  return m;
+}
+function routeLine(Lf, group, pts, route) {
+  Lf.polyline(route || pts.map(llOf), { color: MAP_COLORS.route, weight: route ? 5 : 3, opacity: 0.9, dashArray: route ? null : "6 7",
+    className: "map-route" + (route ? "" : " est"), interactive: false }).addTo(group);
+}
+// Point de départ : la position au moment du calcul de l'ordre (« Partir de ma position actuelle »)
+function departMarker(Lf, p, o) {
+  const px = o.popups ? 28 : 22;
+  const m = Lf.marker(llOf(p), { icon: Lf.divIcon({ className: "map-depart", html: ic("home"), iconSize: [px, px] }), title: "Départ",
+    keyboard: false, interactive: !!o.popups, zIndexOffset: -500 });
+  if (o.popups) m.bindPopup("<strong>Départ</strong><br>Position au moment du calcul de l'ordre");
+  return m;
+}
+const routeOrigin = l => (l.route && hasPos(l.route.origin) ? l.route.origin : null);
+const farBack = l => !!(l.route && l.route.far && routeOrigin(l));         // « le plus loin d'abord » : retour vers le départ
+// Liste (onglet Tournées) : départ, arrêts numérotés comme dans la liste, reliés dans cet ordre (et retour au départ avec l'option)
+function tourPts(l) {
+  const stops = l.stops.filter(hasPos), origin = routeOrigin(l);
+  return { stops, origin, line: [...(origin ? [origin] : []), ...stops, ...(farBack(l) ? [origin] : [])] };
+}
+function tourLayers(Lf, group, l, o) {
+  const tp = tourPts(l), items = l.stops.map((s, i) => ({ s, n: i + 1 })).filter(x => hasPos(x.s));
+  if (tp.line.length > 1) routeLine(Lf, group, tp.line, o.route);
+  if (tp.origin) departMarker(Lf, tp.origin, o).addTo(group);
+  items.forEach((x, i) => mapPin(Lf, x.s, x.n, "", { ...o, z: 1000 - i }).addTo(group));
+}
+// Tournée en cours : arrêt en cours en vert, suite numérotée, passés en jaune, faits en gris
+function runView(l) {
+  const items = l.stops.map((s, i) => ({ s, n: i + 1, st: stStatus(l, s) })).filter(x => hasPos(x.s));
+  const todo = items.filter(x => !x.st), done = items.filter(x => x.st === "done"), skipped = items.filter(x => x.st === "skipped");
+  const at = l.run.at || {}, origin = routeOrigin(l);
+  const last = done.slice().sort((a, b) => String(at[a.s.key] || "").localeCompare(String(at[b.s.key] || ""))).pop();
+  const from = last ? last.s : origin;
+  return { cur: currentStop(l), todo, done, skipped, origin,
+           routePts: [...(from ? [from] : []), ...todo.map(x => x.s), ...(farBack(l) && todo.length ? [origin] : [])] };
+}
+function runLayers(Lf, group, v, o) {
+  if (v.origin) departMarker(Lf, v.origin, o).addTo(group);
+  for (const x of v.done) {
+    const m = Lf.circleMarker(llOf(x.s), { radius: 5.5, color: "#fff", weight: 1.5, fillColor: MAP_COLORS.done, fillOpacity: 1, className: "map-dot done", interactive: !!o.popups });
+    if (o.popups) m.bindPopup(popupHtml(x.s, x.n, "Fait"));
+    m.addTo(group);
+  }
+  if (v.todo.length && v.routePts.length > 1) routeLine(Lf, group, v.routePts, o.route);
+  v.skipped.forEach(x => mapPin(Lf, x.s, x.n, "skip", { ...o, z: 500, note: "Passé, à reprendre" }).addTo(group));
+  v.todo.forEach((x, i) => {
+    const isCur = x.s === v.cur;
+    mapPin(Lf, x.s, x.n, isCur ? "cur" : "", { ...o, z: isCur ? 2000 : 1000 - i, note: isCur ? "Arrêt en cours" : "" }).addTo(group);
+  });
+}
+
+// ---------------------------------------------------------------- carte de la liste (onglet Tournées) : aperçu fixe, un toucher l'agrandit
+const MAPS = { tour: null, run: null, full: null };
+let TOUR_SIG = "", TOUR_TOK = 0, RUN_SIG = "", RUN_TOK = 0;
+async function drawTourMap() {
+  const box = $("tour-map-box"), l = curList(), tp = tourPts(l);
+  box.hidden = !tp.stops.length;
+  if (!tp.stops.length || !box.offsetWidth) return;
+  const tok = ++TOUR_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== TOUR_TOK || !box.offsetWidth) return;
+  if (!MAPS.tour) MAPS.tour = newMap(Lf, $("tour-map"), false);
+  const M = MAPS.tour, route = tp.line.length > 1 ? cachedRoute(tp.line) : null;
+  M.map.invalidateSize(false);
+  const base = l.id + "|" + routeKey(tp.line), sig = base + "|" + (route ? 1 : 0);
+  if (sig !== TOUR_SIG) {
+    const refit = !TOUR_SIG.startsWith(base + "|");       // seul le trajet arrive : on garde le cadrage
+    TOUR_SIG = sig;
+    M.group.clearLayers();
+    tourLayers(Lf, M.group, l, { route });
+    if (refit) fitTo(M.map, [...tp.stops, ...(tp.origin ? [tp.origin] : [])], true);
+  }
+  if (tp.line.length > 1 && !route) fetchRoute(tp.line).then(r => { if (r && TOUR_SIG === sig && currentView === "tour") drawTourMap(); });
+}
+
+// ---------------------------------------------------------------- carte de la tournée en cours, avec la position du téléphone en point bleu
+// (seulement si la localisation est déjà autorisée ; « Ma position » la demande)
+let RUN_POS = null, RUN_WATCH = null;
+async function geoGranted() {
+  if (RUN_POS) return true;
+  try { return !!navigator.permissions && (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch { return false; }
+}
+function placeMe(M) {
+  if (!M || !window.L) return;
+  if (!RUN_POS) { if (M.me) { M.me.remove(); M.me = null; } return; }
+  if (!M.me) M.me = window.L.circleMarker([RUN_POS.lat, RUN_POS.lon], { radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, className: "map-me", interactive: false }).addTo(M.map);
+  else M.me.setLatLng([RUN_POS.lat, RUN_POS.lon]);
+}
+function stopRunWatch() { if (RUN_WATCH != null) { navigator.geolocation.clearWatch(RUN_WATCH); RUN_WATCH = null; } }
+async function startRunWatch() {
+  if (RUN_WATCH != null || !navigator.geolocation || currentView !== "run" || !await geoGranted() || RUN_WATCH != null || currentView !== "run") return;
+  RUN_WATCH = navigator.geolocation.watchPosition(p => {
+    if (currentView !== "run") { stopRunWatch(); return; }
+    RUN_POS = { lat: p.coords.latitude, lon: p.coords.longitude };
+    placeMe(MAPS.run);
+    if ($("dlg-map").open && FULL_MODE === "run") placeMe(MAPS.full);
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopRunWatch(); else if (currentView === "run") startRunWatch(); });
+$("run-exit").addEventListener("click", stopRunWatch);
+$("run-close").addEventListener("click", stopRunWatch);
+
+async function drawRunMap() {
+  const box = $("run-map-box"), l = runList();
+  const v = l && l.run ? runView(l) : null;
+  box.hidden = !v || !(v.todo.length + v.done.length + v.skipped.length);
+  if (box.hidden || !box.offsetWidth) return;
+  const tok = ++RUN_TOK;
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { box.hidden = true; return; }
+  if (tok !== RUN_TOK || !box.offsetWidth) return;
+  if (!MAPS.run) MAPS.run = newMap(Lf, $("run-map"), false);
+  const M = MAPS.run, route = v.todo.length && v.routePts.length > 1 ? cachedRoute(v.routePts) : null;
+  M.map.invalidateSize(false);
+  const base = l.id + "|" + routeKey(v.routePts) + "|" + v.todo.map(x => x.s.key).join(",");
+  const sig = [base, v.done.map(x => x.s.key).join(","), v.skipped.map(x => x.s.key).join(","), route ? 1 : 0].join("|");
+  if (sig !== RUN_SIG) {
+    const refit = !RUN_SIG.startsWith(base + "|");        // la suite a changé : on recadre ; sinon on garde le cadrage
+    RUN_SIG = sig;
+    M.group.clearLayers();
+    runLayers(Lf, M.group, v, { route });
+    if (refit) fitTo(M.map, (v.todo.length ? v.todo : [...v.skipped, ...v.done]).map(x => x.s), true);
+  }
+  if (v.todo.length && v.routePts.length > 1 && !route) fetchRoute(v.routePts).then(r => { if (r && RUN_SIG === sig && currentView === "run") drawRunMap(); });
+  placeMe(M);
+  startRunWatch();
+}
+function herePosition() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }), () => resolve(null),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+  });
+}
+$("run-locate").addEventListener("click", async e => {
+  e.stopPropagation();
+  const p = await herePosition();
+  if (!p) { toast("Position indisponible : autoriser la localisation pour cette application dans les réglages du téléphone."); return; }
+  RUN_POS = p;
+  placeMe(MAPS.run);
+  if (MAPS.run) MAPS.run.map.setView([p.lat, p.lon], 15, { animate: false });
+  startRunWatch();
+});
+
+// ---------------------------------------------------------------- carte en plein écran (zoom, arrêts touchables)
+let FULL_MODE = "tour";
+async function openMap(mode) {
+  const l = mode === "run" ? runList() : curList();
+  if (!l) return;
+  FULL_MODE = mode;
+  $("dlg-map-title").textContent = mode === "run" ? "Tournée en cours" : l.name;
+  $("full-locate").hidden = mode !== "run";               // « Ma position » reste disponible sur la carte agrandie
+  $("map-msg").hidden = true;
+  const dlg = $("dlg-map");
+  if (!dlg.open) dlg.showModal();
+  let Lf;
+  try { Lf = await loadLeaflet(); } catch { dlg.close(); toast("Carte indisponible : il faut du réseau la première fois."); return; }
+  if (!MAPS.full) MAPS.full = newMap(Lf, $("map-full"), true);
+  requestAnimationFrame(() => drawFullMap(true));
+  log("carte", { action: mode === "run" ? "tournee_en_cours" : "liste" });
+}
+function drawFullMap(refit) {
+  const M = MAPS.full, Lf = window.L, dlg = $("dlg-map"), legend = $("map-legend");
+  if (!M || !Lf || !dlg.open) return;
+  M.map.invalidateSize(false);
+  M.group.clearLayers();
+  if (FULL_MODE !== "run" && M.me) { M.me.remove(); M.me = null; }
+  let fitPts = [], routePts = null, route = null;
+  if (FULL_MODE === "run") {
+    const l = runList(), v = l && l.run ? runView(l) : null;
+    if (v) {
+      if (v.todo.length && v.routePts.length > 1) { routePts = v.routePts; route = cachedRoute(routePts); }
+      runLayers(Lf, M.group, v, { route, popups: true });
+      fitPts = (v.todo.length ? v.todo : [...v.skipped, ...v.done]).map(x => x.s);
+    }
+    placeMe(M);
+    legend.innerHTML = '<span><i class="lg cur"></i>Arrêt en cours</span><span><i class="lg pin"></i>Ensuite (dans l\'ordre)</span>' +
+      (v && v.skipped.length ? '<span><i class="lg skip"></i>Passés</span>' : "") + '<span><i class="lg done"></i>Faits</span>' +
+      (v && v.origin ? '<span><i class="lg depart"></i>Départ</span>' : "") + (RUN_POS ? '<span><i class="lg me"></i>Position actuelle</span>' : "");
+    legend.hidden = false;
+  } else {
+    const l = curList(), tp = tourPts(l);
+    if (tp.line.length > 1) { routePts = tp.line; route = cachedRoute(routePts); }
+    tourLayers(Lf, M.group, l, { route, popups: true });
+    fitPts = [...tp.stops, ...(tp.origin ? [tp.origin] : [])];
+    legend.innerHTML = '<span><i class="lg depart"></i>Départ</span><span><i class="lg pin"></i>Arrêts dans l\'ordre de la liste</span>';
+    legend.hidden = !tp.origin;
+  }
+  if (refit && fitPts.length) fitTo(M.map, fitPts, false);
+  if (routePts && !route) fetchRoute(routePts).then(r => { if (r && dlg.open) drawFullMap(false); });
+}
+$("full-locate").addEventListener("click", async () => {
+  const p = await herePosition(), msg = $("map-msg");
+  if (!p) {                                               // un message dans la carte : les notifications passent sous la carte agrandie
+    msg.textContent = "Position indisponible : autoriser la localisation pour cette application dans les réglages du téléphone.";
+    msg.hidden = false;
+    return;
+  }
+  msg.hidden = true;
+  RUN_POS = p;
+  placeMe(MAPS.run);
+  drawFullMap(false);
+  if (MAPS.full) MAPS.full.map.setView([p.lat, p.lon], 16, { animate: false });
+  startRunWatch();
+});
+$("map-close").addEventListener("click", () => $("dlg-map").close());
+for (const [id, mode] of [["tour-map-box", "tour"], ["run-map-box", "run"]]) {
+  $(id).addEventListener("click", e => { if (!e.target.closest("a, #run-locate")) openMap(mode); });
+}
+window.addEventListener("online", () => { if (currentView === "tour") drawTourMap(); else if (currentView === "run") drawRunMap(); });
 
 // ---------------------------------------------------------------- démarrage
 $("tour-count").textContent = curList().stops.length;

@@ -4,7 +4,7 @@
  * (téléchargement avec barre de progression, rangée dans le cache « arrets-v2-data »).
  * Changer VERSION à chaque modification de la page pour forcer la mise à jour.
  */
-const VERSION = "2.2.1";
+const VERSION = "2.3.0";
 const SHELL_CACHE = `arrets-v2-shell-${VERSION}`;
 const SHELL_FILES = [
   "./",
@@ -12,6 +12,8 @@ const SHELL_FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./vendor/leaflet/leaflet.js",
+  "./vendor/leaflet/leaflet.css",
   "./logo-urbaneo.png",  // facultatif : ignoré s'il n'existe pas
 ];
 

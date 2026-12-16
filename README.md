@@ -27,9 +27,21 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   (arrêt fait / passer / rétablir, reprise automatique après fermeture)
 - OSRM : serveur public de démonstration (router.project-osrm.org, 1 requête/s, sans garantie) — suffisant
   pour un test ; pour un usage régulier, héberger son propre OSRM. Sans réseau : ordre approximatif à vol d'oiseau, signalé
+- V2.3 — option « Commencer par le plus loin et revenir vers ma position » (seulement avec « Partir de ma position
+  actuelle », choix gardé dans `ra_far_first`) : premier arrêt = le plus loin en temps de route, puis le chemin qui revient
+  vers la position (retour compté dans le calcul, total affiché retour compris). Sans l'option, calcul inchangé
+- V2.3 — cartes, comme dans la V3 : liste de l'onglet Tournées (sous « Démarrer la tournée ») et tournée en cours
+  (au-dessus de l'arrêt en cours : en cours en vert, suite numérotée, passés en jaune, faits en gris, position en point
+  bleu, « Ma position »), plein écran au toucher (« Ma position » aussi pendant la tournée), point de départ quand l'ordre
+  a été calculé depuis la position. [Leaflet 1.9.4](https://leafletjs.com) (licence BSD-2, même copie que la V3 dans
+  `v2/vendor/leaflet/`, chargé seulement quand une carte s'affiche, gardé par le service worker) ; fond Plan IGN
+  (© IGN, Licence Ouverte) ; trajets : service `route` d'OSRM, gardés dans le cache `arrets-v2-trajets` (20 derniers),
+  lignes droites en pointillés hors ligne. Les cartes lisent les listes sans jamais écrire dans `ra_tournees_v2`
 - `v2/manifest.webmanifest` + `v2/icons/` : installation sur l'écran d'accueil
 - Données : GTFS RTCM + Mistral + Zou! (limités au 13, 83 et Pertuis) + OSM 13/83/Pertuis, archivées dans `data/v2/`
-- Tests : `tests/test_v2.py` (Playwright, WebKit = iOS et Chromium = Android) lancés à chaque publication, résultats dans `data/tests/`
+- Tests : `tests/test_v2.py` (Playwright, WebKit = iOS et Chromium = Android) lancés à chaque publication, résultats dans `data/tests/` ;
+  `tests/v2_2.2.1/` garde la V2.2.1 pour vérifier que les tournées d'un téléphone resté sur cette version sont identiques
+  après la mise à jour
 - Modifier `v2/index.html` → augmenter `VERSION` dans `v2/sw.js` pour forcer la mise à jour sur les téléphones
 
 ## V3 — tournées sur plusieurs jours à partir d'un bon de commande
