@@ -1,14 +1,14 @@
 Sources GTFS…
-  ✓ Référentiel complet (tous les réseaux) : 10085 quais
+  ✓ Référentiel complet (tous les réseaux) : 9127 quais
   ✓ GTFS CIOTABUS : 208 quais
   ✓ GTFS SANPROVENCE Ulysse (Navette Mille Sabords inclus)  : 1057 quais
-  ✓ GTFS RTM : 2747 quais
-  ✓ GTFS Libébus : 585 quais
+  ✓ GTFS RTM : 2732 quais
+  ✓ GTFS Libébus : 370 quais
   ✓ GTFS Bus des collines : 39 quais
   ✓ GTFS Les bus des Cigales : 66 quais
   ✓ GTFS  Les bus de la Marcouline : 162 quais
   ✓ GTFS Les bus de la Côte Bleue : 250 quais
-  ✓ GTFS Les bus de l'étang : 836 quais
+  ✓ GTFS Les bus de l'étang : 633 quais
   ✓ GTFS Agglobus - Les lignes de l'agglo : 578 quais
   ✓ GTFS Frioul if express : 5 quais
   ✓ GTFS CPA : 1545 quais
@@ -19,17 +19,21 @@ GTFS supplémentaires…
   ↓ extra_zou_express.zip
   ↓ extra_zou_proximite.zip
   ✓ Mistral : 2013 quais, 336 rattachés à un quai existant, 1677 nouveaux
-  ✓ Zou! Express : 764 quais, 507 rattachés à un quai existant, 257 nouveaux
-  ✓ Zou! Proximité : 3978 quais, 1055 rattachés à un quai existant, 2923 nouveaux
+  ✓ Zou! Express : 771 quais, 511 rattachés à un quai existant, 260 nouveaux
+  ✓ Zou! Proximité : 3978 quais, 1054 rattachés à un quai existant, 2924 nouveaux
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : départements 13,83 + communes 84089
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : HTTP Error 502: Bad Gateway
+  ✗ Overpass https://overpass.private.coffee/api/interpreter (essai 1) : HTTP Error 504: Gateway Timeout
+  ✗ Overpass https://overpass.kumi.systems/api/interpreter (essai 1) : Expecting value: line 1 column 1 (char 0)
+  ✗ Overpass https://maps.mail.ru/osm/tools/overpass/api/interpreter (essai 1) : HTTP Error 504: Gateway Timeout
   ✓ Overpass https://overpass-api.de/api/interpreter
-  ✓ OpenStreetMap : 21552 arrêts lus, 2007 absents des données officielles ajoutés
+  ✓ OpenStreetMap : 21552 arrêts lus, 2136 absents des données officielles ajoutés
 Communes…
 
-14845 arrêts écrits dans site/v2/stops.json (version 970080c2680d)
-  quais des GTFS supplémentaires hors zone ignorés : 2314
+14626 arrêts écrits dans site/v2/stops.json (version a6f0e188d112)
+  quais des GTFS supplémentaires hors zone ignorés : 2318
   sans commune trouvée : 20
-  repérés « sur appel » : 390
-  non desservis (aucun horaire) : 72
+  repérés « sur appel » : 367
+  non desservis (aucun horaire) : 98

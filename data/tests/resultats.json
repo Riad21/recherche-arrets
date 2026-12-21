@@ -2,12 +2,12 @@
  {
   "test": "android : barre de progression pendant le téléchargement",
   "ok": true,
-  "detail": "Téléchargement de la liste des arrêts… 50 % (0,8 Mo / 1,7 Mo)"
+  "detail": "Téléchargement de la liste des arrêts… 64 % (1 Mo / 1,6 Mo)"
  },
  {
   "test": "android : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 16/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 21/12/2026 · 9 539 arrêts · disponible hors ligne"
  },
  {
   "test": "android : recherche par nom",
@@ -107,7 +107,7 @@
  {
   "test": "android : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 15:59."
+  "detail": "3 arrêts faits. Démarrée à 11:50."
  },
  {
   "test": "android : retour à l'onglet Tournées",
@@ -137,12 +137,12 @@
  {
   "test": "ios : barre de progression pendant le téléchargement",
   "ok": true,
-  "detail": "Téléchargement de la liste des arrêts… 45 % (0,8 Mo / 1,7 Mo)"
+  "detail": "Téléchargement de la liste des arrêts… 46 % (0,8 Mo / 1,6 Mo)"
  },
  {
   "test": "ios : liste disponible hors ligne",
   "ok": true,
-  "detail": "Liste du 16/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 21/12/2026 · 9 539 arrêts · disponible hors ligne"
  },
  {
   "test": "ios : recherche par nom",
@@ -242,7 +242,7 @@
  {
   "test": "ios : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 15:59."
+  "detail": "3 arrêts faits. Démarrée à 11:50."
  },
  {
   "test": "ios : retour à l'onglet Tournées",
@@ -307,11 +307,11 @@
  {
   "test": "android : nouvelle liste détectée et appliquée",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 608 arrêts · mise à jour · disponible hors ligne"
+  "detail": "Liste du 07/12/2026 · 9 539 arrêts · mise à jour · disponible hors ligne"
  },
  {
   "test": "ios : nouvelle liste détectée et appliquée",
   "ok": true,
-  "detail": "Liste du 07/12/2026 · 9 608 arrêts · disponible hors ligne"
+  "detail": "Liste du 07/12/2026 · 9 539 arrêts · disponible hors ligne"
  }
 ]
