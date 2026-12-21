@@ -1873,7 +1873,9 @@ def run_v310(p, engine):
     check(f"{tag} : compte rendu : kilomètres de la journée (du dépôt au dépôt) et équivalent CO2", got == ("09:40", "") and abs(nums[0] - km) <= 1.5 and abs(nums[1] - km / 100 * 10 * 3.1) <= 1.5,
           f"{nums} attendu {km:.1f} km, {km * 0.31:.1f} kg")
     fin = plain(page.inner_text("#finish-summary"))
+    top = page.evaluate("""() => new Promise(r => { const t0 = Date.now(), k = () => scrollY < 2 ? r(0) : Date.now() - t0 > 4000 ? r(scrollY) : setTimeout(k, 50); k(); })""")
     page.screenshot(path=str(OUT / f"{engine}_310_fin.png"))
+    check(f"{tag} : fin de journée : l'écran revient en haut, sur le bilan", top == 0, f"{top} px")
     check(f"{tag} : route et CO2 affichés à la fin de la journée", f"Route : environ {nums[0]} km, soit {nums[1]} kg d'équivalent CO2." in fin, fin)
     page.evaluate("selectView('today')")
     page.wait_for_selector("#today-redo:not([hidden])")

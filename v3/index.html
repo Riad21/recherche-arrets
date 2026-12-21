@@ -1417,6 +1417,7 @@ const fmtHour = d => `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0"
 const fmtDay = iso => new Date(iso).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 const frDate = iso => iso ? iso.split("-").reverse().join("/") : "?";
 const nowISO = () => new Date().toISOString();
+const nbu = s => String(s).replace(/(\d) (h|km|kg)\b/g, "$1\u00a0$2").replace(/\bh (\d)/g, "h\u00a0$1");      // « 3 h 10 », « 250 km » : jamais coupés en fin de ligne
 const nbq = s => String(s).replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");      // « Bon 12 » : le guillemet reste collé au nom en fin de ligne
 const plural = (n, one, many) => `${n} ${n > 1 ? (many || one + "s") : one}`;
 let UIDN = 0;
@@ -2936,7 +2937,8 @@ function lineStatusText(L) {
 function siteStatusSummary(t, s) {            // « Fait », « Fait (2 mobiliers) », « Poteau Elite : fait, Abri : non fait (pièce manquante) »
   const mobs = mobsOf(t, s).map(G => [mobilierTxt(G[0]) || G[0].name, lineStatusText(G.find(L => L.status && L.status !== "fait") || G[0])]);
   if (new Set(mobs.map(x => x[1])).size > 1) return mobs.map(([m, st]) => `${m} : ${st.toLowerCase()}`).join(", ");
-  return mobs.length ? mobs[0][1] + (mobs.length > 1 ? ` (${mobs.length} mobiliers)` : "") : "";
+  const st = mobs.length ? mobs[0][1] : "", n = mobs.length > 1 ? `${mobs.length} mobiliers` : "";
+  return !n ? st : st.endsWith(")") ? `${st}, ${n}` : `${st} (${n})`;          // « Non fait (pièce manquante), 2 mobiliers »
 }
 
 function navItem(p, name, commune, codes) {
@@ -3455,7 +3457,7 @@ function renderFinish(t, day, sites, doneToday) {
     const dur = (Date.parse(day.ended) - Date.parse(day.started)) / 1000;
     $("finish-title").textContent = `Journée ${day.n} terminée`;
     const r = dayReport(t, day), road = dayRoad(t, r);
-    $("finish-summary").textContent = `${capFirst(countsTxt(r))}. Durée ${fmtMin(dur)}.${road ? ` Route : ${roadTxt(road)}.` : ""}` +
+    $("finish-summary").textContent = nbu(`${capFirst(countsTxt(r))}. Durée ${fmtMin(dur)}.${road ? ` Route : ${roadTxt(road)}.` : ""}`) +
       (left ? ` ${left > 1 ? "Les arrêts reportés reviennent" : "L'arrêt reporté revient"} dans une prochaine journée.` : "");
   } else {
     $("finish-title").textContent = "Arrêts du jour terminés";
