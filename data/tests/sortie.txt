@@ -20,14 +20,14 @@
   ✓ android : carte agrandie de la tournée, « Ma position » affiche le point bleu
   ✓ android : tournée reprise après fermeture de l'app
   ✓ android : arrêt passé gardé dans « Ensuite »
-  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 21:47.
+  ✓ android : tournée terminée — 3 arrêts faits. Démarrée à 22:48.
   ✓ android : retour à l'onglet Tournées
   ✓ android : hors ligne — recherche OK
   ✓ android : hors ligne — listes conservées
   ✓ android : hors ligne — carte et trajet gardés dans le téléphone
   ✓ android : aucune erreur JavaScript
 == webkit (iPhone 13 Pro)
-  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 46 % (0,8 Mo / 1,6 Mo)
+  ✓ ios : barre de progression pendant le téléchargement — Téléchargement de la liste des arrêts… 52 % (0,8 Mo / 1,6 Mo)
   ✓ ios : liste disponible hors ligne — Liste du 21/12/2026 · 9 539 arrêts · disponible hors ligne
   ✓ ios : recherche par nom
   ✓ ios : recherche par code
@@ -48,7 +48,7 @@
   ✓ ios : carte agrandie de la tournée, « Ma position » affiche le point bleu
   ✓ ios : tournée reprise après fermeture de l'app
   ✓ ios : arrêt passé gardé dans « Ensuite »
-  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 21:47.
+  ✓ ios : tournée terminée — 3 arrêts faits. Démarrée à 22:49.
   ✓ ios : retour à l'onglet Tournées
   ✓ ios : hors ligne — recherche OK
   ✓ ios : hors ligne — listes conservées
