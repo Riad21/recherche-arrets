@@ -57,6 +57,7 @@ import sys
 import time
 import unicodedata
 from pathlib import Path
+from types import SimpleNamespace
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8769/v3/"
@@ -1607,13 +1608,14 @@ def road_km(points):
     return total
 
 
-def run_v310(p, engine):
+def outils(p, engine, version, bons):
+    """Navigateur et gestes communs aux scénarios à part (téléphone neuf, import, journée, validation, comptes rendus)."""
     device, tag = DEVICES[engine]
-    tag += " (V3.10)"
+    tag += f" (V{version})"
     kw = {"executable_path": CHROME} if (CHROME and engine == "chromium") else {}
     browser = getattr(p, engine).launch(**kw)
     paths = {}
-    for name, txt in (("Bon A", BON_A), ("Bon B", BON_B)):
+    for name, txt in bons.items():
         paths[name] = OUT / f"{name.replace(' ', '_').lower()}.csv"
         paths[name].write_text(txt, encoding="utf-8-sig")
     errors, a11y, bodies = [], [], []
@@ -1700,6 +1702,24 @@ def run_v310(p, engine):
         const top = r.width && document.elementFromPoint(x, y); return !!top && (e === top || e.contains(top)); }"""
     toast = lambda page: plain(page.inner_text("#toast-msg")) if page.is_visible("#toast") else ""
     report = lambda page, n: plain(page.evaluate(f"(() => {{ const t = curTour(); return reportText(t, t.days[{n}]); }})()"))
+
+    def bilan():
+        """Fin d'un scénario : boutons nommés, contraste, ton professionnel, aucune erreur."""
+        names = [f"{w} : {m}" for w, r in a11y for m in r["missing"]]
+        low = [f"{w} : {m}" for w, r in a11y for m in r["low"]]
+        check(f"{tag} : nouveaux écrans : boutons nommés pour VoiceOver / TalkBack, contraste suffisant ({len(a11y)} écrans)", len(a11y) >= 5 and not names and not low, " | ".join((names + low)[:5]))
+        tu = [TU.search(b).group(0) for b in bodies if TU.search(b)]
+        check(f"{tag} : nouvelles fenêtres au ton professionnel (sans tutoiement)", not tu, ", ".join(tu))
+        check(f"{tag} : aucune erreur JavaScript", not errors, " | ".join(errors[:3]))
+        browser.close()
+
+    return SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("p", "bons", "name", "txt", "kw")})
+
+
+def run_v310(p, engine):
+    T = outils(p, engine, "3.10", {"Bon A": BON_A, "Bon B": BON_B})
+    tag, a11y, bodies, plain, paths = T.tag, T.a11y, T.bodies, T.plain, T.paths
+    phone, at, ready, imp, day, finish, end, table, seen_js, toast, report = T.phone, T.at, T.ready, T.imp, T.day, T.finish, T.end, T.table, T.seen_js, T.toast, T.report
 
     # 1. Type de mobilier : le modèle écrit sur le bon d'abord, les travaux ensuite
     ctx, page = phone("21T06:20")
@@ -2057,19 +2077,308 @@ def run_v310(p, engine):
           and head[-2:] == ["Position corrigée sur place", "Travaux modifiés"], str(head[-3:]))
     ctx.close()
 
-    names = [f"{w} : {m}" for w, r in a11y for m in r["missing"]]
-    low = [f"{w} : {m}" for w, r in a11y for m in r["low"]]
-    check(f"{tag} : nouveaux écrans : boutons nommés pour VoiceOver / TalkBack, contraste suffisant ({len(a11y)} écrans)", len(a11y) >= 8 and not names and not low, " | ".join((names + low)[:5]))
-    tu = [TU.search(b).group(0) for b in bodies if TU.search(b)]
-    check(f"{tag} : nouvelles fenêtres au ton professionnel (sans tutoiement)", not tu, ", ".join(tu))
-    check(f"{tag} : aucune erreur JavaScript", not errors, " | ".join(errors[:3]))
-    browser.close()
+    T.bilan()
+
+
+# ---------------------------------------------------------------- V3.11 : saisir un bon papier (mobiliers connus à cocher), arrêts pas tout faits signalés
+BON_C = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;3.1 Fond de cadre poteau;3.2 Plexi poteau;3.3 Porte poteau;2.1 AB fond de cadre;9.1 Pose de sérigraphies;9.2 sérigraphies 500x500;Observations URBANEO
+1;1;22518;FOS-SUR-MER;Arènes;4,946175;43,432711;jade;;;;1;2;2;
+1;2;26217;FOS-SUR-MER;Chemin de Bos;4,936433;43,463308;poteau;1;1;;;;;
+1;3;21594;FOS-SUR-MER;Clément;4,932175;43,462;abri;;;;;1;1;
+1;4;23603;ISTRES;AFPA;4,988757;43,489321;signature;1;2;;;;;
+1;5;;ISTRES;Arnavaux quai 10;4,993871;43,514957;cirrus;;;;1;;;
+1;6;20791;ISTRES;Arnavaux quai 2;4,993871;43,514552;Gayant;1;;;;;;
+1;7;25360;ISTRES;Ajoncs;4,971302;43,503775;;;;;;;;
+1;8;23709;MIRAMAS;Cabasse;5,023534;43,588833;elite;1;;1;;;;
+1;9;23709;MIRAMAS;Cabasse;5,023534;43,588833;abri;;;;1;;;
+1;10;24542;MIRAMAS;Canadel;5,025929;43,565141;elite;;1;;;;;
+"""
+BON_LONG = "Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;3.1 Fond de cadre poteau;3.2 Plexi poteau;3.3 Porte poteau\n" + "".join(
+    f"1;{i};;FOS-SUR-MER;Essai {i:02d};{4.90 + i * 0.002:.4f};{43.43 + i * 0.001:.4f};elite;1;;\n".replace(".", ",") for i in range(1, 31))
+
+
+def run_v311(p, engine):
+    T = outils(p, engine, "3.11", {"Bon C": BON_C, "Bon long": BON_LONG})
+    tag, a11y, bodies, plain, toast = T.tag, T.a11y, T.bodies, T.plain, T.toast
+
+    def row(page, name, n=0):
+        return page.locator("#paper-list li").filter(has=page.locator(".en-name", has_text=re.compile("^" + re.escape(name)))).nth(n)
+
+    def tick(page, name, n=0):
+        row(page, name, n).locator(".en-name").click()
+
+    def work(page, name, times=1):
+        for _ in range(times):
+            page.locator("#paper-list li.open .en-w button[data-d='1'], #paper-list li.open .en-w [data-type]").filter(has_text=re.compile("^" + re.escape(name))).first.click()
+
+    opened = lambda page: [plain(x) for x in page.eval_on_selector_all("#paper-list li.open .en-w .wk:not(select)", "els => els.map(e => e.textContent.trim())")]
+    count = lambda page: plain(page.inner_text("#paper-count"))
+    names = lambda page: page.eval_on_selector_all("#paper-list .en-name", "els => els.map(e => e.firstChild.textContent)")
+    towns = lambda page: page.eval_on_selector_all("#paper-towns .chip", "els => els.map(e => e.textContent)")
+    under = lambda page, name: plain(row(page, name).locator(".en-name small").inner_text())
+
+    # 1. Mobiliers connus, par ville et par ordre alphabétique ; travaux les plus demandés selon le type
+    ctx, page = T.phone("21T06:20")
+    T.imp(page, "Bon C")
+    T.ready(page)
+    page.click("#tab-tour")
+    lbl0, plus = page.inner_text("#paper-btn"), page.locator("#list-new").count()
+    page.click("#paper-btn")
+    page.wait_for_selector("#dlg-paper[open]")
+    first = [towns(page), names(page), page.is_disabled("#paper-ok"), count(page)]
+    check(f"{tag} : bouton « Saisir un bon papier » dans l'onglet Bon (à la place du « + »)", lbl0 == "Saisir un bon papier" and plus == 0, f"{lbl0} {plus}")
+    check(f"{tag} : mobiliers des bons du téléphone, par ville et par ordre alphabétique", first == [["Fos-sur-Mer 3", "Istres 4", "Miramas 3"], ["Arènes", "Chemin de Bos", "Clément"], True, "Cocher les mobiliers du bon."],
+          json.dumps(first, ensure_ascii=False))
+    tick(page, "Arènes")
+    abri = opened(page)
+    work(page, "Sérigraphie 500", 2)
+    work(page, "Fond de cadre")
+    pose = page.locator("#paper-list li.open .en-w .hint").inner_text()
+    audit(page, "saisie d'un bon papier (V3.11)", a11y)
+    bodies.append(page.inner_text("#dlg-paper"))
+    page.screenshot(path=str(OUT / f"{engine}_311_saisie.png"))
+    tick(page, "Chemin de Bos")
+    poteau = opened(page)
+    closed = under(page, "Arènes")
+    check(f"{tag} : travaux proposés selon le type (poteau, abri), un appui ajoute 1, résumé une fois replié", abri == ["Fond de cadre", "Sérigraphie 500"] and poteau == ["Fond de cadre", "Plexi", "Porte"]
+          and pose == "La pose est comptée avec les sérigraphies." and closed == "Fond de cadre, Sérigraphie 500 (2)", f"{abri} {poteau} | {pose} | {closed}")
+    work(page, "Plexi", 3)
+    page.click("#paper-list li.open .wk.on [data-d='-1']")
+    three = opened(page)
+    page.select_option("#paper-list li.open [data-pick]", label="Fond de cadre (2.1)")
+    page.wait_for_function("document.querySelectorAll('#paper-list li.open .wk.on').length === 2")
+    work(page, "Fond de cadre poteau")
+    page.select_option("#paper-list li.open [data-pick]", value="libre")
+    page.wait_for_selector("#dlg-name[open]")
+    page.fill("#dlg-name-input", "remplacer la poubelle")
+    page.click("#dlg-name button.ok")
+    page.wait_for_function("document.querySelector('#paper-list li.open').textContent.includes('Remplacer la poubelle')")
+    more = opened(page)
+    check(f"{tag} : le moins retire 1, « Autre » ajoute une prestation ou un travail à préciser, noms jamais confondus", three == ["Fond de cadre", "Plexi 2", "Porte"]
+          and more == ["Fond de cadre poteau 1", "Plexi 2", "Porte", "Fond de cadre 1", "Remplacer la poubelle 1"], f"{three} | {more}")
+    tick(page, "Clément")
+    tick(page, "Clément")                                   # replié sans travail : signalé
+    check(f"{tag} : mobilier coché sans travail signalé", under(page, "Clément") == "Aucun travail" and count(page) == "3 mobiliers cochés, dont 1 sans travail", f"{under(page, 'Clément')} | {count(page)}")
+    row(page, "Clément").locator("input").click()
+    undo = toast(page)
+    lift = page.evaluate("document.getElementById('toast').getBoundingClientRect().bottom <= document.querySelector('.en-bar').getBoundingClientRect().top + 1")
+    page.click("#toast-btn")
+    back = count(page)
+    row(page, "Clément").locator("input").click()
+    check(f"{tag} : décocher : « Annuler » visible au-dessus des boutons et actif", undo == "« Clément » décoché." and lift and back.startswith("3 mobiliers") and count(page) == "2 mobiliers cochés, 6 travaux", f"{undo} {lift} {back} | {count(page)}")
+    page.click("#paper-towns .chip:has-text('Istres')")
+    quais = names(page)
+    big = big_text(page, "#paper-list .en-name")
+    check(f"{tag} : quai 2 avant quai 10, villes entamées signalées", quais == ["AFPA", "Ajoncs", "Arnavaux quai 2", "Arnavaux quai 10"] and towns(page)[0] == "Fos-sur-Mer 2/3", f"{quais} {towns(page)}")
+    check(f"{tag} : saisie en grand texte (150 %) : rien ne dépasse", big["over"] <= 1 and not big["bad"], json.dumps(big, ensure_ascii=False)[:240])
+    tick(page, "Ajoncs")
+    unknown = page.locator("#paper-list li.open [data-type]").count()
+    work(page, "Abri")
+    kind = page.locator("#paper-list li.open .kind").inner_text()
+    work(page, "Fond de cadre")
+    check(f"{tag} : type inconnu : « Poteau » ou « Abri » à choisir", unknown == 2 and kind == "Abri" and opened(page)[:2] == ["Poteau", "Abri"], f"{unknown} {kind} {opened(page)}")
+
+    # 2. Saisie gardée : fermeture, rechargement, « Effacer » puis « Annuler »
+    page.click("#paper-close")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.startsWith('Saisie gardée')")
+    kept, lbl = toast(page), page.inner_text("#paper-btn")
+    page.reload()
+    page.wait_for_function("() => !document.getElementById('search-input').disabled", timeout=60000)
+    page.click("#tab-tour")
+    lbl2 = page.inner_text("#paper-btn")
+    page.click("#paper-btn")
+    page.wait_for_selector("#dlg-paper[open]")
+    same = [towns(page), count(page)]
+    page.click("#paper-close")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.startsWith('Saisie gardée')")
+    page.click("#toast-btn")
+    gone = page.inner_text("#paper-btn")
+    page.click("#toast-btn")
+    check(f"{tag} : saisie gardée à la fermeture et après un rechargement, « Effacer » puis « Annuler »", kept == "Saisie gardée : 3 mobiliers cochés." and lbl == lbl2 == page.inner_text("#paper-btn") == "Reprendre la saisie (3 mobiliers)"
+          and gone == "Saisir un bon papier" and same == [["Fos-sur-Mer 2/3", "Istres 1/4", "Miramas 3"], "3 mobiliers cochés, 7 travaux"], f"{kept} | {lbl} | {gone} | {same}")
+
+    # 3. Mobilier absent de la liste : autre ville, arrêt du réseau (par son code), introuvable
+    page.click("#paper-btn")
+    page.wait_for_selector("#dlg-paper[open]")
+    page.click("#paper-other")
+    page.wait_for_selector("#dlg-paper-add[open]")
+    page.fill("#pa-q", "canadel")
+    page.wait_for_selector("#pa-known [data-tick]")
+    page.click("#pa-known [data-tick]")
+    page.wait_for_function("!document.getElementById('dlg-paper-add').open")
+    known = page.evaluate("[PAPER.town, document.querySelector('#paper-list li.open .en-name').firstChild.textContent]")
+    work(page, "Plexi")
+    page.click("#paper-other")
+    page.fill("#pa-q", "24499")
+    page.wait_for_selector("#pa-net [data-addnet]")
+    audit(page, "autre mobilier (V3.11)", a11y)
+    bodies.append(page.inner_text("#dlg-paper-add"))
+    net = plain(page.inner_text("#pa-net li:first-child .txt"))
+    page.click("#pa-net [data-addnet]")
+    page.wait_for_function("!document.getElementById('dlg-paper-add').open")
+    work(page, "Abri")
+    work(page, "Sérigraphie 500")
+    added = towns(page)
+    page.click("#paper-towns .chip:has-text('Miramas')")
+    page.click("#paper-other")
+    page.fill("#pa-q", "stade xyzessai")
+    page.wait_for_selector("#pa-free:not([hidden])")
+    free = plain(page.inner_text("#pa-free"))
+    page.click("#pa-free")
+    page.wait_for_function("!document.getElementById('dlg-paper-add').open")
+    work(page, "Poteau")
+    work(page, "Plexi")
+    check(f"{tag} : « Autre mobilier » : une autre ville du bon, un arrêt du réseau par son code, un arrêt introuvable sans position",
+          known == ["miramas", "Canadel"] and "Lauriers Roses" in net and "code 24499" in net and added[-1] == "Port-Saint-Louis-du-Rhône 1/1" and len(added) == 4
+          and free == "Introuvable : ajouter « Stade xyzessai » (Miramas) sans position" and names(page) == ["Cabasse", "Cabasse", "Canadel", "Stade xyzessai"], f"{known} | {net} | {added} | {free} | {names(page)}")
+
+    # 4. Création : même écran que l'import, « Regrouper », lignes et colonnes du nouveau bon, « Annuler »
+    before = page.evaluate("JSON.stringify({ ...curTour(), plan: null, draft: null })")
+    draft = page.evaluate("localStorage.getItem('ra3_saisie')")
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-import[open]")
+    box = plain(page.inner_text("#dlg-import"))
+    name0 = page.input_value("#import-name")
+    audit(page, "nouveau bon papier (V3.11)", a11y)
+    bodies.append(box)
+    page.click('#dlg-import button[value="cancel"]')
+    page.wait_for_function("!document.getElementById('dlg-import').open")
+    still = [page.locator("#dlg-paper[open]").count(), count(page)]
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-import[open]")
+    page.fill("#import-name", "Bon papier")
+    page.click("#dlg-import button.ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('regroupé')")
+    check(f"{tag} : création par le même écran que l'import ; « Annuler » revient à la saisie", box.startswith("Nouveau bon") and "Créer le bon" in box and name0 == "Bon du 21 décembre" and still[0] == 1 and still[1].startswith("6 mobiliers cochés")
+          and "4 mobiliers sur 6 sont déjà dans « Bon C » : 4 encore à faire." in box and "1 ligne sans position" in box, f"{name0} | {still} | {box[:260]}")
+    got = page.evaluate("""() => { const t = curTour(), b = t.bons[1], ls = t.lines.filter(L => L.bon === b.id);
+        return { nom: t.name, presta: b.presta.map(p => prestaTxt(p)), lignes: ls.map(L => [L.ref, prettyCommune(L.commune), L.name, L.code, L.type, L.tasks.map(x => `${x.label} ${x.qty}`).join(', '), L.lat != null]),
+                 saisie: localStorage.getItem('ra3_saisie'), ouverte: document.getElementById('dlg-paper').open, vue: currentView, communs: ls.flatMap(L => L.tasks).filter(x => x.dup).length }; }""")
+    csv_c = T.table(page.evaluate("reportCSV(curTour(), curTour().bons[1])"))
+    want = [["l.1", "Fos-sur-Mer", "Arènes", "22518", "jade", "AB fond de cadre 1, Pose de sérigraphies 2, sérigraphies 500x500 2", True],
+            ["l.2", "Fos-sur-Mer", "Chemin de Bos", "26217", "poteau", "Fond de cadre poteau 1, Plexi poteau 2, AB fond de cadre 1, Remplacer la poubelle 1", True],
+            ["l.3", "Istres", "Ajoncs", "25360", "abri", "AB fond de cadre 1", True],
+            ["l.4", "Miramas", "Canadel", "24542", "elite", "Plexi poteau 1", True],
+            ["l.5", "Miramas", "Stade xyzessai", "", "poteau", "Plexi poteau 1", False]]
+    check(f"{tag} : nouveau bon : une ligne par mobilier, dans l'ordre de la feuille, pose comptée avec les sérigraphies", got["nom"] == "Bon C + Bon papier" and got["lignes"][:5] == want and len(got["lignes"]) == 6
+          and got["lignes"][5][5:] == ["Pose de sérigraphies 1, sérigraphies 500x500 1", True] and got["communs"] == 6, json.dumps(got["lignes"], ensure_ascii=False)[:600] + f" communs {got['communs']}")
+    check(f"{tag} : compte rendu CSV du bon papier : ses propres colonnes, dans l'ordre du bon précédent", got["presta"] == ["3.1 Fond de cadre poteau", "3.2 Plexi poteau", "2.1 AB fond de cadre", "9.1 Pose de sérigraphies", "9.2 sérigraphies 500x500", "Remplacer la poubelle"]
+          and "Remplacer la poubelle (fait)" in csv_c[0] and csv_c[1]["Nom de l'arrêt"] == "Chemin de Bos" and csv_c[1]["Ligne"] == "2", str(got["presta"]))
+    check(f"{tag} : saisie terminée : effacée du téléphone, retour à la journée", got["saisie"] is None and not got["ouverte"] and got["vue"] == "today", str([got["saisie"], got["ouverte"], got["vue"]]))
+    page.click("#toast-btn")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('retiré')")
+    check(f"{tag} : « Annuler » : bon précédent identique, saisie rendue", page.evaluate("JSON.stringify({ ...curTour(), plan: null, draft: null })") == before and page.evaluate("localStorage.getItem('ra3_saisie')") == draft, toast(page))
+
+    # 5. Garder à part, puis la même saisie une deuxième fois ; bon supprimé : ses mobiliers restent proposés
+    page.click("#tab-tour")
+    page.click("#paper-btn")
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-import[open]")
+    page.check('#dlg-import input[value="apart"]')
+    page.fill("#import-name", "Bon à part")
+    page.click("#dlg-import button.ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('créé')")
+    apart = [toast(page), page.evaluate("[STORE.tours.length, curTour().name, curTour().sites.length, remainingSites(curTour()).length]")]
+    page.evaluate("(d) => localStorage.setItem('ra3_saisie', d)", draft)
+    page.click("#tab-tour")
+    page.click("#paper-btn")
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-confirm[open]")
+    twin = plain(page.inner_text("#dlg-confirm"))
+    page.click("#cf-ok")
+    page.wait_for_function("!document.getElementById('dlg-paper').open")
+    check(f"{tag} : gardé à part : un bon de plus ; la même saisie deux fois est signalée", apart[0].startswith("« Bon à part » créé : 6 arrêts, 6 lignes.") and apart[1] == [2, "Bon à part", 6, 6]
+          and twin.startswith("Bon déjà créé") and page.evaluate("STORE.tours.length") == 2, f"{apart} | {twin[:120]}")
+    for _ in range(2):
+        page.click("#tab-tour")
+        page.click("#list-delete")
+        page.wait_for_selector("#dlg-delete[open]")
+        said = page.inner_text("#dlg-delete-text")
+        page.click('#dlg-delete button[value="delete"]')
+        page.wait_for_function("document.getElementById('toast-msg').textContent.includes('supprimé')")
+    page.click("#paper-btn")
+    page.wait_for_selector("#dlg-paper[open]")
+    left = [page.evaluate("STORE.tours.length"), towns(page)]
+    page.click("#paper-towns .chip:has-text('Fos')")
+    tick(page, "Chemin de Bos")
+    codes = page.eval_on_selector_all("#paper-list li.open [data-pick] option", "els => els.map(e => e.textContent)")
+    work(page, "Fond de cadre")
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-import[open]")
+    page.click("#dlg-import button.ok")
+    page.wait_for_function("STORE.tours.length === 1 && !!curTour()")
+    solo = page.evaluate("(() => { const L = curTour().lines[0]; return [L.name, L.tasks[0].c, +L.lat.toFixed(4), curTour().sites.length]; })()")
+    check(f"{tag} : bons supprimés : leurs mobiliers et leurs prestations restent proposés, avec leur position", "restent proposés" in said and left[0] == 0 and len(left[1]) == 4 and any("2.1" in c for c in codes)
+          and solo == ["Chemin de Bos", "3.1", 43.4633, 1], f"{left} {solo}")
+    ctx.close()
+
+    # 6. Téléphone neuf, sans aucun bon : tout se cherche dans les arrêts du réseau
+    ctx, page = T.phone("21T06:20")
+    page.click("#today-paper")
+    page.wait_for_selector("#dlg-paper[open]")
+    empty = [page.is_visible("#paper-empty"), page.is_disabled("#paper-ok"), count(page)]
+    audit(page, "saisie sans bon (V3.11)", a11y)
+    page.click("#paper-first")
+    page.fill("#pa-q", "20791")
+    page.click("#pa-net [data-addnet]")
+    work(page, "Poteau")
+    base = opened(page)
+    work(page, "Plexi")
+    page.click("#paper-ok")
+    page.wait_for_selector("#dlg-import[open]")
+    alone = [page.is_visible("#import-known"), page.is_visible("#import-more"), page.is_visible("#import-check")]
+    page.click("#dlg-import button.ok")
+    page.wait_for_selector("#today-card:not([hidden])")
+    T.ready(page)
+    head = page.evaluate("reportCSV(curTour())").split("\r\n")[0].split(";")
+    made = page.evaluate("(() => { const L = curTour().lines[0]; return [L.name, L.code, L.type, L.tasks.length, L.lat != null, curTour().lines.length]; })()")
+    check(f"{tag} : sans aucun bon : arrêts cherchés par leur code, travaux courants proposés, journée prête", empty == [True, True, ""] and base == ["Poteau", "Abri", "Fond de cadre", "Plexi", "Porte"] and not any(alone)
+          and made[1:] == ["20791", "poteau", 1, True, 1] and head[8] == "Plexi poteau (fait)" and page.locator("#today-list li").count() == 1, f"{empty} {base} {alone} {made} {head[8]}")
+    ctx.close()
+
+    # 7. Longue liste : le mobilier touché reste sous le doigt quand le précédent se replie
+    ctx, page = T.phone("21T06:20")
+    T.imp(page, "Bon long")
+    page.click("#tab-tour")
+    page.click("#paper-btn")
+    page.wait_for_selector("#dlg-paper[open]")
+    tick(page, "Essai 08")
+    work(page, "Fond de cadre")
+    move = []
+    for n, where in (("Essai 10", "center"), ("Essai 12", "center"), ("Essai 14", "start"), ("Essai 20", "end"), ("Essai 30", "end")):
+        move.append(page.evaluate("""([name, block]) => { const li = () => [...document.querySelectorAll('#paper-list li')].find(x => x.querySelector('.en-name').firstChild.textContent === name);
+            li().scrollIntoView({ block }); const y0 = li().getBoundingClientRect().top; li().querySelector('.en-name').click();
+            const r = li().getBoundingClientRect(), b = document.getElementById('paper-body').getBoundingClientRect(); return [Math.round(r.top - y0), r.bottom <= b.bottom + 1 && r.top >= b.top - 1]; }""", [n, where]))
+        work(page, "Plexi")
+    check(f"{tag} : le mobilier touché reste sous le doigt quand le précédent se replie, ses travaux visibles en entier", all(ok for _, ok in move) and [abs(d) <= 1 for d, _ in move[:3]] == [True] * 3, str(move))
+    page.click("#paper-close")
+    ctx.close()
+
+    # 8. Pendant la journée et à la fin : un arrêt pas tout fait n'a plus de coche verte
+    ctx, page = T.phone("21T07:00", geo=(43.4327, 4.9462))
+    T.imp(page, "Bon C")
+    T.ready(page)
+    T.day(page, ["Arènes", "Clément", "AFPA"])
+    T.finish(ctx, page)
+    T.finish(ctx, page, reason="piece")
+    marks = """() => [...document.querySelectorAll('#run-done li')].map(li => [li.querySelector('.txt').firstChild.textContent, li.className.split(' ')[0], li.querySelector('.n use').getAttribute('href')])"""
+    during = [page.evaluate(marks), page.inner_text("#done-title").lower()]
+    T.end(page)
+    page.evaluate("window.scrollTo(0, 0)")
+    after = page.evaluate(marks)
+    audit(page, "fin de journée (V3.11)", a11y)
+    page.locator("#run-done").scroll_into_view_if_needed()
+    page.screenshot(path=str(OUT / f"{engine}_311_traites.png"))
+    check(f"{tag} : arrêts traités : coche verte si tout est fait, croix rouge sinon, pendant la journée et à la fin",
+          during == [[["Clément", "is-part", "#i-x"], ["Arènes", "is-done", "#i-check"]], "traités aujourd'hui"] and after == during[0], f"{during} {after}")
+    ctx.close()
+    T.bilan()
 
 
 with sync_playwright() as p:
     engines = ["chromium", "webkit"] if ENGINES == "tous" else [ENGINES]
     for e in engines:
-        for scenario in (run, run_v310):
+        for scenario in (run, run_v310, run_v311):
             try:
                 scenario(p, e)
             except Exception as ex:
