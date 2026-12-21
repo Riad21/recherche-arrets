@@ -435,6 +435,7 @@ def run(p, engine):
     page.click('.day-btn[data-day="0"]')
 
     # 6. Matrice par blocs au-delà de 100 points (limite du serveur OSRM)
+    routes0 = osrm_stats(page)["route"]        # le trajet de la première journée peut déjà être demandé (et gardé) avant la remise à zéro
     osrm_stats(page, reset=True)
     dims = page.evaluate("""async () => {
         OSRM_GAP = 0;
@@ -535,8 +536,9 @@ def run(p, engine):
     page.wait_for_function("!!document.querySelector('#today-map path.map-route:not(.est)')", timeout=20000)
     st = osrm_stats(page)
     check(f"{tag} : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
-          page.locator("#today-map .map-depot").count() == 1 and st["route"] >= 1 and st["tiles"] >= 1 and page.evaluate("L.version") == "1.9.4",
-          f"{n_list} arrêts, {st['route']} trajet(s), {st['tiles']} tuile(s)")
+          page.locator("#today-map .map-depot").count() == 1 and page.locator("#today-map path.map-route:not(.est)").count() == 1
+          and routes0 + st["route"] >= 1 and st["tiles"] >= 1 and page.evaluate("L.version") == "1.9.4",
+          f"{n_list} arrêts, {routes0 + st['route']} trajet(s), {st['tiles']} tuile(s)")
     page.click("#today-map-box .map-open")
     page.wait_for_selector("#dlg-map[open]")
     page.wait_for_function(f"document.querySelectorAll('#map-full .map-pin').length === {n_list}", timeout=10000)
@@ -1753,6 +1755,7 @@ def run_v310(p, engine):
     page.evaluate("window.scrollTo(0, 0)")
     first = page.evaluate("[document.querySelector('#now-pos .actions').getBoundingClientRect().bottom, document.querySelector('.now-actions').getBoundingClientRect().top]")
     check(f"{tag} : boutons d'itinéraire visibles sans défiler", first[0] <= first[1], str([round(x) for x in first]))
+    page.screenshot(path=str(OUT / f"{engine}_310_arret.png"))
     audit(page, "arrêt en cours (V3.10)", a11y)
     big = big_text(page, "#now-name")
     check(f"{tag} : écran d'un arrêt en grand texte (150 %) : rien ne dépasse", big["over"] <= 1 and not big["bad"], json.dumps(big, ensure_ascii=False)[:240])
@@ -1789,6 +1792,7 @@ def run_v310(p, engine):
     audit(page, "modifier les travaux (V3.10)", a11y)
     bodies.append(page.inner_text("#dlg-works"))
     rows = plain(page.inner_text("#we-list")).split("\n")
+    page.screenshot(path=str(OUT / f"{engine}_310_travaux.png"))
     page.click("#we-ok")
     page.wait_for_function("document.getElementById('toast-msg').textContent.startsWith('Travaux modifiés')")
     card = plain(page.inner_text("#now-lines .line-card:nth-child(1)"))
@@ -1869,6 +1873,7 @@ def run_v310(p, engine):
     check(f"{tag} : compte rendu : kilomètres de la journée (du dépôt au dépôt) et équivalent CO2", got == ("09:40", "") and abs(nums[0] - km) <= 1.5 and abs(nums[1] - km / 100 * 10 * 3.1) <= 1.5,
           f"{nums} attendu {km:.1f} km, {km * 0.31:.1f} kg")
     fin = plain(page.inner_text("#finish-summary"))
+    page.screenshot(path=str(OUT / f"{engine}_310_fin.png"))
     check(f"{tag} : route et CO2 affichés à la fin de la journée", f"Route : environ {nums[0]} km, soit {nums[1]} kg d'équivalent CO2." in fin, fin)
     page.evaluate("selectView('today')")
     page.wait_for_selector("#today-redo:not([hidden])")
