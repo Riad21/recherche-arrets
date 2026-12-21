@@ -40,8 +40,15 @@ fiche, cases gardées, journée d'origine intacte, rien compté deux fois, « J1
 mobilier corrigée sur place (précision exigée, choix du mobilier, compte rendu) ; arrêt hors du bon et arrêt créé à ma position
 depuis « Ajouter des arrêts » ; « Refaire la suite depuis ma position » (Appliquer, Réordonner seulement, Annuler) ; proposition
 des arrêts du bon tout près quand le prochain arrêt est loin (« Ajouter », « Ignorer »).
+V3.10 (`run_v310`, heure du téléphone fixée) : type du mobilier, « Position exacte » et itinéraire vers le mobilier, « Modifier les
+travaux », nouveau bon qui reprend des mobiliers (regroupé ou à part, un CSV par bon), messages dans les fenêtres plein écran,
+jours fériés, heure de retour avec la pause, « À refaire », route et CO2 de la journée, heure de fin modifiable, journée oubliée,
+« Maintenant » et urgences, recherche dans le bon, gares retirées, « Toute la ville », « Tout ajouter », suite depuis ma position,
+données créées avec la V3.9 (`donnees_v3.9.json`, bon synthétique) identiques après la mise à jour.
 Code de sortie 1 en cas d'échec.
 """
+import csv
+import io
 import json
 import math
 import os
@@ -197,7 +204,8 @@ def run(p, engine):
                         "localStorage.setItem('ra3_tuiles', location.origin + '/tiles/{z}/{x}/{y}.png'); } catch (e) {}")
     # Horaires identiques tous les jours (0 h – 9 h) : le test ne dépend pas du jour de la semaine
     ctx.add_init_script("""try { if (!localStorage.getItem('ra3_horaires')) localStorage.setItem('ra3_horaires',
-        JSON.stringify(Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, {s: '00:00', e: '09:00', p: 0}])))); } catch (e) {}""")
+        JSON.stringify(Object.fromEntries([0,1,2,3,4,5,6].map(d => [d, {s: '00:00', e: '09:00', p: 0}]))));
+        if (!localStorage.getItem('ra3_feries')) localStorage.setItem('ra3_feries', '1'); } catch (e) {}""")      # et pas des jours fériés non plus
     page = ctx.new_page()
     errors, a11y = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -334,15 +342,16 @@ def run(p, engine):
     page.wait_for_function("document.querySelectorAll('#site-map .map-pin').length === 3", timeout=10000)
     fg = page.evaluate("""() => ({ titre: document.getElementById('site-title').textContent, sous: document.getElementById('site-sub').textContent,
         indice: document.getElementById('site-hint').hidden ? '' : document.getElementById('site-hint').textContent,
-        lignes: [...document.querySelectorAll('#site-lines .site-line')].map(x => ({ nom: x.querySelector('h2').textContent.slice(1),
+        lignes: [...document.querySelectorAll('#site-lines .site-line')].map(x => ({ type: x.querySelector('h2 .kind').textContent,
             meta: x.querySelector('.line-meta').textContent, travaux: [...x.querySelectorAll('.site-works li')].map(l => l.textContent).join(' ; '),
-            maps: (x.querySelector('a.gm') || {}).href || '', waze: !!x.querySelector('a.wz'), copier: !!x.querySelector('.coords') })),
+            maps: (x.querySelector('[data-action="position_exacte"]') || {}).href || '', waze: !!x.querySelector('[data-action="waze"]'), copier: !!x.querySelector('.coords') })),
         epingles: [...document.querySelectorAll('#site-map .map-pin')].map(e => e.getAttribute('title')) })""")
     want_ll = ["43.585,5.001", "43.5852,5.0013", "43.5849,5.002"]
     check(f"{tag} : fiche d'un arrêt regroupé : chaque mobilier (quai) avec son type, ses travaux, son épingle et ses liens", fg["titre"] == "Gare Routière"
-          and fg["sous"].startswith("Miramas, 3 mobiliers") and [x["meta"].split(", ")[0] for x in fg["lignes"]] == ["Poteau", "Poteau", "Abri"]
+          and fg["sous"].startswith("Miramas, 3 mobiliers") and [x["type"] for x in fg["lignes"]] == ["Poteau", "Poteau", "Abri"]
+          and [x["meta"].split(", ")[0] for x in fg["lignes"]] == ["Gare Routière quai 1", "Gare Routière quai 4", "Gare Routière Quai 7"]
           and [x["travaux"] for x in fg["lignes"]] == ["Pose affiche, 4.5", "Pose affiche, 4.5", "Nettoyage vitre, 1.1"]
-          and fg["epingles"] == ["1. Gare Routière quai 1", "2. Gare Routière quai 4", "3. Gare Routière Quai 7"]
+          and fg["epingles"] == ["1. Poteau", "2. Poteau", "3. Abri"]
           and [x["maps"].endswith("query=" + w) for x, w in zip(fg["lignes"], want_ll)] == [True] * 3 and all(x["waze"] and x["copier"] for x in fg["lignes"])
           and "81 m" in fg["indice"], json.dumps(fg, ensure_ascii=False)[:300])
     audit(page, "fiche d'un arrêt", a11y)
@@ -351,10 +360,11 @@ def run(p, engine):
     page.screenshot(path=str(OUT / f"{engine}_2d_fiche_gare.png"))
     page.click("#site-close")
     page.wait_for_function("!document.getElementById('dlg-site').open")
-    pe = page.evaluate("""() => { const t = curTour(), sp = x => { const ls = linesOf(t, x); return ls.map(L => lineCardHtml(L, siteSpread(ls)).includes('Point exact')); };
-        return { gare: sp(t.sites.find(x => x.name.startsWith('Gare Rout'))), campeou: sp(t.sites.find(x => x.name.startsWith('Camp'))) }; }""")
-    check(f"{tag} : pendant la journée : « point exact » par mobilier seulement s'ils sont éloignés (plus de 15 m)",
-          pe["gare"] == [True] * 3 and pe["campeou"] == [False, False], json.dumps(pe))
+    pe = page.evaluate("""() => { const t = curTour(), sp = s => mobsOf(t, s).map((G, i, a) => { const h = mobCardHtml(t, s, G, i, a), m = h.match(/query=(-?[\\d.]+),(-?[\\d.]+)/);
+            return !!m && Math.abs(+m[1] - G[0].lat) < 2e-6 && Math.abs(+m[2] - G[0].lon) < 2e-6; }), one = n => t.sites.find(x => x.name.startsWith(n));
+        const g = one('Gare Rout'), to = navTarget(t, g); return { gare: sp(g), campeou: sp(one('Camp')), foin: sp(one('Foin')), itineraire: [to.i, dist(to.L, linesOf(t, g)[0]), Math.round(dist(g, to.L))] }; }""")
+    check(f"{tag} : pendant la journée : « Position exacte » de chaque mobilier, itinéraire vers le premier mobilier (pas vers le milieu de l'arrêt)",
+          pe["gare"] == [True] * 3 and pe["campeou"] == [True, True] and pe["foin"] == [True] and pe["itineraire"][:2] == [0, 0] and pe["itineraire"][2] > 15, json.dumps(pe))
 
     # 3. Barre d'état iOS : pas de « black-translucent », en-tête fixe pleine largeur et opaque au point testé par WebKit
     hdr = page.evaluate("""() => {
@@ -454,7 +464,7 @@ def run(p, engine):
     n_pos = sum(1 for L in store(page)["tours"][0]["lines"] if L["site"] == s0["id"] and L["lat"] is not None)
     page.wait_for_function(f"document.querySelectorAll('#site-map .map-pin').length === {n_pos}", timeout=10000)
     fj = {"titre": page.inner_text("#site-title"), "etat": page.inner_text("#site-state"), "lignes": page.locator("#site-lines .site-line").count(),
-          "maps": page.locator("#site-lines a.gm").count()}
+          "maps": page.locator("#site-lines [data-action=position_exacte]").count()}
     page.click("#site-close")
     page.wait_for_function("!document.getElementById('dlg-site').open")
     check(f"{tag} : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée", fj["titre"] == s0["name"] and fj["etat"].startswith("Prévu")
@@ -495,10 +505,11 @@ def run(p, engine):
     check(f"{tag} : pénalité de changement de ville : une ville n'est plus coupée en deux", tp["penalite"] == 600 and tp["changementsSans"] == 2
           and tp["changementsAvec"] == 1 and not tp["coupees"], json.dumps(tp, ensure_ascii=False))
 
-    # 7b. « Commencer par » une ville : ses arrêts passent en premier dans tout le bon, choix gardé
-    chips = page.eval_on_selector_all("#city-row .chip", "els => els.map(e => e.dataset.city ?? ('départ:' + e.dataset.start))")
-    check(f"{tag} : « Commencer par » : Auto, ma position, les villes du bon, un arrêt", chips[:2] == ["", "départ:pos"] and chips[-1] == "départ:stop"
-          and {"Miramas", "Istres"} <= set(chips), ", ".join(chips))
+    # 7b. Ville : ses arrêts passent en premier dans tout le bon, choix gardé ; départ réglé à part (V3.10)
+    chips = page.eval_on_selector_all("#city-row .chip", "els => els.map(e => e.dataset.city)")
+    departs = page.eval_on_selector_all("#start-pick option", "els => els.map(e => e.textContent)")
+    check(f"{tag} : « Ville » (Auto et les villes du bon) et « Départ » (dépôt, ma position, un arrêt) séparés", chips[0] == "" and {"Miramas", "Istres"} <= set(chips)
+          and departs == ["Dépôt", "Ma position", "Un arrêt choisi"], ", ".join(chips) + " | " + ", ".join(departs))
     page.click("#city-row [data-city='Miramas']")
     page.wait_for_function("document.querySelector('#city-row [data-city=\"Miramas\"]').getAttribute('aria-pressed') === 'true'")
     page.wait_for_timeout(200)
@@ -565,23 +576,35 @@ def run(p, engine):
     ctx.grant_permissions(["geolocation"])
     gare_s = next(x for x in t["sites"] if x["name"].startswith("Gare Rout"))
     ctx.set_geolocation({"latitude": gare_s["lat"], "longitude": gare_s["lon"], "accuracy": 15})
-    page.click('#city-row [data-start="pos"]')
-    page.wait_for_function("document.querySelector('#city-row [data-start=\"pos\"]')?.getAttribute('aria-pressed') === 'true'", timeout=10000)
+    page.select_option("#start-pick", "pos")
+    page.wait_for_selector("#start-note:not([hidden])", timeout=10000)
     mp = page.evaluate("""() => ({ from: !!curTour().draft.from, premier: document.querySelector('#today-list li')?.dataset.site,
-        temps: document.getElementById('today-times').textContent, cout: document.getElementById('city-cost').textContent })""")
+        temps: document.getElementById('today-times').textContent, note: document.getElementById('start-note').textContent })""")
     check(f"{tag} : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)", mp["from"] and mp["premier"] == gare_s["id"]
-          and "de la position actuelle" in mp["temps"] and mp["cout"].startswith("Ordre calculé depuis la position relevée à"), json.dumps(mp, ensure_ascii=False)[:220])
-    page.click('#city-row [data-start="stop"]')
+          and mp["note"].startswith("Ordre calculé depuis la position relevée à"), json.dumps(mp, ensure_ascii=False)[:220])
+    # une ville et un départ se combinent ; « Toute la ville » prend tous ses arrêts, quel que soit le temps
+    page.click("#city-row [data-city='Miramas']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"Miramas\"]').getAttribute('aria-pressed') === 'true'")
+    page.check("#city-all")
+    page.wait_for_timeout(200)
+    tv = page.evaluate("""() => { const t = curTour(), d = t.draft, want = planSites(t).filter(s => cityOf(s) === 'Miramas').map(s => s.id).sort();
+        return { from: !!d.from, tout: JSON.stringify(d.sel.filter(id => want.includes(id)).sort()) === JSON.stringify(want), autres: d.sel.filter(id => !want.includes(id)).length,
+                 n: want.length, lbl: document.getElementById('city-all-lbl').textContent }; }""")
+    check(f"{tag} : ville et position se combinent ; « Toute la ville » : tous ses arrêts, sans les ajouter un par un", tv["from"] and tv["tout"] and tv["autres"] == 0
+          and tv["lbl"] == f"Toute la ville : {tv['n']} arrêts", json.dumps(tv, ensure_ascii=False))
+    page.click("#city-row [data-city='']")
+    page.wait_for_function("document.querySelector('#city-row [data-city=\"\"]').getAttribute('aria-pressed') === 'true'")
+    page.select_option("#start-pick", "stop")
     page.wait_for_selector("#first-pick-box:not([hidden])")
     opts = page.eval_on_selector_all("#first-pick option", "els => els.map(e => e.value).filter(Boolean)")
     page.select_option("#first-pick", opts[-1])
     page.wait_for_function(f"document.querySelector('#today-list li')?.dataset.site === {json.dumps(opts[-1])}", timeout=5000)
     check(f"{tag} : « Un arrêt » : l'arrêt choisi passe en premier", page.locator("#today-list li.first").count() == 1
-          and page.get_attribute('#city-row [data-start="stop"]', "aria-pressed") == "true" and not store(page)["tours"][0]["draft"].get("from"), f"{len(opts)} arrêts au choix")
-    page.click("#city-row [data-city='']")
-    page.wait_for_function("document.querySelector('#city-row [data-city=\"\"]').getAttribute('aria-pressed') === 'true'")
+          and page.input_value("#start-pick") == "stop" and not store(page)["tours"][0]["draft"].get("from"), f"{len(opts)} arrêts au choix")
+    page.select_option("#start-pick", "depot")
+    page.wait_for_selector("#first-pick-box", state="hidden")
     dr = store(page)["tours"][0]["draft"]
-    check(f"{tag} : « Auto » rétablit l'ordre automatique après ma position / un arrêt", not dr.get("from") and not dr.get("first") and page.is_hidden("#first-pick-box"))
+    check(f"{tag} : départ « Dépôt » : ordre automatique rétabli après ma position / un arrêt", not dr.get("from") and not dr.get("first") and page.is_hidden("#first-pick-box"))
     page.evaluate("RUN_POS = null")                                       # la journée relèvera sa propre position
 
     plexi = page.evaluate("workOptions(curTour()).find(w => /plexi/i.test(w.label))")
@@ -775,8 +798,8 @@ def run(p, engine):
     page.wait_for_selector("#run:not([hidden])")
     check(f"{tag} : journée commencée par l'arrêt choisi", "Foin" in page.inner_text("#now-name") and f"0 / {n_day} arrêts" in page.inner_text("#run-count"),
           page.inner_text("#now-name") + " · " + page.inner_text("#run-count"))
-    check(f"{tag} : heure de retour au dépôt estimée", "Retour au dépôt estimé vers" in page.inner_text("#run-eta") and "fin prévue 9 h" in page.inner_text("#run-eta"),
-          page.inner_text("#run-eta"))
+    check(f"{tag} : heure de retour au dépôt estimée", page.inner_text("#run-eta").startswith("Retour vers ") and "in à 9 h" in page.inner_text("#run-sub"),
+          page.inner_text("#run-eta") + " | " + page.inner_text("#run-sub"))
 
     vs = page.evaluate("""() => { const s = curTour().sites.find(x => x.name.includes('Foin')), sp = document.getElementById('run-speech');
         return { lecture: sp.hidden ? '' : sp.textContent, voix: document.getElementById('run-voice').getAttribute('aria-pressed'),
@@ -1188,12 +1211,12 @@ def run(p, engine):
     page.wait_for_selector("#run:not([hidden])")
     page.evaluate("(() => { const t = curTour(), d = curDay(t); d.e = minutesNow() + 300; d.p = 0; saveStore(); renderRun(); })()")
     guard(page)
-    ab = page.evaluate("""() => { const b = document.getElementById('now-addtask'), m = document.getElementById('now-more');
-        return { txt: b.textContent.trim(), vis: !!(b.offsetWidth && b.offsetHeight), inMore: !!b.closest('#now-more'), more: m.open,
+    ab = page.evaluate("""() => { const c = [...document.querySelectorAll('#now-lines .line-card')], b = c.map(x => x.querySelector('[data-works]')), m = document.getElementById('now-more');
+        return { txt: [...new Set(b.map(x => x && x.textContent.trim()))], vis: b.every(x => x && x.offsetWidth && x.offsetHeight), more: m.open,
                  sum: m.querySelector('summary').textContent.trim() }; }""")
     page.screenshot(path=str(OUT / f"{engine}_9_arret.png"), full_page=True)
-    check(f"{tag} : « Ajouter un travail » sous la liste des travaux (plus dans « Plus »)", ab["txt"] == "Ajouter un travail" and ab["vis"]
-          and not ab["inMore"] and not ab["more"] and "tâche" not in ab["sum"], json.dumps(ab, ensure_ascii=False))
+    check(f"{tag} : « Modifier les travaux » sous la liste des travaux de chaque mobilier", ab["txt"] == ["Modifier les travaux"] and ab["vis"]
+          and not ab["more"] and "tâche" not in ab["sum"], json.dumps(ab, ensure_ascii=False))
 
     # « Refaire aujourd'hui » depuis « Ajouter des arrêts » : sur place, l'arrêt devient l'arrêt en cours
     redo_id = j1["full"][0] if j1["full"] else None
@@ -1225,14 +1248,17 @@ def run(p, engine):
         page.click("#suite-done")
         page.wait_for_function("!document.getElementById('dlg-suite').open")
         guard(page)
-        # le travail fait en plus aujourd'hui : « Ajouter un travail », coché, puis « Arrêt terminé »
-        page.click("#now-addtask")
-        page.wait_for_selector("#dlg-task[open]")
-        tk = [page.inner_text("#dlg-task-title"), page.is_visible("#task-quai-row"), page.is_hidden("#task-name-row")]
-        page.select_option("#task-presta", "autre")
-        page.fill("#task-note", "Porte changée")
-        page.click("#dlg-task button.ok")
-        toast_has("Travail ajouté")
+        # le travail fait en plus aujourd'hui : « Modifier les travaux », « Autre travail », coché, puis « Arrêt terminé »
+        page.locator("#now-lines [data-works]").first.click()
+        page.wait_for_selector("#dlg-works[open]")
+        audit(page, "modifier les travaux", a11y)
+        page.select_option("#we-add", "autre")
+        page.fill("#we-other-txt", "Porte changée")
+        page.click("#we-other-add")
+        tk = [page.inner_text("#we-title"), page.locator("#we-list li").count() == len(r0["lines"][0]["done"]) + 1, page.is_hidden("#we-other")]
+        page.screenshot(path=str(OUT / f"{engine}_9c_travaux.png"))
+        page.click("#we-ok")
+        toast_has("Travaux modifiés")
         nb = page.locator("#now-lines input[data-u]:not(:checked), #now-lines input[data-chk]:not(:checked)")
         n_unchecked = nb.count()
         for i in range(n_unchecked):
@@ -1248,7 +1274,7 @@ def run(p, engine):
         csv = page.evaluate("reportCSV(curTour())").split("\r\n")
         hd = csv[0].split(";")
         jcol = {r.split(";")[hd.index("Journée")] for r in csv[1:-1] if r.split(";")[hd.index("Nom de l'arrêt")] and r0["name"].split(" / ")[0] in r}
-        check(f"{tag} : « Ajouter un travail » (boîte « Ajouter un travail », prestation ou « Autre »), cases restées cochées", tk == ["Ajouter un travail", True, True]
+        check(f"{tag} : « Modifier les travaux » : travail ajouté (« Autre »), cases restées cochées", tk == ["Modifier les travaux", True, True]
               and n_unchecked == 1, json.dumps(tk, ensure_ascii=False))
         check(f"{tag} : arrêt refait validé : date et journée du jour, journée 1 inchangée (historique et travaux), journée 2 ne compte que le travail du jour",
               r2["done"] and r2["day"] == 2 and r2["passes"] == [1] and rep["j1done"] and rep["j1n"] == j1["done"] and rep["j1rows"] == j1["rows"]
@@ -1281,13 +1307,13 @@ def run(p, engine):
     if cur:
         c0 = js_site(cur)
         put_me(c0["lat"] + 0.001, c0["lon"], 80)
-        page.click("#now-pos [data-fixpos]")
+        page.locator("#now-lines [data-fixline]").first.click()
         page.wait_for_function("document.getElementById('dlg-confirm').open", timeout=8000)
         imp = page.inner_text("#dlg-confirm-title") + " | " + page.inner_text("#dlg-confirm-text")
         page.click("#cf-back")
         page.wait_for_function("!document.getElementById('dlg-confirm').open")
         put_me(c0["lat"] + 0.001, c0["lon"], 8)
-        page.click("#now-pos [data-fixpos]")
+        page.locator("#now-lines [data-fixline]").first.click()
         page.wait_for_selector("#dlg-fixpos[open]", timeout=8000)
         audit(page, "corriger la position", a11y)
         page.screenshot(path=str(OUT / f"{engine}_9b_position.png"))
@@ -1301,14 +1327,14 @@ def run(p, engine):
         c1 = js_site(cur)
         moved = [l for l in c1["lines"] if l["posFix"]]
         L1 = moved[0] if moved else {"lat": 0, "posFix": {"d": 0}, "flags": []}
-        one = not choose                                                        # un seul mobilier : 111 m annoncés
+        one = not choose and len(c0["lines"]) == 1                              # un seul mobilier : 111 m annoncés
         check(f"{tag} : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
               imp.startswith("Position trop imprécise") and "80 m" in imp and len(moved) == 1 and abs(L1["lat"] - (c0["lat"] + 0.001)) < 1e-9
               and "pos_manuel" in L1["flags"] and abs(c1["lat"] - c0["lat"]) > 1e-6
               and (not one or ("111 m" in fx_txt and "111 m" in fxt and 100 <= L1["posFix"]["d"] <= 125)), f"{imp[:60]} | {fx_txt[:90]} | {fxt}")
         dj = "Position déjà juste"
         if one:
-            page.click("#now-pos [data-fixpos]")                                # déjà juste : rien ne change
+            page.locator("#now-lines [data-fixline]").first.click()             # déjà juste : rien ne change
             dj = toast_has("Position déjà juste")
         rp = page.evaluate("reportText(curTour(), curDay(curTour()))")
         page.evaluate(f"openSite({json.dumps(cur)})")
@@ -1540,13 +1566,507 @@ def run(p, engine):
     browser.close()
 
 
+# ---------------------------------------------------------------- V3.10 : scénario à part (bon synthétique « Bon A », puis « Bon B » qui reprend des mobiliers)
+# Heure du téléphone fixée (lundi 21 décembre 2026, fuseau de Paris) : horaires, jours fériés et comptes rendus vérifiés à la minute.
+BON_A = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;3.1 Fond de cadre poteau;3.2 Plexi poteau;3.3 Porte poteau;2.1 AB fond de cadre;2.2 AB vitre;6.1 Pose d'affiche;Observations URBANEO;Observations METROPOLE;Vérification
+1;1;23709;MIRAMAS;Cabasse;5,023534;43,588833;elite;1;1;;;;;;affiche déchirée;
+1;2;23709;MIRAMAS;Cabasse;5,023534;43,588833;abri;1;;;;;;;;
+1;3;23603;ISTRES;AFPA;4,988757;43,489321;signature;;2;;;;;;;
+1;4;20791;ISTRES;Arnavaux quai 1;4,993871;43,514552;Gayant;;;;;;1;;;
+1;5;;ISTRES;Arnavaux quai 2;4,993871;43,514957;cirrus;;;;;1;;;;
+1;6;22418;ISTRES;Bellons;4,976757;43,527114;signature + abri béton;1;;;;;;;;
+1;7;25360;ISTRES;Ajoncs;4,971302;43,503775;;;;;;;1;;;
+1;8;22029;ISTRES;Bel Air Manne;4,979198;43,516092;elite;1;;;;;;;;
+1;9;22518;FOS-SUR-MER;Arènes;4,946175;43,432711;jade;;;;1;;;;;
+1;10;;FOS-SUR-MER;Zone Portuaire Essai;4,9400;43,4500;elite;;;1;;;;;;
+1;11;26217;FOS-SUR-MER;Chemin de Bos;4,936433;43,463308;poteau;1;;;;;;;;
+1;12;24499;PORT-SAINT-LOUIS;Les Lauriers Roses;4,813496;43,379894;abri;;;;1;;;;;
+1;13;21275;PORT-SAINT-LOUIS;Ecole LMichel;4,802417;43,386197;elite;1;1;;;;;;;
+1;14;31939;PORT-SAINT-LOUIS;Coeur St Louis;4,814531;43,383735;elite;;1;;;;;;;
+1;15;20788;PORT-SAINT-LOUIS;Guy Moquet;4,799424;43,392234;elite mdo;1;;;;;;;;
+"""
+BON_B = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;3.1 Fond de cadre poteau;3.2 Plexi poteau;3.3 Porte poteau;2.1 AB fond de cadre;2.2 AB vitre;Observations URBANEO;Observations METROPOLE;Vérification
+1;1;23709;MIRAMAS;Cabasse;5,023534;43,588833;elite;;1;1;;;;;
+1;2;23709;MIRAMAS;Cabasse;5,023534;43,588833;abri;;;;;1;;;
+1;3;23603;ISTRES;AFPA;4,988757;43,489321;signature;1;;;;;;;
+1;4;24542;MIRAMAS;Canadel;5,025929;43,565141;elite;1;;;;;;;
+1;5;21594;FOS-SUR-MER;Clément;4,932175;43,462;abri;;;;1;;;;
+"""
+V310_DEPOT = (43.1165564, 5.8559871)
+
+
+def road_km(points):
+    """Kilomètres attendus : le serveur de test compte 1,4 fois la distance à vol d'oiseau."""
+    total = 0
+    for (la1, lo1), (la2, lo2) in zip(points, points[1:]):
+        dla, dlo = math.radians(la2 - la1), math.radians(lo2 - lo1)
+        h = math.sin(dla / 2) ** 2 + math.cos(math.radians(la1)) * math.cos(math.radians(la2)) * math.sin(dlo / 2) ** 2
+        total += 2 * 6371 * math.asin(math.sqrt(h)) * 1.4
+    return total
+
+
+def run_v310(p, engine):
+    device, tag = DEVICES[engine]
+    tag += " (V3.10)"
+    kw = {"executable_path": CHROME} if (CHROME and engine == "chromium") else {}
+    browser = getattr(p, engine).launch(**kw)
+    paths = {}
+    for name, txt in (("Bon A", BON_A), ("Bon B", BON_B)):
+        paths[name] = OUT / f"{name.replace(' ', '_').lower()}.csv"
+        paths[name].write_text(txt, encoding="utf-8-sig")
+    errors, a11y, bodies = [], [], []
+    plain = lambda s: re.sub(r"[\u202f\u00a0]", " ", s)
+
+    def phone(now, geo=V310_DEPOT, data=None):
+        """Nouveau téléphone, à l'heure et à l'endroit donnés, avec ou sans données déjà enregistrées."""
+        ctx = browser.new_context(**p.devices[device], locale="fr-FR", timezone_id="Europe/Paris")
+        ctx.route("https://script.google.com/**", lambda r: r.abort())
+        ctx.route("**/router.project-osrm.org/**", lambda r: r.abort())
+        ctx.set_default_timeout(15000)
+        ctx.add_init_script("try { localStorage.setItem('ra3_osrm', location.origin + '/osrm'); localStorage.setItem('ra3_guide', '1'); "
+                            "localStorage.setItem('ra3_tuiles', location.origin + '/tiles/{z}/{x}/{y}.png'); } catch (e) {}")
+        if data:
+            ctx.add_init_script(f"try {{ if (!localStorage.getItem('ra3_tours')) localStorage.setItem('ra3_tours', {json.dumps(data)}); }} catch (e) {{}}")
+        ctx.grant_permissions(["geolocation"])
+        ctx.set_geolocation({"latitude": geo[0], "longitude": geo[1], "accuracy": 8})
+        ctx.clock.set_system_time(f"2026-12-{now}:00+01:00")
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(URL)
+        page.wait_for_function("() => !document.getElementById('search-input').disabled", timeout=60000)
+        return ctx, page
+
+    def at(ctx, now):
+        ctx.clock.set_system_time(f"2026-12-{now}:00+01:00")
+
+    def ready(page):
+        page.wait_for_function("() => !MX_BUSY && !matrixMissing(curTour())", timeout=30000)
+
+    def imp(page, name, mode=None):
+        page.set_input_files("#import-file", str(paths[name]))
+        page.wait_for_selector("#dlg-import[open]")
+        page.fill("#import-name", name)
+        if mode:
+            page.check(f'#dlg-import input[value="{mode}"]')
+        page.click("#dlg-import button.ok")
+        page.wait_for_function("!document.getElementById('dlg-import').open")
+        page.wait_for_timeout(200)
+
+    def day(page, names):
+        """Journée lancée avec ces arrêts, dans cet ordre."""
+        page.evaluate("""(names) => { const t = curTour(), ids = names.map(n => t.sites.find(s => s.name === n).id), d = ensureDraft(t);
+            d.sel = ids; d.manual = ids.slice(); d.custom = true; saveStore(); renderToday(); }""", names)
+        page.click("#today-start")
+        page.wait_for_selector("#run:not([hidden])")
+        guard(page)
+
+    def finish(ctx, page, reason=None):
+        """Sur place : « Arrêt terminé » (tout est fait) ou « Travaux non faits » avec une raison."""
+        p0 = page.evaluate("(() => { const t = curTour(), s = currentSite(t, curDay(t)); return [s.lat, s.lon]; })()")
+        ctx.set_geolocation({"latitude": p0[0], "longitude": p0[1], "accuracy": 8})
+        page.evaluate("([lat, lon]) => { RUN_POS = { lat, lon, acc: 8, at: Date.now() }; RUN_POS_AT = Date.now(); }", p0)
+        guard(page)
+        n = page.evaluate("curDay(curTour()).done.length")
+        if reason:
+            page.click("#now-partial")
+            page.wait_for_selector("#dlg-reason[open]")
+            page.click(f'#dlg-reason label:has(input[value="{reason}"])')
+            page.click("#dlg-reason button.ok")
+        else:
+            page.click("#now-done")
+            page.wait_for_function(f"document.getElementById('dlg-confirm').open || curDay(curTour()).done.length > {n}")
+            if page.evaluate("document.getElementById('dlg-confirm').open"):
+                page.click("#cf-ok")
+        page.wait_for_function(f"curDay(curTour()).done.length > {n}")
+        guard(page)
+
+    def end(page, hour=None):
+        page.click("#end-day")
+        page.wait_for_selector("#dlg-endday[open]")
+        got = (page.input_value("#endday-at"), plain(page.inner_text("#endday-note")) if page.is_visible("#endday-note") else "")
+        if hour:
+            page.fill("#endday-at", hour)
+        page.click('#dlg-endday button[value="end"]')
+        page.wait_for_function("!curDay(curTour())")
+        return got
+
+    def table(text):
+        """Compte rendu CSV : une ligne par mobilier, par nom de colonne."""
+        return list(csv.DictReader(io.StringIO(plain(text)), delimiter=";"))
+
+    seen_js = """(sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const top = r.width && document.elementFromPoint(x, y); return !!top && (e === top || e.contains(top)); }"""
+    toast = lambda page: plain(page.inner_text("#toast-msg")) if page.is_visible("#toast") else ""
+    report = lambda page, n: plain(page.evaluate(f"(() => {{ const t = curTour(); return reportText(t, t.days[{n}]); }})()"))
+
+    # 1. Type de mobilier : le modèle écrit sur le bon d'abord, les travaux ensuite
+    ctx, page = phone("21T06:20")
+    imp(page, "Bon A")
+    ready(page)
+    kinds = page.evaluate("Object.fromEntries(curTour().lines.map(L => [L.ref, mobilierTxt(L)]))")
+    want = {"p1 l.1": "Poteau Elite", "p1 l.2": "Abri", "p1 l.3": "Poteau Signature", "p1 l.4": "Poteau Gayant", "p1 l.5": "Abri Cirrus",
+            "p1 l.6": "Abri et poteau Signature + abri béton", "p1 l.7": "", "p1 l.9": "Abri Jade", "p1 l.11": "Poteau", "p1 l.15": "Poteau Elite MDO"}
+    check(f"{tag} : type du mobilier d'après le modèle du bon (un « fond de cadre poteau » demandé sur un abri reste un abri)",
+          all(kinds[k] == v for k, v in want.items()), json.dumps({k: kinds[k] for k, v in want.items() if kinds[k] != v}, ensure_ascii=False))
+    chips = page.evaluate("(() => { const t = curTour(), d = document.createElement('div'), f = n => { d.innerHTML = kindTags(t, t.sites.find(s => s.name === n)); return d.textContent; };"
+                          " return [f('Cabasse'), f('Arnavaux'), f('Ecole LMichel')]; })()")
+    check(f"{tag} : pastilles « Poteau » / « Abri » dans les listes", chips == ["PoteauAbri", "PoteauAbri", "Poteau"] and page.locator("#today-list .kind").count() >= 1, str(chips))
+
+    # 2. Jours fériés, heure de retour identique avant et après « Commencer », « Commencer » visible sans défiler
+    dates = page.evaluate("planDays(curTour(), 12).map(x => { const d = new Date(x.date); return `${d.getDate()}/${d.getMonth() + 1}`; })")
+    check(f"{tag} : aucune journée prévue le 25 décembre ni le 1er janvier", "25/12" not in dates and "1/1" not in dates and dates[:4] == ["21/12", "22/12", "23/12", "24/12"], ", ".join(dates))
+    hol = page.evaluate("[[2026, 3, 6], [2026, 4, 14], [2026, 4, 25], [2027, 2, 29], [2027, 4, 6], [2027, 4, 17], [2026, 6, 14], [2026, 11, 26]].map(([y, m, d]) => isHoliday(new Date(y, m, d)))")
+    check(f"{tag} : lundi de Pâques, Ascension, lundi de Pentecôte et 14 juillet reconnus (2026 et 2027)", hol == [True] * 7 + [False], str(hol))
+    page.evaluate("window.scrollTo(0, 0)")
+    start_seen = page.evaluate(seen_js, "#today-start")
+    at(ctx, "21T06:30")
+    page.evaluate("renderToday()")
+    before = re.findall(r"vers (\d+ h(?: \d+)?)", plain(page.inner_text("#today-times")))
+    page.click("#today-start")
+    page.wait_for_selector("#run:not([hidden])")
+    after, sub = re.findall(r"vers (\d+ h(?: \d+)?)", plain(page.inner_text("#run-eta"))), plain(page.inner_text("#run-sub"))
+    check(f"{tag} : « Commencer » visible sans défiler ; même heure de retour avant et après, pause comprise", start_seen and before and before == after
+          and sub == "Pause comprise, fin à 14 h 30", f"{before} {after} {sub}")
+    at(ctx, "21T13:05")
+    page.evaluate("renderRun()")
+    check(f"{tag} : pause considérée comme prise après 13 h", plain(page.inner_text("#run-sub")) == "Fin à 14 h 30", page.inner_text("#run-sub"))
+    ctx.set_offline(True)
+    page.wait_for_function("document.getElementById('run-sub').textContent.includes('Hors ligne')", timeout=5000)
+    ctx.set_offline(False)
+    page.wait_for_function("!document.getElementById('run-sub').textContent.includes('Hors ligne')", timeout=5000)
+    ctx.close()
+
+    # 3. Écran d'un arrêt : itinéraire vers le mobilier, Waze d'abord, « Position exacte » de chaque mobilier
+    ctx, page = phone("21T06:30")
+    imp(page, "Bon A")
+    ready(page)
+    day(page, ["Arnavaux", "Cabasse", "AFPA", "Bel Air Manne"])
+    nav = page.evaluate("""() => { const q = s => [...document.querySelectorAll(s)].map(a => a.getAttribute('href')), t = curTour(), s = currentSite(t, curDay(t));
+        return { actions: [...document.querySelectorAll('#now-pos .actions a')].map(a => a.dataset.action), go: q('#now-pos .actions a'), pins: q('#now-lines [data-action="position_exacte"]'),
+                 lines: linesOf(t, s).map(L => `${L.lat},${L.lon}`), note: document.querySelector('#now-pos .nav-to').textContent }; }""")
+    check(f"{tag} : Waze d'abord, puis Google Maps et Street View", nav["actions"] == ["waze", "google_maps", "street_view"], str(nav["actions"]))
+    check(f"{tag} : itinéraire vers le premier mobilier (et non vers le milieu de l'arrêt), « Position exacte » pour chacun",
+          all(nav["lines"][0] in h for h in nav["go"]) and len(nav["pins"]) == 2 and all(ll in h for ll, h in zip(nav["lines"], nav["pins"]))
+          and "mobilier 1, Poteau Gayant" in nav["note"], json.dumps(nav, ensure_ascii=False)[:260])
+    say = plain(page.evaluate("speechText(curTour(), currentSite(curTour(), curDay(curTour())))"))
+    check(f"{tag} : la voix annonce les travaux de chaque mobilier avec son type", "Mobilier 1, poteau gayant : Pose d'affiche." in say and "Mobilier 2, abri cirrus : Vitre." in say, say)
+    page.evaluate("window.scrollTo(0, 0)")
+    first = page.evaluate("[document.querySelector('#now-pos .actions').getBoundingClientRect().bottom, document.querySelector('.now-actions').getBoundingClientRect().top]")
+    check(f"{tag} : boutons d'itinéraire visibles sans défiler", first[0] <= first[1], str([round(x) for x in first]))
+    audit(page, "arrêt en cours (V3.10)", a11y)
+    big = big_text(page, "#now-name")
+    check(f"{tag} : écran d'un arrêt en grand texte (150 %) : rien ne dépasse", big["over"] <= 1 and not big["bad"], json.dumps(big, ensure_ascii=False)[:240])
+
+    # 4. « Ensuite » ouvre la fiche ; messages et « Annuler » visibles dans les fenêtres plein écran
+    page.click("#run-next li:nth-child(1) .site-row")
+    page.wait_for_selector("#dlg-site[open]")
+    same = page.locator("#site-lines .pos-same").count()
+    page.click("#site-urgent")
+    ok1 = page.evaluate(seen_js, "#toast")
+    page.click("#site-urgent")
+    page.click("#site-close")
+    check(f"{tag} : « Ensuite » ouvre la fiche ; deux mobiliers au même point sur le bon : signalé ; message visible dans la fiche", same == 2 and ok1, f"{same} {ok1}")
+    page.click("#run-edit")
+    page.wait_for_selector("#dlg-suite[open]")
+    n0 = page.locator("#suite-list li").count()
+    page.click("#suite-list li:nth-child(2) [data-rm]")
+    ok2 = page.evaluate(seen_js, "#toast-btn")
+    page.click("#toast-btn")
+    page.wait_for_function(f"document.querySelectorAll('#suite-list li').length === {n0}")
+    in_dlg = page.evaluate("document.getElementById('toasts').parentElement.id")
+    page.click("#suite-done")
+    page.wait_for_function("document.getElementById('toasts').parentElement === document.body")
+    check(f"{tag} : « Annuler » visible et actif dans « Modifier la journée », puis remis dans la page", ok2 and in_dlg == "dlg-suite", f"{ok2} {in_dlg}")
+
+    # 5. « Modifier les travaux » : quantité, retirer, ajouter ; compte rendu et CSV ; « Annuler »
+    page.evaluate("(() => { const t = curTour(), d = curDay(t), id = t.sites.find(s => s.name === 'Cabasse').id; d.order = [id, ...d.order.filter(x => x !== id)]; saveStore(); renderRun(); })()")
+    was = page.evaluate("JSON.stringify(currentSite(curTour(), curDay(curTour())).lineIds.map(id => lineById(curTour(), id).tasks))")
+    page.locator("#now-lines [data-works]").first.click()
+    page.wait_for_selector("#dlg-works[open]")
+    page.click('#we-list li:nth-child(1) [data-d="1"]')
+    page.click('#we-list li:nth-child(2) [data-d="-1"]')
+    page.select_option("#we-add", page.evaluate("[...document.querySelectorAll('#we-add option')].find(o => o.textContent.startsWith('Porte poteau')).value"))
+    audit(page, "modifier les travaux (V3.10)", a11y)
+    bodies.append(page.inner_text("#dlg-works"))
+    rows = plain(page.inner_text("#we-list")).split("\n")
+    page.click("#we-ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.startsWith('Travaux modifiés')")
+    card = plain(page.inner_text("#now-lines .line-card:nth-child(1)"))
+    rep = report(page, 0)
+    row = next(r for r in table(page.evaluate("reportCSV(curTour())")) if r["Code Pégase"] == "23709" and r["Type de Mobilier"] == "elite")
+    check(f"{tag} : « Modifier les travaux » : quantité changée, travail retiré, travail ajouté", "Retiré" in rows and "Ajouté" in rows
+          and "Fond de cadre poteau (2 sur 2)" in card and "Plexi poteau : retiré (1 prévu)" in card and "Porte poteau (ajouté)" in card, card.replace("\n", " | ")[:300])
+    check(f"{tag} : travaux modifiés signalés dans le compte rendu et dans le CSV", "Travaux modifiés sur place : Cabasse (Poteau Elite), fond de cadre poteau : 2 au lieu de 1 ; Cabasse (Poteau Elite), plexi poteau : retiré (1 prévu)." in rep
+          and row["Travaux modifiés"] == "3.1 Fond de cadre poteau : 2 au lieu de 1 ; 3.2 Plexi poteau : retiré (1 prévu)" and row["Ajouts sur place"] == "3.3 Porte poteau : 0/1", rep[-200:] + " | " + row["Travaux modifiés"])
+    page.click("#toast-btn")
+    page.wait_for_function("document.querySelectorAll('#now-lines .task-cut').length === 0")
+    check(f"{tag} : « Annuler » rend les travaux du bon à l'identique", page.evaluate("JSON.stringify(currentSite(curTour(), curDay(curTour())).lineIds.map(id => lineById(curTour(), id).tasks))") == was)
+
+    # 6. Nouveau bon qui reprend des mobiliers, importé pendant la journée : regroupé, positions gardées, une seule case par travail
+    page.evaluate("(() => { const t = curTour(), s = t.sites.find(x => x.name === 'AFPA'), L = linesOf(t, s)[0]; setLinePos(L, { lat: L.lat + 0.0009, lon: L.lon, acc: 5 }); recenterSite(t, s); saveStore(); })()")
+    snap = page.evaluate("(() => { const t = JSON.parse(JSON.stringify(curTour())); t.plan = null; return JSON.stringify(t); })()")
+    page.set_input_files("#import-file", str(paths["Bon B"]))
+    page.wait_for_selector("#dlg-import[open]")
+    page.fill("#import-name", "Bon B")
+    known = plain(page.inner_text("#import-known-txt"))
+    audit(page, "nouveau bon (V3.10)", a11y)
+    bodies.append(page.inner_text("#dlg-import"))
+    page.screenshot(path=str(OUT / f"{engine}_310_nouveau_bon.png"))
+    page.click("#dlg-import button.ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('regroupé avec')")
+    check(f"{tag} : nouveau bon : mobiliers déjà connus et travaux demandés deux fois annoncés", known == "3 mobiliers sur 5 sont déjà dans « Bon A » : 3 encore à faire. 1 travail est demandé dans les deux bons.", known)
+    g = page.evaluate("""() => { const t = curTour(), s = currentSite(t, curDay(t)), A = t.sites.find(x => x.name === 'AFPA');
+        return { bons: STORE.tours.length, nom: t.name, jour: !!curDay(t), arret: s.name, mobs: mobsOf(t, s).length, cases: [...document.querySelectorAll('#now-lines .task')].map(e => e.textContent),
+                 afpa: linesOf(t, A).map(L => L.lat), charge: Object.fromEntries([...document.querySelectorAll('#now-lines .bon-tag')].map((e, i) => [i, e.textContent])) }; }""")
+    check(f"{tag} : regroupé : la journée continue, un seul arrêt et une seule carte par mobilier, chaque travail indique son bon",
+          g["bons"] == 1 and g["nom"] == "Bon A + Bon B" and g["jour"] and g["arret"] == "Cabasse" and g["mobs"] == 2
+          and g["cases"] == ["Fond de cadre poteauBon A", "Plexi poteauBon A et Bon B", "Porte poteauBon B", "Fond de cadre poteauBon A", "VitreBon B"], json.dumps(g, ensure_ascii=False)[:300])
+    check(f"{tag} : position corrigée sur place reprise pour le nouveau bon", len(g["afpa"]) == 2 and g["afpa"][0] == g["afpa"][1], str(g["afpa"]))
+    page.click("#toast-btn")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('le bon précédent est comme avant')")
+    check(f"{tag} : « Annuler » le regroupement rend le bon précédent à l'identique",
+          page.evaluate("(() => { const t = JSON.parse(JSON.stringify(curTour())); t.plan = null; return JSON.stringify(t); })()") == snap)
+    imp(page, "Bon B")
+    page.evaluate("hideToast()")
+    guard(page)
+    page.locator("#now-lines .task:has-text('Plexi poteau') input").first.check()
+    both = page.evaluate("curTour().lines.filter(L => L.code === '23709' && L.type === 'elite').map(L => L.tasks.find(x => x.c === '3.2').done)")
+    finish(ctx, page)
+    out = page.evaluate("(() => { const t = curTour(); return bonFiles(t, '2026-12-21').map(({ b, name }) => [name, reportCSV(t, b)]); })()")
+    n_rows = [len(table(c)) - 1 for _, c in out]                                  # sans la ligne TOTAL
+    st = [[r["Statut"] for r in table(c) if r["Code Pégase"] == "23709"] for _, c in out]
+    check(f"{tag} : travail demandé par les deux bons : une seule case, comptée faite dans les deux", both == [[True], [True]], str(both))
+    check(f"{tag} : un compte rendu CSV par bon (lignes et statuts de chacun)", [n for n, _ in out] == ["Compte rendu Bon A 2026-12-21.csv", "Compte rendu Bon B 2026-12-21.csv"]
+          and n_rows == [15, 5] and st == [["Fait", "Fait"], ["Fait", "Fait"]], f"{n_rows} {st}")
+    ctx.close()
+
+    # 7. Nouveau bon gardé à part : la journée en cours reste celle du premier bon
+    ctx, page = phone("21T06:30")
+    imp(page, "Bon A")
+    day(page, ["Cabasse", "AFPA"])
+    page.evaluate("(() => { const t = curTour(), s = t.sites.find(x => x.name === 'AFPA'), L = linesOf(t, s)[0]; setLinePos(L, { lat: L.lat + 0.0009, lon: L.lon, acc: 5 }); recenterSite(t, s); saveStore(); })()")
+    page.click("#run-exit")
+    imp(page, "Bon B", "apart")
+    a = page.evaluate("(() => { const [x, y] = STORE.tours, f = t => t.lines.find(L => L.code === '23603'); return [STORE.tours.length, curTour() === x, !!curDay(x), f(x).lat === f(y).lat, f(y).posFix.bon]; })()")
+    check(f"{tag} : gardé à part : deux bons, la journée en cours reste ouverte, position corrigée reprise", a == [2, True, True, True, "Bon A"] and page.is_visible("#today-running"), str(a))
+    ctx.close()
+
+    # 8. À refaire : journée finie inchangée, rappel sur Aujourd'hui ; route et CO2 dans le compte rendu
+    ctx, page = phone("21T06:30")
+    imp(page, "Bon A")
+    ready(page)
+    day(page, ["Cabasse", "AFPA", "Bel Air Manne"])
+    at(ctx, "21T08:40")
+    finish(ctx, page, "piece")
+    at(ctx, "21T09:30")
+    finish(ctx, page)
+    at(ctx, "21T09:40")
+    got = end(page)
+    rep = report(page, 0)
+    km = road_km([V310_DEPOT, (43.588833, 5.023534), (43.489321, 4.988757), V310_DEPOT])
+    road = re.search(r"Route : environ ([\d ]+) km, soit ([\d ]+) kg d'équivalent CO2 \(du dépôt au dépôt sur l'itinéraire calculé, 10 L aux 100 km\)\.", rep)
+    nums = [int(x.replace(" ", "")) for x in road.groups()] if road else [0, 0]
+    check(f"{tag} : compte rendu : kilomètres de la journée (du dépôt au dépôt) et équivalent CO2", got == ("09:40", "") and abs(nums[0] - km) <= 1.5 and abs(nums[1] - km / 100 * 10 * 3.1) <= 1.5,
+          f"{nums} attendu {km:.1f} km, {km * 0.31:.1f} kg")
+    fin = plain(page.inner_text("#finish-summary"))
+    check(f"{tag} : route et CO2 affichés à la fin de la journée", f"Route : environ {nums[0]} km, soit {nums[1]} kg d'équivalent CO2." in fin, fin)
+    page.evaluate("selectView('today')")
+    page.wait_for_selector("#today-redo:not([hidden])")
+    lbl = page.inner_text("#today-redo-lbl")
+    page.click("#today-redo")
+    page.wait_for_selector("#redo-list [data-redo]")
+    txt = plain(page.inner_text("#redo-list"))
+    audit(page, "à refaire (V3.10)", a11y)
+    page.locator("#redo-list [data-redo]").first.click()
+    page.wait_for_function("document.querySelectorAll('#redo-list [data-redo]').length === 0")
+    check(f"{tag} : « À refaire » : rappel sur Aujourd'hui, travaux restants et raison", lbl == "À refaire : 2 mobiliers" and "Reste : Fond de cadre poteau, Plexi poteau" in txt and "Raison : pièce manquante" in txt, txt.replace("\n", " | ")[:220])
+    check(f"{tag} : « Remettre à faire » ne change pas le compte rendu de la journée finie", report(page, 0) == rep, report(page, 0).replace("\n", " | ")[:200])
+    page.evaluate("document.getElementById('settings-box').open = true")
+    page.click("#car-edit")
+    page.wait_for_selector("#dlg-car[open]")
+    audit(page, "consommation (V3.10)", a11y)
+    bodies.append(page.inner_text("#dlg-car"))
+    page.fill("#car-conso", "8.5")
+    page.click("#dlg-car button.ok")
+    page.wait_for_function("document.getElementById('car-label').textContent.startsWith('8,5 L')")
+    rep = report(page, 0)
+    m = re.search(r"soit ([\d ]+) kg", rep)
+    check(f"{tag} : consommation du véhicule réglable, reprise dans le compte rendu", "8,5 L aux 100 km" in rep and abs(int(m.group(1).replace(" ", "")) - km / 100 * 8.5 * 3.1) <= 1.5, m.group(0) if m else rep[-120:])
+    page.evaluate("openDayView(1)")
+    check(f"{tag} : route et CO2 dans le détail de la journée", "équivalent CO2" in page.inner_text("#day-road") and page.is_visible("#day-road"), page.inner_text("#day-road"))
+    page.click("#day-close")
+
+    # 9. Heure de fin : la dernière utilisation quand la journée est terminée le soir ; heure modifiable
+    page.evaluate("selectView('today')")
+    at(ctx, "22T07:30")
+    page.evaluate("renderToday()")
+    day(page, ["Ecole LMichel", "Coeur St Louis"])
+    at(ctx, "22T11:39")
+    finish(ctx, page)
+    vis = "(v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }"
+    page.evaluate(vis, "hidden")
+    at(ctx, "22T19:58")
+    page.evaluate(vis, "visible")
+    finish(ctx, page)
+    page.click("#end-day")
+    page.wait_for_selector("#dlg-endday[open]")
+    audit(page, "terminer la journée (V3.10)", a11y)
+    bodies.append(page.inner_text("#dlg-endday"))
+    page.click('#dlg-endday button[value="cancel"]')
+    got = end(page)
+    rep = report(page, 1)
+    check(f"{tag} : journée terminée le soir : heure de la dernière utilisation proposée et reprise", got == ("11:39", "Dernière utilisation de l'application : 11 h 39.") and "De 7 h 30 à 11 h 39." in rep, f"{got} {rep[-160:]}")
+    page.evaluate("selectView('today')")
+    at(ctx, "23T07:00")
+    page.evaluate("renderToday()")
+    day(page, ["Chemin de Bos", "Arènes"])
+    at(ctx, "23T12:10")
+    finish(ctx, page)
+    got = end(page, "11:50")
+    check(f"{tag} : heure de fin modifiable", got == ("12:10", "") and "De 7 h à 11 h 50." in report(page, 2), report(page, 2)[-170:])
+    ctx.close()
+
+    # 10. Journée oubliée : question posée le lendemain, terminée à l'heure du dernier arrêt
+    ctx, page = phone("21T06:30")
+    imp(page, "Bon A")
+    day(page, ["Cabasse", "AFPA", "Bel Air Manne"])
+    at(ctx, "21T12:30")
+    finish(ctx, page)
+    at(ctx, "22T06:35")
+    page.reload()
+    page.wait_for_selector("#dlg-confirm[open]")
+    q = plain(page.inner_text("#dlg-confirm"))
+    bodies.append(q)
+    page.click("#cf-ok")
+    page.wait_for_function("!curDay(curTour())")
+    rep = report(page, 0)
+    check(f"{tag} : journée oubliée la veille : proposée à terminer à l'heure du dernier arrêt validé", q.startswith("Journée du lundi 21 décembre non terminée") and "Terminer à 12 h 30" in q
+          and "De 6 h 30 à 12 h 30." in rep and "1 arrêt fait, 2 reportés" in rep, rep.replace("\n", " | ")[:200])
+
+    # 11. « Maintenant » garde l'urgence juste après ; urgence sur un mobilier du bon : pas de mobilier en plus
+    page.evaluate("selectView('today')")
+    day(page, ["Bellons", "Arènes", "AFPA", "Bel Air Manne"])
+    page.evaluate("(() => { const t = curTour(); setUrgent(t, t.sites.find(s => s.name === 'Arènes'), true); renderRun(); })()")
+    guard(page)
+    page.click("#run-next li:has-text('Bel Air Manne') [data-now]")
+    page.wait_for_function("document.getElementById('now-name').textContent === 'Bel Air Manne'")
+    order = page.evaluate("daySites(curTour(), curDay(curTour())).filter(s => !s.done).map(s => s.name)")
+    check(f"{tag} : « Maintenant » : l'arrêt choisi, puis l'urgence", order[:2] == ["Bel Air Manne", "Arènes"], ", ".join(order))
+    page.evaluate("selectView('search')")
+    page.fill("#search-input", "24499")
+    page.wait_for_selector("#results [data-urgent]")
+    page.locator("#results [data-urgent]").first.click()
+    page.wait_for_selector("#dlg-urgent[open]")
+    page.fill("#urgent-what", "Porte à refermer")
+    page.click("#dlg-urgent button.ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.startsWith('Urgence ajoutée')")
+    u = page.evaluate("(() => { const t = curTour(), s = t.sites.find(x => x.name === 'Les Lauriers Roses'); return [mobsOf(t, s).length, siteTasks(t, s), !!s.urgent]; })()")
+    check(f"{tag} : urgence sur un mobilier du bon : même mobilier, travail ajouté", u == [1, "Fond de cadre, Porte à refermer", True], str(u))
+    ctx.close()
+
+    # 12. Recherche : les arrêts du bon d'abord, pas de doublon, travail demandé à l'ajout, « Annuler », autre ville signalée, pas de gares
+    ctx, page = phone("21T06:30", geo=(43.3922, 4.7994))
+    imp(page, "Bon A")
+    ready(page)
+    page.click("#tab-search")
+    page.fill("#search-input", "zone port")
+    page.wait_for_selector("#results .hits [data-hit]")
+    h1 = plain(page.inner_text("#results .hits"))
+    page.click("#results .hits [data-hit]")
+    page.wait_for_selector("#dlg-site[open]")
+    t1 = page.inner_text("#site-title")
+    page.click("#site-close")
+    check(f"{tag} : recherche d'un arrêt du bon absent du réseau : trouvé, sa fiche s'ouvre", "Zone Portuaire Essai" in h1 and "Fos-sur-Mer" in h1 and t1 == "Zone Portuaire Essai", h1.replace("\n", " | "))
+    page.fill("#search-input", "22518")
+    page.wait_for_selector("#results .quai")
+    dup = [page.locator("#results .quai [data-hit]").count(), page.locator("#results .quai [data-tour]").count()]
+    audit(page, "recherche (V3.10)", a11y)
+    page.fill("#search-input", "canadel")
+    page.wait_for_selector("#results [data-tour]")
+    page.locator("#results [data-tour]").first.click()
+    page.wait_for_selector("#dlg-task[open]")
+    far = [page.is_visible("#task-warn"), plain(page.inner_text("#task-warn"))]
+    page.click("#dlg-task button.ok")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('ajouté à la journée')")
+    sel = page.evaluate("[qEl.selectionStart, qEl.selectionEnd, qEl.value.length]")
+    n1 = page.evaluate("curTour().lines.length")
+    page.click("#toast-btn")
+    page.wait_for_function("curTour().lines.length === 15")
+    check(f"{tag} : arrêt déjà dans le bon : fiche proposée, pas de doublon ; ajout avec son travail, « Annuler » le retire", dup[0] >= 1 and dup[1] == 0 and n1 == 16
+          and page.evaluate("curTour().sites.some(s => s.name === 'Canadel')") is False, f"{dup} {n1}")
+    check(f"{tag} : après un ajout, le texte cherché est sélectionné (la lettre suivante le remplace)", sel == [0, sel[2], sel[2]] and sel[2] > 0, str(sel))
+    check(f"{tag} : arrêt d'une autre ville signalé avant l'ajout", far[0] and far[1].startswith("Attention : cet arrêt est à Miramas, à "), far[1])
+    odd = page.evaluate("""(() => { const bad = new Set(); let rail = 0; for (const g of GROUPS) for (const q of g.quais) { if (q.codes.some(c => /OCE(Train|TGV|OUIGO|ICE|INTERCITES)/.test(c))) rail++;
+        for (const c of niceCodes(q.codes)) if (/[:\\-]/.test(c)) bad.add(c); } return [rail, [...bad].slice(0, 4), niceCodes(['22042', 'LA', 'GARE']), niceCodes(['topPoint:OCECar', 'TER-87753566', '87753566'])]; })()""")
+    check(f"{tag} : gares SNCF retirées des arrêts, codes techniques masqués", odd == [0, [], ["22042"], []], str(odd))
+
+    # 13. Préparer : ajouter toute une ville, départ de ma position ; la suite depuis ma position garde les arrêts choisis
+    page.click("#tab-today")
+    page.click("#today-edit")
+    page.click("#edit-search")
+    page.wait_for_selector("#dlg-add[open]")
+    hidden_all = page.is_hidden("#add-all")
+    n0 = page.evaluate("ensureDraft(curTour()).sel.length")
+    towns = page.evaluate("""() => { const t = curTour(), sel = new Set(ensureDraft(t).sel), c = new Map(); for (const s of plannable(t)) if (!sel.has(s.id)) c.set(s.commune, (c.get(s.commune) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]); }""")
+    if not towns or towns[0][1] < 2:                                             # tout tient dans la journée : en retirer une ville
+        page.evaluate("(() => { const t = curTour(), d = ensureDraft(t); d.sel = d.sel.filter(id => siteById(t, id).commune !== 'Istres'); d.custom = true; saveStore(); renderToday(); renderAdd(); })()")
+        n0, towns = page.evaluate("ensureDraft(curTour()).sel.length"), [["Istres", 5]]
+    page.click(f"#add-towns .chip[data-town={json.dumps(towns[0][0])}]")
+    page.wait_for_selector("#add-all:not([hidden])")
+    lbl = page.inner_text("#add-all")
+    audit(page, "tout ajouter (V3.10)", a11y)
+    page.click("#add-all")
+    page.wait_for_function("document.getElementById('toast-msg').textContent.includes('arrêts ajoutés')")
+    n1, tt = page.evaluate("ensureDraft(curTour()).sel.length"), toast(page)
+    page.click("#toast-btn")
+    page.wait_for_function(f"ensureDraft(curTour()).sel.length === {n0}")
+    page.click("#add-done")
+    page.click("#edit-done")
+    check(f"{tag} : « Tout ajouter » : tous les arrêts d'une ville d'un coup, heure de retour annoncée, « Annuler »", hidden_all and lbl == f"Tout ajouter : {towns[0][1]} arrêts"
+          and n1 == n0 + towns[0][1] and "Retour vers" in tt, f"{lbl} | {tt}")
+    ctx.set_geolocation({"latitude": 43.5145, "longitude": 4.9939, "accuracy": 8})
+    pick = page.evaluate("""() => { const t = curTour(); t.plan = null; t.draft = null; const ids = ['Bellons', 'Ajoncs', 'AFPA', 'Bel Air Manne'].map(n => t.sites.find(s => s.name === n).id), d = ensureDraft(t);
+        d.sel = ids.slice(); d.added = ids.slice(); d.custom = true; d.manual = null; saveStore(); renderToday(); return ids; }""")
+    page.click("#today-start")
+    page.wait_for_selector("#run:not([hidden])")
+    bad = page.evaluate("""(pick) => { const t = curTour(), day = curDay(t), bad = []; for (const s of t.sites.filter(x => /istres/i.test(x.commune))) for (const e of [600, 720, 870]) {
+        const q = suitePlan(t, { ...day, e }, { lat: s.lat, lon: s.lon }), first = siteById(t, q.ids[0]);
+        if (pick.some(id => !q.ids.includes(id)) || dist(first, s) > 10000) bad.push([s.name, e, first.name]); } return bad; }""", pick)
+    check(f"{tag} : « Refaire la suite depuis ma position » : les arrêts choisis restent, les plus proches d'abord (15 essais depuis Istres)", not bad, str(bad[:3]))
+    ctx.close()
+
+    # 14. Mise à jour : données créées avec la V3.9 (tests/donnees_v3.9.json) identiques, la journée continue
+    data = (Path(__file__).resolve().parent / "donnees_v3.9.json").read_text(encoding="utf-8")
+    ctx, page = phone("21T08:00", data=data)
+    page.wait_for_selector("#run:not([hidden])")
+    same = page.evaluate("""(d) => { const cut = s => JSON.stringify(s.tours.map(t => ({ ...t, plan: null, draft: null }))); return cut(JSON.parse(d)) === cut(STORE); }""", data)
+    got = page.evaluate("[document.getElementById('now-name').textContent, daySites(curTour(), curDay(curTour())).map(s => s.name)]")
+    check(f"{tag} : données créées avec la V3.9 identiques après la mise à jour, la journée continue au même arrêt", same and got == ["AFPA", ["AFPA", "Arnavaux", "CTM", "Guy Moquet", "Bellons", "Chemin de Bos"]], str(got))
+    head = page.evaluate("reportCSV(curTour())").split("\r\n")[0].split(";")
+    finish(ctx, page)
+    for v in ("today", "tour", "search", "run"):
+        page.evaluate(f"selectView('{v}')")
+    check(f"{tag} : arrêt validé après la mise à jour, tous les écrans s'ouvrent, colonnes du CSV gardées (une de plus à la fin)", page.inner_text("#now-name") == "Arnavaux"
+          and head[-2:] == ["Position corrigée sur place", "Travaux modifiés"], str(head[-3:]))
+    ctx.close()
+
+    names = [f"{w} : {m}" for w, r in a11y for m in r["missing"]]
+    low = [f"{w} : {m}" for w, r in a11y for m in r["low"]]
+    check(f"{tag} : nouveaux écrans : boutons nommés pour VoiceOver / TalkBack, contraste suffisant ({len(a11y)} écrans)", len(a11y) >= 8 and not names and not low, " | ".join((names + low)[:5]))
+    tu = [TU.search(b).group(0) for b in bodies if TU.search(b)]
+    check(f"{tag} : nouvelles fenêtres au ton professionnel (sans tutoiement)", not tu, ", ".join(tu))
+    check(f"{tag} : aucune erreur JavaScript", not errors, " | ".join(errors[:3]))
+    browser.close()
+
+
 with sync_playwright() as p:
     engines = ["chromium", "webkit"] if ENGINES == "tous" else [ENGINES]
     for e in engines:
-        try:
-            run(p, e)
-        except Exception as ex:
-            check(f"{e} : test interrompu", False, str(ex)[:300])
+        for scenario in (run, run_v310):
+            try:
+                scenario(p, e)
+            except Exception as ex:
+                check(f"{e} : test interrompu ({scenario.__name__})", False, str(ex)[:300])
 
 ok = sum(r["ok"] for r in results)
 print(f"\n{ok}/{len(results)} vérifications réussies", flush=True)

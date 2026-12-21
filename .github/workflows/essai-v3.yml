@@ -1,0 +1,22 @@
+name: Essai V3 avant publication
+on:
+  push:
+    branches: [essai-v3.10]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q playwright
+          python -m playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1
+          mkdir -p /tmp/site/v3 && cp -r v3/. /tmp/site/v3/ && cp data/v2/stops.json data/v2/stops-meta.json /tmp/site/v3/
+          nohup python tests/server_v3.py /tmp/site 8769 > /dev/null 2>&1 &
+          sleep 2
+          time python -u tests/test_v3.py http://127.0.0.1:8769/v3/ /tmp/sortie tous
