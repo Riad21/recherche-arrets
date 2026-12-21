@@ -2,7 +2,7 @@
  {
   "test": "android : barre de progression pendant le téléchargement",
   "ok": true,
-  "detail": "Téléchargement de la liste des arrêts… 64 % (1 Mo / 1,6 Mo)"
+  "detail": "Téléchargement de la liste des arrêts… 46 % (0,8 Mo / 1,6 Mo)"
  },
  {
   "test": "android : liste disponible hors ligne",
@@ -107,7 +107,7 @@
  {
   "test": "android : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 11:50."
+  "detail": "3 arrêts faits. Démarrée à 21:47."
  },
  {
   "test": "android : retour à l'onglet Tournées",
@@ -242,7 +242,7 @@
  {
   "test": "ios : tournée terminée",
   "ok": true,
-  "detail": "3 arrêts faits. Démarrée à 11:50."
+  "detail": "3 arrêts faits. Démarrée à 21:47."
  },
  {
   "test": "ios : retour à l'onglet Tournées",
