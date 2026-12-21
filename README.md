@@ -144,6 +144,14 @@ Mise en place : voir `apps-script/Code.gs`, puis renseigner `LOG_URL` dans `inde
   chaque travail indique son bon, un travail demandé par les deux n'a qu'une case (`dup`) et compte dans les deux comptes rendus ; un
   mobilier « à refaire » redevient à faire. « Garder à part » : deux listes. Dans les deux cas, les positions corrigées sur place sont
   reprises et un travail déjà fait est signalé. Une journée en cours continue ; une seule journée ouverte à la fois
+- Saisir un bon papier (V3.11, onglet « Bon », à la place du bon vide) : les mobiliers connus du téléphone, par ville et par ordre
+  alphabétique, à cocher ; pour chacun, les travaux les plus demandés sur ce type (poteau ou abri), un appui ajoute 1, le moins
+  retire 1, « Autre » donne les autres prestations ou un travail à préciser. La pose est comptée avec les sérigraphies quand le bon a
+  les deux colonnes. « Autre mobilier » cherche dans les autres villes, puis dans les arrêts du réseau (nom ou code) ; introuvable, il
+  est ajouté sans position. La saisie est gardée (clé `ra3_saisie`) jusqu'à la création, qui passe par le même écran que l'import
+  (`createBon` : bon déjà créé, « Regrouper » ou « Garder à part », « Annuler » qui rend la saisie). Un mobilier connu garde les
+  coordonnées de la feuille et la position corrigée sur place. Bon supprimé : ses mobiliers restent proposés (clé `ra3_mobiliers`).
+  Téléphone sans aucun bon : travaux courants, sans numéro de prestation (`PAPER_BASE`)
 - Recherche (V3.10) : les arrêts du bon d'abord (certains n'existent pas dans les données du réseau), avec leur état ; un quai déjà
   dans le bon ouvre sa fiche au lieu d'être ajouté en double ; un arrêt ajouté l'est avec son travail, à la journée, « Annuler »
   possible ; un arrêt à plus de 5 km est signalé (même nom dans une autre ville). Gares SNCF retirées, codes techniques masqués
