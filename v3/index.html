@@ -166,6 +166,7 @@
   .mini .txt small { display:block; color:var(--mute); }
   .mini li.is-done { opacity:.7; }
   .mini li.is-done .n { background:var(--ok); color:#fff; }
+  .mini li.is-part .n { background:#fee2e2; color:#b91c1c; }
   .mini li.is-skipped .n { background:#fde68a; color:#78350f; }
   .mini button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:4px 10px; min-block-size:40px; font-size:calc(14rem / 17); }
   .finish h2 { margin:0 0 6px; font-size:calc(22rem / 17); }
@@ -199,8 +200,7 @@
   .dlg-actions .del { background:var(--danger); color:#fff; border-color:var(--danger); }
 
   /* ---- V3 : tournées sur plusieurs jours, tâches par quai ---- */
-  .tour-actions { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
-  .tour-actions .secondary { flex:1; min-inline-size:140px; }
+  .tour-actions { display:grid; gap:8px; margin-bottom:10px; }
   .stat-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0; }
   .stat { background:#e8eef4; border-radius:10px; padding:8px; text-align:center; }
   .stat strong { display:block; font-size:calc(20rem / 17); }
@@ -597,6 +597,37 @@
   .we-other .field { flex:1; }
   .known { margin:10px 0 8px !important; padding:10px 12px; border-radius:10px; background:#e8eef4; color:var(--ink) !important; }
   #dlg-import .load { margin:4px 0 0; padding:0 12px; }
+  /* Saisir un bon papier */
+  .en-list { list-style:none; margin:10px 0 0; padding:0; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .en-list li { border-top:1px solid var(--line); padding:3px 12px; }
+  .en-list li:first-child { border-top:0; }
+  .en-list li.open { background:var(--ok-bg); }
+  .en-row { display:flex; align-items:center; gap:12px; min-block-size:58px; cursor:pointer; }
+  .en-row input { flex:none; inline-size:28px; block-size:28px; margin:0; accent-color:var(--ok); }
+  .en-row .kinds { flex:none; justify-content:flex-end; max-inline-size:45%; }
+  .en-name { flex:1; min-inline-size:0; min-block-size:44px; border:0; border-radius:8px; background:none; padding:4px 0; color:inherit; font:inherit; font-weight:600; line-height:1.25; text-align:start; overflow-wrap:anywhere; }
+  .en-name small { display:block; margin-top:2px; color:var(--mute); font-weight:400; }
+  .en-name small b { color:var(--ok); }
+  .en-name small b.none { color:#b45309; }
+  .en-w { padding:2px 0 10px; }
+  .en-w .line { display:flex; flex-wrap:wrap; gap:8px 7px; }
+  .en-w .line + .line { margin-top:8px; }
+  .en-w .hint { margin:8px 0 0; }
+  .wk { display:inline-flex; align-items:center; gap:6px; min-block-size:46px; margin:0; padding:0 13px; border:1.5px solid #c3ced8; border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:calc(15rem / 17); font-weight:500; text-align:start; }
+  .wk.on { gap:0; padding:0; border-color:var(--accent); background:var(--accent); color:#fff; overflow:hidden; }
+  .wk.on button { display:inline-flex; align-items:center; min-block-size:44px; margin:0; padding:0 13px; border:0; background:none; color:#fff; font:inherit; font-weight:700; text-align:start; }
+  .wk.on button[data-d="-1"] { justify-content:center; inline-size:44px; padding:0; align-self:stretch; background:#fff; color:var(--accent); }
+  .wk.on b { margin-inline-start:9px; font-variant-numeric:tabular-nums; }
+  .wk.on button:focus-visible { outline:3px solid #8cc4ec; outline-offset:-3px; }
+  .wk[aria-pressed="true"] { border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+  select.wk { -webkit-appearance:none; appearance:none; inline-size:5.2em; text-align:center; text-align-last:center; }
+  .en-bar { flex:none; background:#fff; border-top:1px solid var(--line); padding:6px max(14px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+  .en-bar .row-line { flex-wrap:nowrap; min-block-size:44px; }
+  .en-bar p { margin:0; color:var(--mute); font-size:calc(14.5rem / 17); }
+  .en-bar .linkish { display:inline-flex; align-items:center; gap:6px; flex:none; min-block-size:44px; font-size:calc(14.5rem / 17); }
+  .en-bar .wide { margin-top:0; }
+  .en-empty { padding:18px 4px; color:var(--mute); text-wrap:pretty; }
+  .wk, .wk button, .en-row, .we-qty button { touch-action:manipulation; }      /* deux appuis rapides comptent 2, sans zoom */
   .mini li.duo { padding:0 10px 0 0; }
   .mini .site-row { border:0; border-radius:10px; }
   .mini li.duo .site-row { flex:1 1 0; inline-size:auto; min-inline-size:0; padding:8px 0 8px 10px; }
@@ -683,6 +714,7 @@
         <li>Sélectionner le fichier : les lignes sont vérifiées et les journées proposées.</li>
       </ol>
       <button type="button" class="primary btn wide" id="today-import"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer un bon</button>
+      <button type="button" class="secondary btn wide" id="today-paper"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span id="today-paper-lbl">Saisir un bon papier</span></button>
       <p class="hint">Les données restent sur ce téléphone.</p>
     </div>
 
@@ -764,12 +796,12 @@
     <div class="list-bar">
       <label class="visually-hidden" for="list-select">Bon de commande</label>
       <select id="list-select"></select>
-      <button type="button" class="icon-btn" id="list-new" aria-label="Nouveau bon vide"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <button type="button" class="icon-btn" id="list-rename" aria-label="Renommer"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button>
       <button type="button" class="icon-btn danger" id="list-delete" aria-label="Supprimer"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
     </div>
     <div class="tour-actions">
       <button type="button" class="secondary btn" id="import-btn"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importer un bon de commande (CSV)</button>
+      <button type="button" class="secondary btn" id="paper-btn"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><span id="paper-lbl">Saisir un bon papier</span></button>
       <input type="file" id="import-file" accept=".csv,text/csv,text/plain" hidden>
     </div>
 
@@ -887,7 +919,7 @@
 
     <h3 class="run-section" id="next-title">Ensuite</h3>
     <ul class="mini" id="run-next"></ul>
-    <h3 class="run-section" id="done-title">Faits aujourd'hui</h3>
+    <h3 class="run-section" id="done-title">Traités aujourd'hui</h3>
     <ul class="mini" id="run-done"></ul>
   </section>
 </main>
@@ -906,7 +938,7 @@
 <dialog id="dlg-name" aria-labelledby="dlg-name-title">
   <form method="dialog">
     <h1 id="dlg-name-title">Nouveau bon</h1>
-    <label class="visually-hidden" for="dlg-name-input">Nom du bon</label>
+    <label class="visually-hidden" for="dlg-name-input" id="dlg-name-label">Nom du bon</label>
     <input type="text" id="dlg-name-input" maxlength="60" autocomplete="off" placeholder="Ex. : Lundi, Bouc-Bel-Air" autofocus>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
@@ -942,7 +974,7 @@
     <p class="hint" id="import-check" hidden></p>
     <div class="dlg-actions">
       <button value="cancel" formnovalidate>Annuler</button>
-      <button value="ok" class="ok">Importer</button>
+      <button value="ok" class="ok" id="import-ok">Importer</button>
     </div>
   </form>
 </dialog>
@@ -1095,6 +1127,41 @@
     <h2 class="add-h" id="add-net-h" hidden>Hors du bon (réseau)</h2>
     <ul class="mini" id="add-net"></ul>
     <button type="button" class="secondary btn wide" id="add-create" hidden><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg>Arrêt introuvable : créer un arrêt à ma position</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-paper" class="map-dlg site-dlg" aria-labelledby="paper-title">
+  <div class="map-bar">
+    <h1 id="paper-title">Saisir un bon papier</h1>
+    <button type="button" class="map-close btn" id="paper-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Annuler</button>
+  </div>
+  <div class="site-body" id="paper-body">
+    <div class="chip-row" id="paper-towns" role="group" aria-label="Ville"></div>
+    <div class="en-empty" id="paper-empty" hidden>
+      <p>Aucun mobilier connu sur ce téléphone. Chercher chaque arrêt du bon par son nom ou son code, puis compter ses travaux.</p>
+      <button type="button" class="secondary btn wide" id="paper-first"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Chercher un arrêt</button>
+    </div>
+    <ul class="en-list" id="paper-list"></ul>
+  </div>
+  <div class="en-bar">
+    <div class="row-line"><p class="grow" id="paper-count"></p><button type="button" class="linkish" id="paper-other"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Autre mobilier</button></div>
+    <button type="button" class="primary go btn wide big" id="paper-ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Créer le bon</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-paper-add" class="map-dlg site-dlg" aria-labelledby="pa-title">
+  <div class="map-bar">
+    <h1 id="pa-title">Autre mobilier</h1>
+    <button type="button" class="map-close btn" id="pa-close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Fermer</button>
+  </div>
+  <div class="site-body">
+    <label class="field">Nom de l'arrêt ou code<input type="search" id="pa-q" autocomplete="off" enterkeyhint="search"></label>
+    <p class="hint" id="pa-hint"></p>
+    <h2 class="add-h" id="pa-known-h" hidden>Mobiliers connus</h2>
+    <ul class="mini" id="pa-known"></ul>
+    <h2 class="add-h" id="pa-net-h" hidden>Arrêts du réseau</h2>
+    <ul class="mini" id="pa-net"></ul>
+    <button type="button" class="secondary btn wide" id="pa-free" hidden></button>
   </div>
 </dialog>
 
@@ -1404,7 +1471,7 @@ function search(q, fuzzy) {
 // Toutes les données de la V3 sont rangées sous des clés « ra3_* » et des caches « arrets-v3-* » :
 // la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
-const APP_VERSION = "3.10.0";
+const APP_VERSION = "3.11.0";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1447,10 +1514,10 @@ setHeaderH();
 // bouton « Annuler » sont donc placés dans la fenêtre ouverte, puis remis dans la page quand elle se ferme.
 const DLG_STACK = [];
 function placeToasts() {
-  const host = DLG_STACK[DLG_STACK.length - 1] || document.body, box = $("toasts");
+  const host = [...DLG_STACK].reverse().find(d => d.open) || document.body, box = $("toasts");
   if (box.parentElement !== host) host.append(box);
   // Boutons collés en bas (« Arrêt terminé », « Commencer ») : la notification se met au-dessus, sans les cacher
-  const bar = host === document.body && [...document.querySelectorAll(".now-actions, .start-bar")].find(b => b.offsetHeight);
+  const bar = [...host.querySelectorAll(host === document.body ? ".now-actions, .start-bar" : ".en-bar")].find(b => b.offsetHeight);
   if (bar) box.style.setProperty("--toast-lift", `${bar.offsetHeight + 8}px`); else box.style.removeProperty("--toast-lift");
 }
 for (const d of document.querySelectorAll("dialog")) {
@@ -1865,6 +1932,7 @@ function parseBDC(rows) {
 }
 // Deux prestations peuvent partager un numéro (ex. « 7.1 AB vitre de fond pleine » et « 7.1 AB vitre retour »)
 const prestaKey = p => `${p.c}|${p.label}`;
+const prestaTxt = p => [p.c, p.label].filter(Boolean).join(" ");      // « 5.14 Plexi poteau », ou « Plexi poteau » (bon papier saisi sans numéro)
 // Contrôle des lignes TOTAL : chacune doit égaler la somme des lignes depuis le TOTAL précédent (total de page)
 // ou depuis le début (total général) ; sinon l'écart est signalé avec la somme la plus proche.
 function checkTotals(lines, totals) {
@@ -2044,6 +2112,7 @@ function updateTourCount() { const el = $("tour-count"); if (el) { const t = cur
 // Mobiliers validés avec des travaux non faits (pièce manquante, accès impossible…) : à refaire
 const redoMobs = t => t.sites.filter(s => s.done).flatMap(s => mobsOf(t, s).filter(G => G.some(L => isTreated(L) && isRedo(L))).map(G => ({ s, G })));
 const isTreated = L => !!(L.status && L.doneAt);       // statut donné et arrêt validé
+const notAll = lines => lines.some(L => L.status && L.status !== "fait");       // arrêt validé mais pas tout fait
 function tourStats(t) {
   const r = { total: t.lines.length, treated: 0, fait: 0, partiel: 0, nonFait: 0, redo: 0, added: 0 };
   for (const L of t.lines) {
@@ -2676,6 +2745,7 @@ function renderToday() {
   const t = curTour();
   const hasLines = !!(t && t.lines.length);
   $("today-empty").hidden = hasLines;
+  if (!hasLines) paperLabel();
   const day = hasLines ? curDay(t) : null, rt = runningTour();
   $("today-running").hidden = !rt;
   $("today-run-label").textContent = rt && rt !== t ? `Journée en cours : ${rt.name}` : "Journée en cours";
@@ -2985,9 +3055,9 @@ function renderRun() {
   $("run-edit").disabled = !sites.some(s => !s.done);
 
   const doneList = day.done.map(id => siteById(t, id)).filter(s => s && s.done && s.day === day.n).reverse();
-  $("run-done").innerHTML = doneList.map(s => `<li class="is-done row duo" data-site="${esc(s.id)}"><button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog"><span class="n">${ic("check")}</span>
+  $("run-done").innerHTML = doneList.map(s => { const part = notAll(linesOf(t, s)); return `<li class="${part ? "is-part" : "is-done"} row duo" data-site="${esc(s.id)}"><button type="button" class="site-row" data-site="${esc(s.id)}" aria-haspopup="dialog"><span class="n">${ic(part ? "x" : "check")}</span>
       <span class="txt">${esc(s.name)}<small>${esc(siteStatusSummary(t, s))}</small></span></button>
-      ${day.ended ? "" : `<button type="button" data-undo aria-label="Rouvrir ${esc(s.name)} pour corriger">Rouvrir</button>`}</li>`).join("");
+      ${day.ended ? "" : `<button type="button" data-undo aria-label="Rouvrir ${esc(s.name)} pour corriger">Rouvrir</button>`}</li>`; }).join("");
   $("done-title").hidden = !doneList.length;
 
   // Arrêts restants proches de l'arrêt en cours, prévus un autre jour
@@ -3660,7 +3730,7 @@ function showWorkDialog(ctx) {
   $("task-quai").innerHTML = ctx.mode === "task" ? ctx.opts.map((o, i) => `<option value="${i}"${i === ctx.sel ? " selected" : ""}>${esc(o.label)}</option>`).join("") : "";
   $("task-name-row").hidden = ctx.mode !== "create";
   $("task-name").value = ""; $("task-name").setCustomValidity("");
-  $("task-presta").innerHTML = ctx.cat.map((p, i) => `<option value="${i}">${esc(p.c)} ${esc(p.label)}</option>`).join("") +
+  $("task-presta").innerHTML = ctx.cat.map((p, i) => `<option value="${i}">${esc(prestaTxt(p))}</option>`).join("") +
     `<option value="autre">Autre (préciser ci-dessous)</option>`;
   const again = LAST_WORK && ctx.mode !== "task" ? ctx.cat.findIndex(p => prestaKey(p) === LAST_WORK) : -1;
   if (again >= 0) $("task-presta").value = String(again);
@@ -3748,7 +3818,7 @@ function openWorks(t, lineId) {
   WE.cat.forEach((p, i) => { const g = workGroup(p.label); if (!groups.has(g)) groups.set(g, []); groups.get(g).push([p, i]); });
   const order = [...(fam.includes("poteau") ? ["Poteaux"] : []), ...(fam.includes("abri") ? ["Abris"] : []), "Sérigraphies", "Autres", "Poteaux", "Abris"];
   $("we-add").innerHTML = `<option value="">Choisir une prestation</option>` + [...new Set(order)].filter(g => groups.has(g)).map(g =>
-    `<optgroup label="${g}">${groups.get(g).map(([p, i]) => `<option value="${i}">${esc(cardTask(p.label))} (${esc(p.c)})</option>`).join("")}</optgroup>`).join("") + `<option value="autre">Autre travail (à préciser)</option>`;
+    `<optgroup label="${g}">${groups.get(g).map(([p, i]) => `<option value="${i}">${esc(cardTask(p.label))}${p.c ? ` (${esc(p.c)})` : ""}</option>`).join("")}</optgroup>`).join("") + `<option value="autre">Autre travail (à préciser)</option>`;
   $("we-other").hidden = true; $("we-other-txt").value = "";
   renderWe();
   const d = $("dlg-works");
@@ -4596,8 +4666,7 @@ const fixedIn = (t, day) => t.lines.filter(L => {   // positions corrigées sur 
 });
 function dayReport(t, day) {           // arrêts faits, pas tout faits, reportés ; travaux faits ; horaires
   const visits = dayVisits(t, day.n).map(v => ({ ...v, lines: passLines(t, v.s, v.i) }));
-  const isPartial = v => v.lines.some(L => L.status && L.status !== "fait");
-  const done = visits.map(v => v.s), partial = visits.filter(isPartial).map(v => v.s);
+  const done = visits.map(v => v.s), partial = visits.filter(v => notAll(v.lines)).map(v => v.s);
   const full = done.filter(s => !partial.includes(s));
   const seen = new Set(done.map(s => s.id)), later = daySites(t, day).filter(s => !s.done && !seen.has(s.id));
   const rows = [...workRows(visits.flatMap(v => workLines(t, v.s, v.i)), true).values()].flat()
@@ -4839,7 +4908,7 @@ const freshPos = (ms, acc = 150) => RUN_POS && Date.now() - RUN_POS.at < ms && (
 function canRedo(t, s) {
   if (!t || !s || !s.done || !s.lineIds.length) return false;
   const day = curDay(t);
-  return !day || s.day !== day.n;               // validé aujourd'hui : « Rouvrir » dans la liste « Faits aujourd'hui »
+  return !day || s.day !== day.n;               // validé aujourd'hui : « Rouvrir » dans la liste « Traités aujourd'hui »
 }
 function reopenSite(t, s, day) {                // l'arrêt redevient à faire ; son passage reste dans la journée où il a été fait
   s.passes = [...(s.passes || []), { day: s.day, at: s.doneAt, reopen: day ? day.n : null,
@@ -4937,8 +5006,9 @@ function netMatches(t, q, refs) {             // quais du réseau trouvés par l
   if (!GROUPS.length || norm(q).length < 3) return [];
   let groups = search(q, false);
   if (!groups.length) groups = search(q, true);
-  const out = [];
+  const out = [], code = /^\d{3,}$/.test(norm(q)) && groups.some(g => g.quais.some(p => p.codes.includes(norm(q)))) ? norm(q) : "";
   for (const g of groups.slice(0, 30)) for (const p of g.quais) {
+    if (code && !p.codes.includes(code)) continue;                 // code tapé en entier : ce quai-là, pas ceux d'en face
     const item = { key: quaiKey(g.name, p.lat, p.lon), name: g.name, commune: g.commune, insee: g.insee, lat: p.lat, lon: p.lon,
                    codes: niceCodes(p.codes).join(" / "), lines: p.lines || "" };
     if (!inBon(t, { ...item, codeList: p.codes })) out.push({ item, d: Math.min(...refs.map(r => dist(r, item))) });
@@ -5476,9 +5546,13 @@ async function importFile(file) {
     await Promise.race([NET_READY, sleep(60000)]);
   }
   for (const L of parsed.lines) resolveLine(L);
-  flagDuplicates(parsed.lines);
-  const sites = groupSites(parsed.lines);
-  const lines = parsed.lines;
+  await createBon(parsed, { name: file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 60) || "Bon de commande", source: file.name });
+}
+// Lignes lues et placées (fichier CSV ou saisie d'un bon papier) : contrôle, choix « Regrouper » ou « Garder à part », puis création
+async function createBon(parsed, src) {
+  const lines = parsed.lines, paper = !!src.paper, made = paper ? "créé" : "importé";
+  flagDuplicates(lines);
+  const sites = groupSites(lines);
   const units = lines.reduce((n, L) => n + unitsOf(L), 0);
   const pos = { feuille: 0, reseau: 0, nom: 0 };
   for (const L of lines) if (L.pos) pos[L.pos] = (pos[L.pos] || 0) + 1;
@@ -5497,13 +5571,15 @@ async function importFile(file) {
     toCheck ? `${plural(toCheck, "ligne")} à vérifier${empty ? `, dont ${empty} sans prestation cochée` : ""} (détail dans l'onglet Bon)` : "",
     NET.length ? "" : "<strong>Liste des arrêts non chargée</strong> : seules les coordonnées de la feuille sont utilisées",
   ].filter(Boolean).map(x => `<li>${x}</li>`).join("");
-  $("import-name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 60) || "Bon de commande";
+  $("import-name").value = src.name;
+  $("dlg-import-title").textContent = paper ? "Nouveau bon" : "Importer le bon de commande";
+  $("import-ok").textContent = paper ? "Créer le bon" : "Importer";
   // Garde-fou : le même bon importé deux fois créerait un doublon
   const sig = bonSig(lines), twin = STORE.tours.find(x => bonsOf(x).some(b => bonSig(x.lines.filter(L => (L.bon || "") === b.id)) === sig));
   if (twin) {
-    const v = await confirmBox({ title: "Bon déjà importé", ok: "Ouvrir le bon existant", alt: "Importer quand même", back: "Annuler",
-      text: `Ce bon est déjà dans l'application (« ${twin.name} », importé le ${fmtDay(twin.created)}). L'importer une deuxième fois créerait un doublon.` });
-    if (v === "ok") { STORE.current = twin.id; EDITING = false; saveStore(); selectView("today"); toast(`« ${twin.name} » ouvert.`); return; }
+    const v = await confirmBox({ title: `Bon déjà ${made}`, ok: "Ouvrir le bon existant", alt: paper ? "Créer quand même" : "Importer quand même", back: "Annuler",
+      text: `Ce bon est déjà dans l'application (« ${twin.name} », ${made} le ${fmtDay(twin.created)}). ${paper ? "Le créer" : "L'importer"} une deuxième fois créerait un doublon.` });
+    if (v === "ok") { if (src.done) src.done(); STORE.current = twin.id; EDITING = false; saveStore(); selectView("today"); toast(`« ${twin.name} » ouvert.`); return; }
     if (v !== "alt") { idleStatus(); return; }
   }
   $("import-check").hidden = !(noPos || toCheck || gap.length);
@@ -5511,7 +5587,7 @@ async function importFile(file) {
   // Mobiliers ou villes déjà connus : regrouper avec le bon en cours (un seul passage par arrêt), ou garder à part
   const rel = relateBon(lines), can = !!(rel && rel.rest);
   $("import-known").hidden = !can;
-  $("import-more").open = !can;
+  $("import-more").open = !can; $("import-more").hidden = paper;
   if (can) {
     const n = rel.match.size, what = [rel.todo ? `${rel.todo} encore à faire` : "", rel.redo ? `${rel.redo} à refaire` : "", rel.done ? `${plural(rel.done, "déjà fait", "déjà faits")}` : ""].filter(Boolean).join(", ");
     $("import-known-txt").innerHTML = nbq((n ? `<strong>${n === lines.length ? `Les ${n} mobiliers sont déjà` : n > 1 ? `${n} mobiliers sur ${lines.length} sont déjà` : `1 mobilier sur ${lines.length} est déjà`} dans « ${esc(rel.T.name)} »</strong> : ${what}.`
@@ -5521,35 +5597,37 @@ async function importFile(file) {
     for (const r of $("dlg-import").querySelectorAll('input[name="import-mode"]')) r.checked = r.value === "merge";
   }
   if (!await askDialog($("dlg-import"), "ok")) { idleStatus(); return; }
+  const back = src.done ? src.done() : null;        // bon papier : la saisie se ferme ; « Annuler » la rend
   const name = $("import-name").value.trim() || "Bon de commande", merge = can && $("dlg-import").querySelector('input[name="import-mode"]:checked').value === "merge";
   EDITING = false;
   if (merge) {
     const T = rel.T, snap = JSON.stringify(T), before = remainingSites(T).length;
-    mergeBon(T, lines, { id: uid(), name, source: file.name, presta: parsed.presta, totalGap: gap, created: nowISO() }, rel.match);
+    mergeBon(T, lines, { id: uid(), name, source: src.source, presta: parsed.presta, totalGap: gap, created: nowISO() }, rel.match);
     STORE.current = T.id; saveStore();
     if (curDay(T)) openRun(); else selectView("today");
     const more = remainingSites(T).length - before;
     toast(nbq(`« ${name} » regroupé avec « ${T.bons[0].name} » : ${more > 0 ? `${plural(more, "arrêt")} de plus à visiter` : "aucun arrêt de plus à visiter"}.`), "Annuler", () => {
       const i = STORE.tours.indexOf(T); if (i < 0) return;
       STORE.tours[i] = { ...JSON.parse(snap), plan: null }; saveStore();
-      selectView(curDay(curTour()) ? "run" : "today"); toast(`« ${name} » retiré : le bon précédent est comme avant.`);
+      if (back) back();
+      selectView(curDay(curTour()) ? "run" : "today"); toast(`« ${name} » retiré : le bon précédent est comme avant${back ? ", la saisie est gardée" : ""}.`);
     });
-    log("import", { arret: T.name, action: "regroupe", nb_resultats: lines.length });
+    log("import", { arret: T.name, action: paper ? "papier_regroupe" : "regroupe", nb_resultats: lines.length });
     return;
   }
   if (rel) for (const [L, G] of rel.match) { keepPosition(L, G, rel.T); notePrevious(L, G, rel.T); }     // à part : positions corrigées et travaux déjà faits repris quand même
   for (const s of sites) { const ls = lines.filter(L => s.lineIds.includes(L.id) && L.lat != null); if (ls.length) { s.lat = ls.reduce((a, L) => a + L.lat, 0) / ls.length; s.lon = ls.reduce((a, L) => a + L.lon, 0) / ls.length; } }
-  const t = newTour(name, { source: file.name, presta: parsed.presta, lines, sites, totalGap: gap }), rt = runningTour();
+  const t = newTour(name, { source: src.source, presta: parsed.presta, lines, sites, totalGap: gap }), rt = runningTour();
   STORE.tours.push(t);
   if (!rt) STORE.current = t.id;                    // une journée est en cours : on ne quitte pas son bon
   saveStore();
   selectView("today");
-  toast(rt ? `« ${name} » importé, à ouvrir dans l'onglet Bon. La journée en cours continue.` : `« ${t.name} » importé : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}. Les journées sont prêtes.`);
-  log("import", { arret: t.name, nb_resultats: lines.length });
+  toast(rt ? `« ${name} » ${made}, à ouvrir dans l'onglet Bon. La journée en cours continue.` : `« ${t.name} » ${made} : ${plural(sites.length, "arrêt")}, ${plural(lines.length, "ligne")}. Les journées sont prêtes.`);
+  log("import", { arret: t.name, action: paper ? "papier" : undefined, nb_resultats: lines.length });
 }
 // Empreinte d'un bon (lignes de la feuille, sans les ajouts faits sur place ni les modifications)
 const bonSig = lines => hashStr(lines.filter(L => !L.added && !L.manual).map(L =>
-  [L.ref, L.code, L.name, L.tasks.filter(k => !k.added).map(k => `${k.c}:${k.q0 ?? k.qty}`).join(",")].join("|")).join("\n"));
+  [L.ref, L.code, L.name, L.tasks.filter(k => !k.added).map(k => `${k.c || k.label}:${k.q0 ?? k.qty}`).join(",")].join("|")).join("\n"));
 $("import-btn").addEventListener("click", () => $("import-file").click());
 $("today-import").addEventListener("click", () => $("import-file").click());
 $("import-file").addEventListener("change", e => {
@@ -5558,11 +5636,341 @@ $("import-file").addEventListener("change", e => {
   if (f) importFile(f);
 });
 
+// ---------------------------------------------------------------- saisir un bon papier
+// La feuille reprend le plus souvent des mobiliers déjà connus. On choisit la ville, on coche les mobiliers (par ordre alphabétique, comme sur la
+// feuille), puis on compte les travaux : un appui ajoute 1. La saisie reste dans le téléphone (clé « ra3_saisie ») jusqu'à la création du bon, qui
+// passe par le même écran que l'import d'un CSV : mobiliers reconnus, « Regrouper » ou « Garder à part ».
+const PAPER_KEY = "ra3_saisie", PAPER_TOP = 3, PAPER_QTY = 30;
+const PAPER_BASE = ["Fond de cadre poteau", "Plexi poteau", "Porte poteau", "Serrure poteau", "Vitre abri", "Plexi abri", "Cadre horaire abri",
+  "Sérigraphie", "Pose d'affiche", "Nettoyage"];          // aucun bon CSV dans ce téléphone : travaux courants, sans numéro de prestation
+let PAPER = null, PAPER_LIST = [], PAPER_CAT = [], PAPER_USE = new Map(), PAPER_NET = [];
+function loadPaper() {
+  try { const d = JSON.parse(localStorage.getItem(PAPER_KEY)); if (d && Array.isArray(d.items)) return { town: d.town || "", open: d.open || null, items: d.items }; } catch {}
+  return { town: "", open: null, items: [] };
+}
+function savePaper(d = PAPER) {
+  try { if (d && d.items.length) localStorage.setItem(PAPER_KEY, JSON.stringify(d)); else localStorage.removeItem(PAPER_KEY); } catch {}
+}
+function paperLabel() {
+  const n = loadPaper().items.length;
+  $("paper-lbl").textContent = $("today-paper-lbl").textContent = n ? `Reprendre la saisie (${plural(n, "mobilier")})` : "Saisir un bon papier";
+}
+// Mobiliers d'un bon supprimé (nom, code, type, position, travaux demandés, sans statut ni journée) : ils restent proposés à la saisie
+const ARCHIVE_KEY = "ra3_mobiliers", ARCHIVE_MAX = 1500;
+function loadArchive() {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(ARCHIVE_KEY)); } catch {}
+  return { id: "archive", name: "Bon supprimé", sites: [], presta: (a && a.presta) || [], lines: (a && a.lines) || [] };
+}
+function archiveBon(T) {
+  const A = loadArchive(), have = new Set(A.presta.map(prestaKey));
+  const lines = knownMobs(T).map(G => {
+    const last = [...G].reverse(), L = last.find(x => x.type) || last.find(x => x.code) || last[0], P = last.find(x => x.posFix && x.lat != null) || last.find(x => x.lat != null) || L;
+    const at = last.find(x => x.x && x.y) || L;
+    return { id: L.id, name: L.name, nameN: L.nameN || normX(L.name), commune: L.commune, code: L.code || "", type: L.type || "", x: at.x || "", y: at.y || "", lat: P.lat, lon: P.lon,
+             posFix: P.posFix ? { ...P.posFix, bon: P.posFix.bon || bonOf(T, P).name } : null, flags: [],
+             tasks: G.flatMap(x => x.tasks).filter(x => !x.added && (x.q0 ?? x.qty) > 0).map(x => ({ c: x.c, label: x.label, qty: x.q0 ?? x.qty, done: [] })) };
+  });
+  const gone = new Set([...matchMobs(lines, knownMobs(A)).values()].flat());
+  try {
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify({ presta: [...A.presta, ...(T.presta || []).filter(p => !have.has(prestaKey(p)))], lines: [...A.lines.filter(L => !gone.has(L)), ...lines].slice(-ARCHIVE_MAX) }));
+  } catch {}
+}
+const paperBons = () => [loadArchive(), ...STORE.tours];
+const mobSort = (a, b) => a.name.localeCompare(b.name, "fr", { numeric: true, sensitivity: "base" }) || String(a.code).localeCompare(String(b.code));
+function paperKnown() {                        // un seul par mobilier, avec ses lignes dans tous les bons du téléphone (et le bon de chacune)
+  const all = [];
+  for (const T of paperBons()) {
+    const groups = knownMobs(T), match = all.length ? matchMobs(groups.map(G => G[0]), all.map(m => m.G)) : new Map();
+    for (const G of groups) {
+      const K = match.get(G[0]), m = K && all.find(x => x.G === K);
+      if (m) { m.G.push(...G); m.T.push(...G.map(() => T)); } else all.push({ G: [...G], T: G.map(() => T) });
+    }
+  }
+  return all.map(m => {
+    const last = [...m.G].reverse(), L = last.find(x => x.type) || last.find(x => x.code) || last[0];
+    const at = last.find(x => x.x && x.y), p = at ? null : last.map(sheetPos).find(Boolean), fam = last.map(familiesOf).find(f => f.length) || [];
+    return { ...m, k: m.G[0].id, name: L.name, code: L.code || (last.find(x => x.code) || {}).code || "", commune: L.commune || "", type: L.type || fam.join(" + "), fam,
+             x: at ? at.x : p ? String(p.lon) : "", y: at ? at.y : p ? String(p.lat) : "" };
+  }).sort(mobSort);
+}
+const isSerig = p => /serigraph/.test(plainTxt(p.label)), isPose = p => isSerig(p) && /\bpose\b/.test(plainTxt(p.label));
+function paperCat() {                          // prestations des bons du téléphone, puis celles de la saisie qui n'y sont plus
+  const cat = [], names = new Set(), add = p => { const n = plainTxt(p.label); if (!names.has(n)) { names.add(n); cat.push({ c: p.c, label: p.label }); } };
+  for (const p of [...prestaCatalog(curTour() || {}), ...loadArchive().presta]) add(p);        // même libellé, numéros différents d'un client à l'autre : celui du bon ouvert
+  if (!cat.some(p => p.c)) for (const label of PAPER_BASE) add({ c: "", label });
+  const keys = new Set(cat.map(prestaKey));
+  for (const it of PAPER.items) for (const k of Object.keys(it.q)) if (!keys.has(k)) { keys.add(k); const [c, ...rest] = k.split("|"); cat.push({ c, label: rest.join("|") }); }
+  return cat;
+}
+function paperUse() {                          // nombre de lignes qui demandent chaque travail, sur les poteaux et sur les abris
+  const m = new Map();
+  for (const T of paperBons()) for (const L of T.lines) for (const f of familiesOf(L)) for (const x of L.tasks) {
+    const k = `${f}|${plainTxt(x.label)}`;
+    if (!x.added && (x.q0 ?? x.qty) > 0) m.set(k, (m.get(k) || 0) + 1);
+  }
+  return m;
+}
+function paperTop(fam) {                       // travaux proposés d'emblée : les plus demandés sur ce type de mobilier
+  const fs = fam.length ? fam : ["poteau", "abri"], own = { Poteaux: "poteau", Abris: "abri" }, supply = PAPER_CAT.some(p => isSerig(p) && !isPose(p));
+  const use = p => fs.reduce((n, f) => n + (PAPER_USE.get(`${f}|${plainTxt(p.label)}`) || 0), 0);
+  const rank = p => { const g = workGroup(p.label); return own[g] ? (fs.includes(own[g]) ? 0 : 3) : g === "Sérigraphies" ? 1 : 2; };
+  return PAPER_CAT.map((p, i) => ({ i, p, n: use(p), r: rank(p) })).filter(o => !(supply && isPose(o.p)) && (o.n || o.r < 3))
+    .sort((a, b) => b.n - a.n || a.r - b.r || a.i - b.i).slice(0, PAPER_TOP).map(o => o.i);
+}
+function paperWord(p) {                        // « Sérigraphies 500x500 » → « Sérigraphie 500 », « Fond de cadre poteau » → « Fond de cadre »
+  return shortLabel(String(p.label).replace(/\bCH\b/g, "cadre horaire"), workGroup(p.label)).replace(/^(s[ée]rigraphie)s?\s+(\d+)\s*[x*\u00d7]\s*\2$/i, "$1 $2");
+}
+function paperNames(list) {                    // noms courts ; deux travaux du même nom (abri et poteau) gardent leur nom entier
+  const words = list.map(i => paperWord(PAPER_CAT[i]));
+  return new Map(list.map((i, j) => [i, words.filter(w => w === words[j]).length > 1 ? cardTask(PAPER_CAT[i].label) : words[j]]));
+}
+const paperItem = k => PAPER.items.find(x => x.k === k);
+const paperOwn = () => { const ks = new Set(PAPER_LIST.map(m => m.k)); return PAPER.items.filter(x => !ks.has(x.k)); };       // ajoutés par la recherche
+function paperTowns() {
+  const m = new Map(), add = (x, on) => {
+    const k = norm(x.commune); if (!m.has(k)) m.set(k, { label: prettyCommune(x.commune) || "Commune inconnue", raw: x.commune, n: 0, on: 0 });
+    m.get(k).n++; if (on) m.get(k).on++;
+  };
+  for (const x of PAPER_LIST) add(x, !!paperItem(x.k));
+  for (const x of paperOwn()) add(x, true);
+  return m;
+}
+function renderPaper(anchor) {                 // « anchor » : le mobilier touché ne bouge pas sous le doigt quand un autre se replie
+  const box = $("paper-body"), list = $("paper-list"), row = k => [...list.children].find(li => li.dataset.k === k);
+  const old = anchor && row(anchor), y = old ? old.getBoundingClientRect().top : null, towns = paperTowns();
+  const order = [...towns].sort((a, b) => a[1].label.localeCompare(b[1].label, "fr"));
+  if (!towns.has(PAPER.town)) PAPER.town = order.length ? order[0][0] : "";
+  $("paper-towns").innerHTML = order.map(([k, t]) => `<button type="button" class="chip" data-town="${esc(k)}" aria-pressed="${k === PAPER.town}">${esc(t.label)} <span class="k">${t.on ? `${t.on}/` : ""}${t.n}</span></button>`).join("");
+  $("paper-towns").hidden = !order.length;
+  const rows = [...PAPER_LIST, ...paperOwn()].filter(m => norm(m.commune) === PAPER.town).sort(mobSort);
+  list.innerHTML = rows.map(m => {
+    const it = paperItem(m.k), open = !!it && PAPER.open === m.k, fam = it ? it.fam : m.fam, code = m.code ? `code ${m.code}` : "sans code", works = it ? paperWorks(it) : "";
+    const sub = !it || open ? esc(code) : works ? `<b>${esc(works)}</b>` : `<b class="none">Aucun travail</b>`;
+    return `<li data-k="${esc(m.k)}"${it ? ` class="on${open ? " open" : ""}"` : ""}><div class="en-row"><input type="checkbox"${it ? " checked" : ""} aria-label="${esc([m.name, ...fam, code].join(", "))}">
+      <button type="button" class="en-name"${it ? ` aria-expanded="${open}"` : ""}>${esc(m.name)}<small>${sub}</small></button>
+      <span class="kinds">${fam.map(f => `<span class="kind sm ${f}">${ic(f)}${capFirst(f)}</span>`).join("")}</span></div>${open ? paperWorksHtml(it) : ""}</li>`;
+  }).join("");
+  list.hidden = !rows.length;
+  $("paper-empty").hidden = !!rows.length;
+  const n = PAPER.items.length, works = PAPER.items.reduce((s, it) => s + Object.keys(it.q).length, 0), none = PAPER.items.filter(it => it.k !== PAPER.open && !Object.keys(it.q).length).length;
+  $("paper-count").textContent = !n ? (rows.length ? "Cocher les mobiliers du bon." : "") : `${plural(n, "mobilier coché", "mobiliers cochés")}, ${none ? `dont ${none} sans travail` : plural(works, "travail", "travaux")}`;
+  $("paper-ok").disabled = !n;
+  const now = anchor && row(anchor);
+  if (!now) return;
+  if (y == null) { now.scrollIntoView({ block: "center" }); return; }
+  box.scrollTop += now.getBoundingClientRect().top - y;
+  const r = now.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (r.bottom > b.bottom - 8) box.scrollTop += Math.min(r.bottom - b.bottom + 8, r.top - b.top);
+}
+function paperWorks(it) {                      // « Fond de cadre, Plexi (2) »
+  const qty = i => it.q[prestaKey(PAPER_CAT[i])] || 0;
+  return [...paperNames(PAPER_CAT.map((p, i) => i).filter(qty))].map(([i, w]) => w + (qty(i) > 1 ? ` (${qty(i)})` : "")).join(", ");
+}
+function paperWorksHtml(it) {
+  const top = paperTop(it.fam), shown = [...top, ...PAPER_CAT.map((p, i) => i).filter(i => !top.includes(i) && it.q[prestaKey(PAPER_CAT[i])])];
+  const names = paperNames(shown), chips = shown.map(i => {
+    const n = it.q[prestaKey(PAPER_CAT[i])] || 0, w = esc(names.get(i));
+    return n ? `<span class="wk on"><button type="button" data-p="${i}" data-d="-1" aria-label="${n > 1 ? "Un de moins" : "Retirer"} : ${w}">${ic("minus")}</button><button type="button" data-p="${i}" data-d="1">${w} <b>${n}</b></button></span>`
+             : `<button type="button" class="wk" data-p="${i}" data-d="1">${w}</button>`;
+  }).join("");
+  const groups = new Map();
+  PAPER_CAT.forEach((p, i) => { if (shown.includes(i)) return; const g = workGroup(p.label); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); });
+  const order = [...(it.fam.includes("abri") && !it.fam.includes("poteau") ? ["Abris", "Poteaux"] : ["Poteaux", "Abris"]), "Sérigraphies", "Autres"];
+  const other = `<select class="wk" data-pick aria-label="Autre travail : ${esc(it.name)}"><option value="">Autre</option>${order.filter(g => groups.has(g)).map(g => `<optgroup label="${g}">${groups.get(g).map(i =>
+    `<option value="${i}">${esc(cardTask(PAPER_CAT[i].label))}${PAPER_CAT[i].c ? ` (${esc(PAPER_CAT[i].c)})` : ""}</option>`).join("")}</optgroup>`).join("")}<option value="libre">Autre travail (à préciser)</option></select>`;
+  const type = it.own ? `<div class="line" role="group" aria-label="Type de mobilier">${["poteau", "abri"].map(f => `<button type="button" class="wk" data-type="${f}" aria-pressed="${it.fam.includes(f)}">${ic(f)}${capFirst(f)}</button>`).join("")}</div>` : "";
+  const pose = PAPER_CAT.some(isPose) && PAPER_CAT.some(p => it.q[prestaKey(p)] && isSerig(p) && !isPose(p)) ? `<p class="hint">La pose est comptée avec les sérigraphies.</p>` : "";
+  return `<div class="en-w">${type}<div class="line" role="group" aria-label="Travaux : ${esc(it.name)}">${chips}${other}</div>${pose}</div>`;
+}
+function paperTick(k) {
+  const m = PAPER_LIST.find(x => x.k === k);
+  if (!m) return;
+  PAPER.items.push({ k, name: m.name, commune: m.commune, code: m.code, type: m.type, fam: m.fam, own: !m.fam.length, x: m.x, y: m.y, q: {} });
+  PAPER.open = k; savePaper(); renderPaper(k);
+  announce(`${m.name} coché`);
+}
+function paperUntick(k) {
+  const it = paperItem(k), was = JSON.stringify(PAPER);
+  PAPER.items = PAPER.items.filter(x => x !== it);
+  if (PAPER.open === k) PAPER.open = null;
+  savePaper(); renderPaper(k);
+  toast(`« ${it.name} » décoché.`, "Annuler", () => { if (!PAPER) return; PAPER = JSON.parse(was); savePaper(); renderPaper(k); });
+}
+function paperCount(k, i, d) {                 // un travail de plus ou de moins
+  const it = paperItem(k), p = PAPER_CAT[i], key = p && prestaKey(p);
+  if (!it || !p) return;
+  const n = Math.max(0, Math.min(PAPER_QTY, (it.q[key] || 0) + d));
+  if (n) it.q[key] = n; else delete it.q[key];
+  savePaper(); renderPaper(k);
+  announce(n ? `${paperWord(p)} : ${n}` : `${paperWord(p)} : retiré`);
+  const li = $("paper-list").querySelector("li.open"), again = li && (li.querySelector(`[data-p="${i}"][data-d="${d}"]`) || li.querySelector(`[data-p="${i}"]`));
+  if (again) again.focus({ preventScroll: true });
+}
+$("paper-list").addEventListener("click", e => {
+  const li = e.target.closest("li[data-k]");
+  if (!li || !PAPER) return;
+  const k = li.dataset.k, b = e.target.closest("[data-p]"), ty = e.target.closest("[data-type]"), it = paperItem(k);
+  if (b) { paperCount(k, +b.dataset.p, +b.dataset.d); return; }
+  if (ty && it) { it.type = ty.dataset.type; it.fam = [ty.dataset.type]; savePaper(); renderPaper(k); return; }
+  if (e.target.closest(".en-w")) return;
+  if (!it) { paperTick(k); return; }
+  if (e.target.matches('input[type="checkbox"]')) { paperUntick(k); return; }
+  PAPER.open = PAPER.open === k ? null : k;
+  savePaper(); renderPaper(k);
+});
+$("paper-list").addEventListener("change", async e => {
+  const sel = e.target.closest("[data-pick]"), li = sel && sel.closest("li[data-k]"), v = sel && sel.value;
+  if (!li || !v || !PAPER) return;
+  const k = li.dataset.k;
+  if (v !== "libre") { paperCount(k, +v, 1); return; }
+  sel.value = "";
+  const txt = await askName("Autre travail", "", "Travail à faire", "Ex. : remplacer la porte");
+  if (!txt || !PAPER) return;
+  const p = { c: "", label: capFirst(txt.replace(/\|/g, "/")) };
+  let i = PAPER_CAT.findIndex(x => plainTxt(x.label) === plainTxt(p.label));
+  if (i < 0) i = PAPER_CAT.push(p) - 1;
+  paperCount(k, i, 1);
+});
+$("paper-towns").addEventListener("click", e => {
+  const b = e.target.closest("[data-town]");
+  if (!b || !PAPER) return;
+  PAPER.town = b.dataset.town; PAPER.open = null;
+  savePaper(); renderPaper(); paperShowTop();
+});
+function paperShowTop() {                         // haut de la liste, ville choisie visible
+  $("paper-body").scrollTop = 0;
+  const on = $("paper-towns").querySelector('[aria-pressed="true"]');
+  if (on) { $("paper-towns").scrollLeft = on.offsetLeft - 14; on.focus({ preventScroll: true }); }
+}
+function openPaper() {
+  if ($("dlg-paper").open) return;
+  PAPER = loadPaper();
+  PAPER_LIST = paperKnown(); PAPER_CAT = paperCat(); PAPER_USE = paperUse();
+  renderPaper();
+  $("dlg-paper").showModal();
+  paperShowTop();
+  if (PAPER.open) { const li = $("paper-list").querySelector("li.open"); if (li) li.scrollIntoView({ block: "center" }); }
+}
+$("paper-btn").addEventListener("click", openPaper);
+$("today-paper").addEventListener("click", openPaper);
+$("paper-close").addEventListener("click", () => $("dlg-paper").close());
+$("dlg-paper").addEventListener("close", () => {       // fermée sans créer le bon : la saisie est gardée
+  const d = PAPER;
+  PAPER = null;
+  if (!d) return;
+  savePaper(d); paperLabel();
+  if (d.items.length) toast(`Saisie gardée : ${plural(d.items.length, "mobilier coché", "mobiliers cochés")}.`, "Effacer", () => {
+    savePaper(null); paperLabel();
+    toast("Saisie effacée.", "Annuler", () => { savePaper(d); paperLabel(); });
+  });
+});
+
+// Mobilier absent de la liste : cherché dans les autres villes, puis dans les arrêts du réseau ; introuvable partout, il est ajouté sans position
+function renderPaperAdd() {
+  const raw = $("pa-q").value.trim(), words = norm(raw).split(" ").filter(Boolean), towns = paperTowns(), here = x => norm(x.commune) === PAPER.town ? 0 : 1;
+  const known = !words.length ? [] : [...PAPER_LIST, ...paperOwn()].filter(m => words.every(w => norm(`${m.name} ${m.commune} ${m.code}`).includes(w)))
+    .sort((a, b) => here(a) - here(b) || mobSort(a, b)).slice(0, 8);
+  $("pa-known-h").hidden = !known.length;
+  $("pa-known").innerHTML = known.map(m => { const on = !!paperItem(m.k), fam = (paperItem(m.k) || m).fam; return `<li data-k="${esc(m.k)}"><span class="n">${ic(on ? "check" : "plus")}</span>
+      <span class="txt">${esc(m.name)}<small>${esc([prettyCommune(m.commune), m.code ? `code ${m.code}` : "sans code"].filter(Boolean).join(", "))}</small><span class="kinds">${fam.map(f => `<span class="kind sm ${f}">${ic(f)}${capFirst(f)}</span>`).join("")}</span></span>
+      <button type="button" data-tick aria-label="${on ? "Voir" : "Cocher"} ${esc(m.name)}">${on ? "Voir" : "Cocher"}</button></li>`; }).join("");
+  const at = PAPER_LIST.filter(m => norm(m.commune) === PAPER.town).map(m => sheetPos(m.G[0])).filter(Boolean);
+  const mid = at.length ? { lat: at.reduce((s, p) => s + p.lat, 0) / at.length, lon: at.reduce((s, p) => s + p.lon, 0) / at.length } : getDepot();
+  PAPER_NET = words.length ? netMatches({ lines: PAPER_LIST.flatMap(m => m.G) }, raw, [mid]).map(x => x.item).filter(q => !paperItem(`net:${q.key}`)) : [];
+  $("pa-net-h").hidden = !PAPER_NET.length;
+  $("pa-net").innerHTML = PAPER_NET.map((q, i) => `<li data-net="${i}"><span class="n">${ic("plus")}</span>
+      <span class="txt">${esc(q.name)}<small>${esc([prettyCommune(q.commune), q.codes ? `code ${q.codes}` : "sans code"].filter(Boolean).join(", "))}</small></span>
+      <button type="button" data-addnet aria-label="Ajouter ${esc(q.name)}">Ajouter</button></li>`).join("");
+  const free = raw.length >= 3 && !/^\d+$/.test(raw), town = towns.get(PAPER.town);
+  $("pa-free").hidden = !free;
+  $("pa-free").innerHTML = free ? `${ic("plus")}${esc(`Introuvable : ajouter « ${capFirst(raw)} »${town ? ` (${town.label})` : ""} sans position`)}` : "";
+  $("pa-hint").textContent = !raw ? "Mobiliers des bons précédents, toutes villes, et arrêts du réseau." : !GROUPS.length ? "Liste des arrêts en cours de chargement."
+    : known.length || PAPER_NET.length ? "" : norm(raw).length < 3 ? "Saisir au moins 3 lettres." : "Aucun arrêt trouvé.";
+  $("pa-hint").hidden = !$("pa-hint").textContent;
+}
+function openPaperAdd() {
+  $("pa-q").value = "";
+  renderPaperAdd();
+  $("dlg-paper-add").showModal();
+  $("pa-q").focus();
+}
+function paperGoto(k, commune) {               // retour à la liste, sur le mobilier choisi
+  PAPER.town = norm(commune); PAPER.open = k; savePaper();
+  $("dlg-paper-add").close();
+  renderPaper(); paperShowTop();
+  const li = $("paper-list").querySelector("li.open");
+  if (li) { li.scrollIntoView({ block: "center" }); li.querySelector(".en-name").focus({ preventScroll: true }); }
+}
+function paperAddItem(q) {                     // la commune s'écrit comme sur les bons déjà connus (« FOS-SUR-MER »)
+  const town = paperTowns().get(norm(q.commune));
+  PAPER.items.push({ type: "", fam: [], own: true, x: "", y: "", code: "", q: {}, ...q, commune: town ? town.raw : q.commune });
+  paperGoto(q.k, q.commune);
+}
+$("paper-other").addEventListener("click", openPaperAdd);
+$("paper-first").addEventListener("click", openPaperAdd);
+$("pa-close").addEventListener("click", () => $("dlg-paper-add").close());
+$("pa-q").addEventListener("input", renderPaperAdd);
+$("pa-known").addEventListener("click", e => {
+  const li = e.target.closest("li[data-k]"), m = li && e.target.closest("[data-tick]") && [...PAPER_LIST, ...paperOwn()].find(x => x.k === li.dataset.k);
+  if (!m) return;
+  if (!paperItem(m.k)) paperTick(m.k);
+  paperGoto(m.k, m.commune);
+});
+$("pa-net").addEventListener("click", e => {
+  const li = e.target.closest("li[data-net]"), q = li && e.target.closest("[data-addnet]") && PAPER_NET[+li.dataset.net];
+  if (!q) return;
+  const codes = String(q.codes || "").split(" / ").filter(Boolean), typed = codes.find(c => c === $("pa-q").value.trim());
+  paperAddItem({ k: `net:${q.key}`, name: q.name, commune: prettyCommune(q.commune), code: typed || codes[0] || "", x: String(q.lon), y: String(q.lat) });
+});
+$("pa-free").addEventListener("click", () => {
+  const raw = capFirst($("pa-q").value.trim()), town = paperTowns().get(PAPER.town);
+  if (raw.length >= 3) paperAddItem({ k: `libre:${uid()}`, name: raw, commune: town ? town.raw : "" });
+});
+
+function paperLines() {                        // mêmes lignes que celles d'un CSV, dans l'ordre de la feuille : par ville, puis par nom
+  const poses = PAPER_CAT.filter(isPose), key = p => prestaKey(p);
+  return PAPER.items.slice().sort((a, b) => prettyCommune(a.commune).localeCompare(prettyCommune(b.commune), "fr") || mobSort(a, b)).map((it, i) => {
+    const q = { ...it.q };
+    if (poses.length) for (const p of PAPER_CAT) if (isSerig(p) && !isPose(p) && it.q[key(p)]) q[key(poses[0])] = (q[key(poses[0])] || 0) + it.q[key(p)];     // la pose va avec chaque sérigraphie
+    return { id: uid(), k: it.k, n: i + 1, ref: `l.${i + 1}`, code: String(it.code || "").toUpperCase(), commune: it.commune, name: it.name, x: it.x, y: it.y, type: it.type,
+             tasks: PAPER_CAT.filter(p => q[key(p)]).map(p => ({ c: p.c, label: p.label, qty: Math.min(PAPER_QTY, q[key(p)]), done: Array(Math.min(PAPER_QTY, q[key(p)])).fill(false) })),
+             obsU: "", obsM: "", verif: "", note: "", lat: null, lon: null, pos: null, alt: null, net: null, flags: [],
+             status: null, statusAuto: false, motif: null, comment: "", hist: [], site: null };
+  });
+}
+$("paper-ok").addEventListener("click", async () => {
+  if (!PAPER || !PAPER.items.length || $("dlg-import").open) return;
+  if (!NET.length && busy) {
+    toast("Attente de la liste des arrêts pour placer les mobiliers…", null, null, 60000);
+    await Promise.race([NET_READY, sleep(60000)]);
+    hideToast();
+  }
+  if (!PAPER || $("dlg-import").open) return;
+  const lines = paperLines(), known = new Map(PAPER_LIST.map(m => [m.k, m])), used = new Set(lines.flatMap(L => L.tasks.map(prestaKey)));
+  for (const L of lines) {
+    const m = known.get(L.k);
+    delete L.k;
+    resolveLine(L);
+    const fix = m && [...m.G].reverse().find(o => o.posFix && o.lat != null);
+    if (fix) keepPosition(L, [fix], m.T[m.G.indexOf(fix)]);       // position corrigée sur place : reprise, quel que soit le bon
+  }
+  await createBon({ lines, presta: PAPER_CAT.filter(p => used.has(prestaKey(p))).map(p => ({ c: p.c, label: p.label })), totals: [] }, {
+    name: `Bon du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`, source: "saisie", paper: true,
+    done: () => {
+      const keep = PAPER;
+      PAPER = null; savePaper(null); $("dlg-paper").close(); paperLabel();
+      return () => { savePaper(keep); paperLabel(); };
+    },
+  });
+});
+
 // ---------------------------------------------------------------- choix de la tournée (plusieurs bons possibles)
-function askName(title, value) {
+function askName(title, value, label = "Nom du bon", example = "Ex. : BDC 12, secteur Est") {
   return new Promise(resolve => {
     const d = $("dlg-name"), input = $("dlg-name-input");
     $("dlg-name-title").textContent = title;
+    $("dlg-name-label").textContent = label; input.placeholder = example;
     input.value = value || "";
     d.returnValue = "";
     d.addEventListener("close", () => { const v = d.returnValue === "ok" ? input.value.trim() : ""; d.returnValue = ""; resolve(v || null); }, { once: true });
@@ -5583,13 +5991,6 @@ function renderListSelect() {
   $("list-rename").disabled = $("list-delete").disabled = !STORE.tours.length;
 }
 $("list-select").addEventListener("change", e => { STORE.current = e.target.value; EDITING = false; PLAN_HL = 0; saveStore(); renderTour(); idleStatus(); });
-$("list-new").addEventListener("click", async () => {
-  const name = await askName("Nouveau bon vide", `Bon ${STORE.tours.length + 1}`);
-  if (!name) return;
-  const t = newTour(name);
-  STORE.tours.push(t); STORE.current = t.id; EDITING = false; saveStore(); renderTour(); idleStatus();
-  toast(`Bon « ${name} » créé. Ajouter des arrêts depuis l'onglet Recherche.`);
-});
 $("list-rename").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
   const name = await askName("Renommer le bon", t.name);
@@ -5598,8 +5999,9 @@ $("list-rename").addEventListener("click", async () => {
 });
 $("list-delete").addEventListener("click", async () => {
   const t = curTour(); if (!t) return;
-  const ok = await askDelete(`« ${t.name} » (${plural(t.lines.length, "ligne")}, statuts et journées) sera supprimé de ce téléphone.`);
+  const ok = await askDelete(`« ${t.name} » (${plural(t.lines.length, "ligne")}, statuts et journées) sera supprimé de ce téléphone.${t.lines.length ? " Ses mobiliers restent proposés dans « Saisir un bon papier »." : ""}`);
   if (!ok) return;
+  archiveBon(t);
   STORE.tours = STORE.tours.filter(x => x.id !== t.id);
   try { localStorage.removeItem(MX_PREFIX + t.id); } catch {}
   if (MX && MX.tourId === t.id) MX = null;
@@ -5861,7 +6263,7 @@ const bonFiles = (t, date) => bonsOf(t).map(b => ({ b, name: `Compte rendu ${b.n
 function reportCSV(t, b = bonsOf(t)[0]) {
   const presta = b.presta || [], multi = multiBon(t);
   const head = ["Page", "Ligne", "Code Pégase", "Commune", "Nom de l'arrêt", "Localisation X WGS84", "Localisation Y WGS84", "Type de Mobilier",
-    ...presta.map(p => `${p.c} ${p.label} (fait)`), "Statut", "Motif", "Commentaire", "Passage", "Journée", "Ajouts sur place",
+    ...presta.map(p => `${prestaTxt(p)} (fait)`), "Statut", "Motif", "Commentaire", "Passage", "Journée", "Ajouts sur place",
     "Observations URBANEO", "Observations METROPOLE", "Ligne ajoutée", "Latitude retenue", "Longitude retenue", "Position corrigée sur place", "Travaux modifiés", ...(multi ? ["Aussi demandé dans un autre bon"] : [])];
   const siteOf = new Map(t.sites.map(s => [s.id, s]));
   const when = d => d ? new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
@@ -5877,10 +6279,10 @@ function reportCSV(t, b = bonsOf(t)[0]) {
       totals[i] += done;
       return done;
     });
-    const cuts = cutsOf(L).map(x => `${x.c} ${x.label} : ${x.qty ? `${x.qty} au lieu de ${x.q0}` : `retiré (${x.q0} prévu${x.q0 > 1 ? "s" : ""})`}`).join(" ; ");
+    const cuts = cutsOf(L).map(x => `${prestaTxt(x)} : ${x.qty ? `${x.qty} au lieu de ${x.q0}` : `retiré (${x.q0} prévu${x.q0 > 1 ? "s" : ""})`}`).join(" ; ");
     const both = !multi ? [] : [L.tasks.flatMap(x => {
       const G = mobOf(t, L), others = [...(x.dupOf ? [lineById(t, x.dupOf)] : []), ...twinsOf(G, L, x).map(o => o.L)].filter(Boolean);
-      return others.length ? [`${x.c} ${x.label} : ${others.map(o => bonOf(t, o).name).join(", ")}`] : [];
+      return others.length ? [`${prestaTxt(x)} : ${others.map(o => bonOf(t, o).name).join(", ")}`] : [];
     }).join(" ; ")];
     const extra = L.tasks.filter(x => x.added && x.qty > 0).map(x => `${x.c !== "+" ? x.c + " " : ""}${x.label}${x.note ? " — " + x.note : ""} : ${x.done.filter(Boolean).length}/${x.qty}`).join(" ; ");
     const s = siteOf.get(L.site), treated = isTreated(L);
@@ -5936,11 +6338,12 @@ function flagRowHtml(t, L) {
 
 function renderTour() {
   renderListSelect();
+  paperLabel();
   const t = curTour();
   updateTourCount();
   $("tour-empty").hidden = !!(t && t.lines.length);
-  $("tour-empty").textContent = t ? "Bon vide. Importer un bon de commande (CSV) ou ajouter des arrêts depuis l'onglet Recherche."
-                                  : "Aucun bon. Importer un bon de commande (CSV) : chaque ligne devient une tâche à cocher sur place.";
+  $("tour-empty").textContent = t ? "Bon vide. Importer un bon de commande (CSV), saisir un bon papier ou ajouter des arrêts depuis l'onglet Recherche."
+                                  : "Aucun bon. Importer un bon de commande (CSV) ou saisir un bon papier : chaque ligne devient une tâche à cocher sur place.";
   $("tour-body").hidden = !(t && t.lines.length);
   if (!t || !t.lines.length) return;
 
@@ -6288,7 +6691,7 @@ clearEl.addEventListener("click", () => { flushSearchLog(); qEl.value = ""; clea
 // ---------------------------------------------------------------- guide en 4 écrans (premier lancement, puis bouton « ? » de l'en-tête)
 const GUIDE = [
   { ic: "upload", title: "Importer le bon de commande",
-    text: "Le bon arrive en fichier CSV, par mail ou par messagerie. L'enregistrer sur le téléphone, puis toucher « Importer un bon » : les arrêts sont placés et les journées préparées automatiquement. Un nouveau bon qui reprend les mêmes mobiliers peut être regroupé avec le précédent." },
+    text: "Le bon arrive en fichier CSV, par mail ou par messagerie. L'enregistrer sur le téléphone, puis toucher « Importer un bon » : les arrêts sont placés et les journées préparées automatiquement. Un nouveau bon qui reprend les mêmes mobiliers peut être regroupé avec le précédent. Bon reçu sur papier : onglet « Bon », « Saisir un bon papier »." },
   { ic: "play", title: "Préparer la journée",
     text: "L'écran « Aujourd'hui » présente les arrêts du jour, en liste et sur la carte. Choisir une ville (« Toute la ville » prend tous ses arrêts) et le départ : dépôt, position actuelle ou un arrêt. Un arrêt marqué urgent passe en tête. Toucher « Commencer » pour lancer la journée." },
   { ic: "check", title: "À chaque arrêt",
