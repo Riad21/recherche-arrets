@@ -97,7 +97,7 @@
  {
   "test": "android : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
   "ok": true,
-  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 21 déc.). L'import"
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le jeu. 24 déc.). L'import"
  },
  {
   "test": "android : onglet Bon, progression 0/14",
@@ -237,7 +237,7 @@
  {
   "test": "android : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée",
   "ok": true,
-  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu mardi 22 décembre\", \"lignes\": 1, \"maps\": 1}"
+  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu vendredi 25 décembre\", \"lignes\": 1, \"maps\": 1}"
  },
  {
   "test": "android : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
@@ -307,7 +307,7 @@
  {
   "test": "android : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxxvair0n4o7\", \"temps\": \"Départ 0 h, retour au dépôt vers 7 h 19\", \"note\": \"Ordre calculé depuis la position relevée à 22 h 49.\"}"
+  "detail": "{\"from\": true, \"premier\": \"my1zqttsnv6s\", \"temps\": \"Départ 0 h, retour au dépôt vers 7 h 19\", \"note\": \"Ordre calculé depuis la position relevée à 20 h 05.\"}"
  },
  {
   "test": "android : ville et position se combinent ; « Toute la ville » : tous ses arrêts, sans les ajouter un par un",
@@ -387,7 +387,7 @@
  {
   "test": "android : fiche : « Ajouter à la journée » (sans passer par « Urgent »)",
   "ok": true,
-  "detail": "Campéou : Prévu mardi 22 décembre"
+  "detail": "Campéou : Prévu vendredi 25 décembre"
  },
  {
   "test": "android : bulle d'une épingle : « Ajouter à la journée »",
@@ -427,7 +427,7 @@
  {
   "test": "android : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour vers 8 h 46 | Fin à 9 h"
+  "detail": "Retour vers 6 h 02 | Fin à 9 h"
  },
  {
   "test": "android : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -517,7 +517,7 @@
  {
   "test": "android : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés",
   "ok": true,
-  "detail": "Refaire la suite depuis ma position ? | 6 arrêts éloignés remis dans le bon : Stade Méano, Gare Routière, Briand Avenir et 3 autres. 2 arrêts dans la suite, retour au dépôt vers 3 h 12, fin prévue 9 h"
+  "detail": "Refaire la suite depuis ma position ? | 6 arrêts éloignés remis dans le bon : Stade Méano, Gare Routière, Briand Avenir et 3 autres. 2 arrêts dans la suite, retour au dépôt vers 0 h 28, fin prévue 9 h"
  },
  {
   "test": "android : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
@@ -642,22 +642,22 @@
  {
   "test": "android : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 22 h 49 à 22 h 49. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 20 h 05 à 20 h 05. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "android : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 22 h 49 à 22 h 49 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 20 h 05 à 20 h 05 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "android : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, lundi 21 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 22 h 49 à 22 h 49"
+  "detail": "Journée 1, jeudi 24 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 20 h 05 à 20 h 05"
  },
  {
   "test": "android : texte du compte rendu, prêt à coller dans un message",
   "ok": true,
-  "detail": "bon synthetique, journée 1 du lundi 21 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau (Foin de Crau), Remplacement plexi (2 restants sur 2), raison : pièce"
+  "detail": "bon synthetique, journée 1 du jeudi 24 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau (Foin de Crau), Remplacement plexi (2 restants sur 2), raison : pièce"
  },
  {
   "test": "android : « Modifier les travaux » sous la liste des travaux de chaque mobilier",
@@ -667,7 +667,7 @@
  {
   "test": "android : « Ajouter des arrêts » trie depuis la position actuelle ; un arrêt déjà fait se retrouve en cherchant (« Déjà faits »), pas dans « Hors du bon »",
   "ok": true,
-  "detail": "Déjà faits, à refaire | Stade Méano Miramas, fait le lun. 21 déc. (journée 1), à 0 m Refaire"
+  "detail": "Déjà faits, à refaire | Stade Méano Miramas, fait le jeu. 24 déc. (journée 1), à 0 m Refaire"
  },
  {
   "test": "android : « Refaire » sur place : arrêt rouvert en arrêt en cours, cases gardées, passage de la journée 1 conservé",
@@ -687,12 +687,12 @@
  {
   "test": "android : compte rendu : « Refaits : … (déjà fait le …) », colonne Journée « J1, J2 »",
   "ok": true,
-  "detail": "['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le lun. 21 déc.). | Travaux faits : 1 porte changée."
+  "detail": "['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le jeu. 24 déc.). | Travaux faits : 1 porte changée."
  },
  {
   "test": "android : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant",
   "ok": true,
-  "detail": "[\"Refaire aujourd'hui\", 'Fait le lun. 21 déc. à 22 h 49'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
+  "detail": "[\"Refaire aujourd'hui\", 'Fait le jeu. 24 déc. à 20 h 05'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
  },
  {
   "test": "android : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
@@ -702,7 +702,7 @@
  {
   "test": "android : position corrigée : signalée dans la fiche et le compte rendu",
   "ok": true,
-  "detail": "aits : Stade Méano (déjà fait le lun. 21 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée."
+  "detail": "aits : Stade Méano (déjà fait le jeu. 24 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée."
  },
  {
   "test": "android : arrêt à plusieurs mobiliers : choix obligatoire, seul le mobilier choisi est déplacé",
@@ -722,12 +722,12 @@
  {
   "test": "android : « Refaire la suite depuis ma position » : l'arrêt du bon où l'on se trouve passe en premier, après les urgences (Appliquer)",
   "ok": true,
-  "detail": "1 arrêt proche ajouté : Aimé Césaire. 8 arrêts dans la suite, retour au dépôt vers 3 h 19, fin prévue 3 h 49."
+  "detail": "1 arrêt proche ajouté : Aimé Césaire. 8 arrêts dans la suite, retour au dépôt vers 0 h 35, fin prévue 1 h 05."
  },
  {
   "test": "android : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien",
   "ok": true,
-  "detail": "5 arrêts éloignés remis dans le bon : Jean Moulin, Stade Essai, Palouquin et 2 autres. 3 arrêts dans la suite, retour au dépôt vers 1 h 54, fin prévue 23 h 05."
+  "detail": "5 arrêts éloignés remis dans le bon : Jean Moulin, Stade Essai, Palouquin et 2 autres. 3 arrêts dans la suite, retour au dépôt vers 23 h 09, fin prévue 20 h 20."
  },
  {
   "test": "android : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours",
@@ -737,7 +737,7 @@
  {
   "test": "android : journée 2 terminée : compte rendu avec « Refaits » et « Positions corrigées sur place »",
   "ok": true,
-  "detail": "bon synthetique, journée 2 du lundi 21 décembre | 2 arrêts faits, 8 reportés. | Reportés : La Tour, Aimé Césaire, Jean Moulin, Stade Essai, Arrêt test créé, Palouquin, Briand Avenir, Gare Routière. | Refaits : Stade Méan"
+  "detail": "bon synthetique, journée 2 du jeudi 24 décembre | 2 arrêts faits, 8 reportés. | Reportés : La Tour, Aimé Césaire, Jean Moulin, Stade Essai, Arrêt test créé, Palouquin, Briand Avenir, Gare Routière. | Refaits : Stade Méan"
  },
  {
   "test": "android : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée",
@@ -747,7 +747,7 @@
  {
   "test": "android : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_mx_mxxvaixgpnp8, ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_feries, ra3_device, ra3_guide"
+  "detail": "ra3_horaires, ra3_voix, ra3_tuiles, ra3_trajets, ra3_depot, ra3_osrm, ra3_tours, ra3_feries, ra3_device, ra3_guide, ra3_mx_my1zqu08pdqm"
  },
  {
   "test": "android : caches propres à la V3",
@@ -1252,7 +1252,7 @@
  {
   "test": "ios : bon déjà importé : prévenu, le bon existant est ouvert (pas de doublon)",
   "ok": true,
-  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le lun. 21 déc.). L'import"
+  "detail": "Bon déjà importé · Ce bon est déjà dans l'application (« bon synthetique », importé le jeu. 24 déc.). L'import"
  },
  {
   "test": "ios : onglet Bon, progression 0/14",
@@ -1392,7 +1392,7 @@
  {
   "test": "ios : toucher un arrêt d'Aujourd'hui : sa fiche avant de lancer la journée",
   "ok": true,
-  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu mardi 22 décembre\", \"lignes\": 1, \"maps\": 1}"
+  "detail": "{\"titre\": \"Palouquin\", \"etat\": \"Prévu vendredi 25 décembre\", \"lignes\": 1, \"maps\": 1}"
  },
  {
   "test": "ios : grand texte : l'écran « Aujourd'hui » suit le réglage et ne déborde pas",
@@ -1447,7 +1447,7 @@
  {
   "test": "ios : carte du jour : arrêts numérotés, dépôt, trajet par la route, fond de carte",
   "ok": true,
-  "detail": "8 arrêts, 58 trajet(s), 14 tuile(s)"
+  "detail": "8 arrêts, 56 trajet(s), 14 tuile(s)"
  },
  {
   "test": "ios : carte en plein écran (arrêt touché → nom et tâches)",
@@ -1462,7 +1462,7 @@
  {
   "test": "ios : « Ma position » : journée calculée depuis la position (l'arrêt où l'on se trouve en premier)",
   "ok": true,
-  "detail": "{\"from\": true, \"premier\": \"mxxvc7trncs6\", \"temps\": \"Départ 0 h, retour au dépôt vers 7 h 19\", \"note\": \"Ordre calculé depuis la position relevée à 22 h 51.\"}"
+  "detail": "{\"from\": true, \"premier\": \"my1zsi7pnotl\", \"temps\": \"Départ 0 h, retour au dépôt vers 7 h 19\", \"note\": \"Ordre calculé depuis la position relevée à 20 h 06.\"}"
  },
  {
   "test": "ios : ville et position se combinent ; « Toute la ville » : tous ses arrêts, sans les ajouter un par un",
@@ -1542,7 +1542,7 @@
  {
   "test": "ios : fiche : « Ajouter à la journée » (sans passer par « Urgent »)",
   "ok": true,
-  "detail": "Campéou : Prévu mardi 22 décembre"
+  "detail": "Campéou : Prévu vendredi 25 décembre"
  },
  {
   "test": "ios : bulle d'une épingle : « Ajouter à la journée »",
@@ -1582,7 +1582,7 @@
  {
   "test": "ios : heure de retour au dépôt estimée",
   "ok": true,
-  "detail": "Retour vers 8 h 47 | Fin à 9 h"
+  "detail": "Retour vers 6 h 03 | Fin à 9 h"
  },
  {
   "test": "ios : bouton texte « Accueil » pour quitter l'écran de la journée, « Modifier la journée » seul sous l'arrêt",
@@ -1672,7 +1672,7 @@
  {
   "test": "ios : « Refaire la suite depuis ma position » : résumé (Appliquer, Réordonner seulement, Annuler), puis arrêts réordonnés",
   "ok": true,
-  "detail": "Refaire la suite depuis ma position ? | 6 arrêts éloignés remis dans le bon : Stade Méano, Gare Routière, Briand Avenir et 3 autres. 2 arrêts dans la suite, retour au dépôt vers 3 h 14, fin prévue 9 h"
+  "detail": "Refaire la suite depuis ma position ? | 6 arrêts éloignés remis dans le bon : Stade Méano, Gare Routière, Briand Avenir et 3 autres. 2 arrêts dans la suite, retour au dépôt vers 0 h 29, fin prévue 9 h"
  },
  {
   "test": "ios : contrôle GPS : seulement si nettement loin (plus de 300 m et de 2 fois la précision)",
@@ -1797,22 +1797,22 @@
  {
   "test": "ios : journée terminée : carte en haut d'« Aujourd'hui » (bilan, horaires, à refaire)",
   "ok": true,
-  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 22 h 51 à 22 h 51. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
+  "detail": "Journée 1 terminée |  | 2 arrêts faits, 1 pas tout fait, 7 reportés |  | De 20 h 06 à 20 h 07. À refaire : Foin de Craux. |  | Voir la journée  | Envoyer le compte rendu"
  },
  {
   "test": "ios : détail de la journée : carte (faits, pas tout faits, reportés), horaires, travaux faits, liste des arrêts",
   "ok": true,
-  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 22 h 51 à 22 h 51 (1 min de travail)\", \"tuiles\": 2}"
+  "detail": "{\"full\": 2, \"partial\": 1, \"later\": 7, \"n\": 10, \"ok\": 2, \"ko\": 1, \"rep\": 7, \"arrets\": 10, \"heures\": \"De 20 h 06 à 20 h 07 (1 min de travail)\", \"tuiles\": 2}"
  },
  {
   "test": "ios : journées réalisées : historique du bon",
   "ok": true,
-  "detail": "Journée 1, lundi 21 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 22 h 51 à 22 h 51"
+  "detail": "Journée 1, jeudi 24 décembre\n2 arrêts faits, 1 pas tout fait, 7 reportés\nDe 20 h 06 à 20 h 07"
  },
  {
   "test": "ios : texte du compte rendu, prêt à coller dans un message",
   "ok": true,
-  "detail": "bon synthetique, journée 1 du lundi 21 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau (Foin de Crau), Remplacement plexi (2 restants sur 2), raison : pièce"
+  "detail": "bon synthetique, journée 1 du jeudi 24 décembre | 2 arrêts faits, 1 pas tout fait, 7 reportés. | Pas tout fait à Foin de Craux (Istres) : Foin de Crau (Foin de Crau), Remplacement plexi (2 restants sur 2), raison : pièce"
  },
  {
   "test": "ios : « Modifier les travaux » sous la liste des travaux de chaque mobilier",
@@ -1822,7 +1822,7 @@
  {
   "test": "ios : « Ajouter des arrêts » trie depuis la position actuelle ; un arrêt déjà fait se retrouve en cherchant (« Déjà faits »), pas dans « Hors du bon »",
   "ok": true,
-  "detail": "Déjà faits, à refaire | Stade Méano Miramas, fait le lun. 21 déc. (journée 1), à 0 m Refaire"
+  "detail": "Déjà faits, à refaire | Stade Méano Miramas, fait le jeu. 24 déc. (journée 1), à 0 m Refaire"
  },
  {
   "test": "ios : « Refaire » sur place : arrêt rouvert en arrêt en cours, cases gardées, passage de la journée 1 conservé",
@@ -1842,12 +1842,12 @@
  {
   "test": "ios : compte rendu : « Refaits : … (déjà fait le …) », colonne Journée « J1, J2 »",
   "ok": true,
-  "detail": "['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le lun. 21 déc.). | Travaux faits : 1 porte changée."
+  "detail": "['J1, J2'] | péou, Stade Essai, Jean Moulin, Gare Routière, Briand Avenir, Palouquin. | Refaits : Stade Méano (déjà fait le jeu. 24 déc.). | Travaux faits : 1 porte changée."
  },
  {
   "test": "ios : fiche d'un arrêt fait : « Refaire aujourd'hui », puis « Annuler » le remet comme avant",
   "ok": true,
-  "detail": "[\"Refaire aujourd'hui\", 'Fait le lun. 21 déc. à 22 h 51'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
+  "detail": "[\"Refaire aujourd'hui\", 'Fait le jeu. 24 déc. à 20 h 06'] | « Essai Code Inconnu » à refaire : juste après l'arrêt en cours. Les cases déjà cochées le restent."
  },
  {
   "test": "ios : « Corriger la position ici » : refusé si le GPS est imprécis (80 m), puis mobilier déplacé (distance annoncée)",
@@ -1857,7 +1857,7 @@
  {
   "test": "ios : position corrigée : signalée dans la fiche et le compte rendu",
   "ok": true,
-  "detail": "aits : Stade Méano (déjà fait le lun. 21 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée."
+  "detail": "aits : Stade Méano (déjà fait le jeu. 24 déc.). | Positions corrigées sur place : Campéou (22426) déplacé de 111 m. | Travaux faits : 1 porte changée."
  },
  {
   "test": "ios : arrêt à plusieurs mobiliers : choix obligatoire, seul le mobilier choisi est déplacé",
@@ -1877,12 +1877,12 @@
  {
   "test": "ios : « Refaire la suite depuis ma position » : l'arrêt du bon où l'on se trouve passe en premier, après les urgences (Appliquer)",
   "ok": true,
-  "detail": "1 arrêt proche ajouté : Aimé Césaire. 8 arrêts dans la suite, retour au dépôt vers 3 h 20, fin prévue 3 h 51."
+  "detail": "1 arrêt proche ajouté : Aimé Césaire. 8 arrêts dans la suite, retour au dépôt vers 0 h 36, fin prévue 1 h 07."
  },
  {
   "test": "ios : fin de journée proche : arrêts éloignés remis dans le bon (résumé), « Annuler » ne change rien",
   "ok": true,
-  "detail": "5 arrêts éloignés remis dans le bon : Jean Moulin, Stade Essai, Palouquin et 2 autres. 3 arrêts dans la suite, retour au dépôt vers 1 h 55, fin prévue 23 h 06."
+  "detail": "5 arrêts éloignés remis dans le bon : Jean Moulin, Stade Essai, Palouquin et 2 autres. 3 arrêts dans la suite, retour au dépôt vers 23 h 11, fin prévue 20 h 22."
  },
  {
   "test": "ios : proposition après validation : prochain arrêt loin, arrêt du bon à moins de 500 m, ajouté en arrêt en cours",
@@ -1892,7 +1892,7 @@
  {
   "test": "ios : journée 2 terminée : compte rendu avec « Refaits » et « Positions corrigées sur place »",
   "ok": true,
-  "detail": "bon synthetique, journée 2 du lundi 21 décembre | 2 arrêts faits, 8 reportés. | Reportés : La Tour, Aimé Césaire, Jean Moulin, Stade Essai, Arrêt test créé, Palouquin, Briand Avenir, Gare Routière. | Refaits : Stade Méan"
+  "detail": "bon synthetique, journée 2 du jeudi 24 décembre | 2 arrêts faits, 8 reportés. | Reportés : La Tour, Aimé Césaire, Jean Moulin, Stade Essai, Arrêt test créé, Palouquin, Briand Avenir, Gare Routière. | Refaits : Stade Méan"
  },
  {
   "test": "ios : « Ajouter en urgence » depuis la recherche : travail décrit (obligatoire), arrêt en tête de la prochaine journée",
@@ -1902,7 +1902,7 @@
  {
   "test": "ios : clés de stockage propres à la V3",
   "ok": true,
-  "detail": "ra3_osrm, ra3_mx_mxxvc80ppnyl, ra3_voix, ra3_depot, ra3_trajets, ra3_feries, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
+  "detail": "ra3_osrm, ra3_mx_my1zsie0pun9, ra3_voix, ra3_depot, ra3_trajets, ra3_feries, ra3_tuiles, ra3_tours, ra3_guide, ra3_horaires, ra3_device"
  },
  {
   "test": "ios : caches propres à la V3",
