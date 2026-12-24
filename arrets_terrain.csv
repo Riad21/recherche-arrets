@@ -1,0 +1,15 @@
+type,code,nom,commune,lat,lon,ancienne_lat,ancienne_lon,source
+ajout,,Guigonnet,Fos-sur-Mer,43.4496371,4.9345518,,,relevé sur place
+ajout,,Stade nautique,Fos-sur-Mer,43.4508957,4.9418923,,,relevé sur place
+ajout,40213,Sauvaire,Miramas,43.5827482,4.9997641,,,relevé sur place
+ajout,23707,A Bruno,Miramas,43.5847866,5.0103623,,,relevé sur place
+ajout,40194,Le Rouquier,Istres,43.5098097,4.9908094,,,bon de commande
+ajout,40179,Cimetière des Maurettes,Istres,43.4831159,4.9864890,,,bon de commande
+ajout,,Charles de Gaulle,Miramas,43.5823050,5.0013030,,,bon de commande
+ajout,,Flamant Rose,Port-Saint-Louis-du-Rhône,43.3906280,4.8133420,,,bon de commande
+ajout,,Hameau Musical,Port-Saint-Louis-du-Rhône,43.3818900,4.8377370,,,bon de commande
+ajout,,Groupe du stade,Port-Saint-Louis-du-Rhône,43.3905100,4.7998781,,,bon de commande
+deplacement,22528,Depot SNCF,Miramas,43.5834454,4.9940874,43.581672,4.997561,relevé sur place
+deplacement,23212,Mas Rose,Istres,43.5552070,4.9667658,43.554269,4.967526,relevé sur place
+deplacement,23678,Rosiers,Miramas,43.5802923,5.0112982,43.580631,5.010742,relevé sur place
+deplacement,23743,Gendarmerie,Martigues,43.4247477,5.0538893,43.424127,5.054364,relevé sur place

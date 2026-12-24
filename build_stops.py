@@ -15,6 +15,10 @@ sur data.gouv.fr. Le script :
      (13 + départements limitrophes) ;
   6. écrit stops.json.
 
+V2 et V3 seulement (options désactivées par défaut, donc sans effet sur la V1) :
+  --terrain         ajouts et déplacements relevés sur place (arrets_terrain.csv) ;
+  --garder-absents  garde les arrêts retirés des données officielles, avec une mention.
+
 Uniquement la bibliothèque standard Python (3.9+) : aucune dépendance à installer.
 
 Usage :
@@ -86,6 +90,9 @@ OSM_AREA_COMMUNE = 'area["boundary"="administrative"]["admin_level"="8"]["ref:IN
 SECONDARY_ATTACH_M = 20  # GTFS secondaire (Mistral, Zou!) : rattaché au quai existant le plus proche
 OSM_SAME_SPOT_M = 40     # un arrêt officiel à moins de 40 m = même arrêt
 OSM_SAME_NAME_M = 150    # même nom à moins de 150 m = même arrêt
+ABSENT_SAME_SPOT_M = 15  # un quai officiel à moins de 15 m = même quai (identifiant changé)
+MOVE_TOLERANCE_M = 30    # déplacement appliqué si la position officielle est restée à moins de 30 m de l'ancienne
+MENTION = "de la dernière liste officielle"   # affichée par la page comme un réseau (pas de virgule : c'est le séparateur)
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -392,6 +399,141 @@ def add_supplementary(merged, extra_stops, label):
           file=sys.stderr)
 
 
+# ---------------------------------------------------------------- arrêts de terrain et arrêts disparus (V2 et V3)
+def metres(a, b):
+    """Distance approchée en mètres entre deux dicts d'arrêts (autour de 43,5° N)."""
+    return (((a["lat"] - b["lat"]) * 111_000) ** 2 + ((a["lon"] - b["lon"]) * 81_000) ** 2) ** 0.5
+
+
+def code_tokens(s):
+    """Codes à 4 chiffres ou plus d'un arrêt, pris dans son code et ses identifiants (sauf OSM)."""
+    text = " ".join([*s["codes"], *(i for i in s["ids"] if not i.startswith("OSM-"))])
+    return set(re.findall(r"\d{4,}", text))
+
+
+def make_grid(stops):
+    grid = {}
+    for s in stops:
+        grid.setdefault((round(s["lat"] * 100), round(s["lon"] * 100)), []).append(s)
+    return grid
+
+
+def around(grid, s):
+    la, lo = round(s["lat"] * 100), round(s["lon"] * 100)
+    for a in (la - 1, la, la + 1):
+        for b in (lo - 1, lo, lo + 1):
+            yield from grid.get((a, b), ())
+
+
+def stop_from_row(row):
+    """Arrêt d'une liste déjà publiée ; sa ligne est gardée pour être réécrite à l'identique."""
+    return {"name": row[0], "lat": row[1], "lon": row[2], "row": row,
+            "lines": set(row[5].split()), "networks": {n for n in row[6].split(", ") if n},
+            "tad": {t for t in row[7].split(", ") if t}, "codes": set(row[8].split()), "ids": set(row[9].split()),
+            "served": True}
+
+
+def find_absents(official, previous_rows, absents):
+    """Arrêts officiels de la liste précédente (ou déjà notés absents) qui ne sont plus dans les données officielles.
+    Un quai est toujours là s'il garde un identifiant, sa place, ou son code et son nom tout près."""
+    ids = set().union(*(s["ids"] for s in official)) if official else set()
+    grid = make_grid(official)
+    known = {tuple(a["arret"][9].split()): a for a in absents}
+    for row in previous_rows:
+        nets = row[6].split(", ")
+        if not row[9] or MENTION in row[6] or "OpenStreetMap" in nets or "Ajout manuel" in nets:
+            continue
+        known.setdefault(tuple(row[9].split()), {"depuis": date.today().isoformat(), "arret": row})
+
+    def still_there(s):
+        if s["ids"] & ids:
+            return True
+        name, codes = norm(s["name"]), code_tokens(s)
+        for o in around(grid, s):
+            d = metres(o, s)
+            if d < ABSENT_SAME_SPOT_M:
+                return True
+            if d < OSM_SAME_NAME_M and norm(o["name"]) == name and codes & code_tokens(o):
+                return True
+        return False
+
+    return [a for a in known.values() if not still_there(stop_from_row(a["arret"]))]
+
+
+def add_absents(merged, args):
+    """Remet dans la liste les arrêts disparus des données officielles et met à jour le fichier de suivi."""
+    path, prev = Path(args.garder_absents), Path(args.liste_precedente)
+    absents = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    previous = json.loads(prev.read_text(encoding="utf-8"))["stops"] if prev.exists() else []
+    kept = find_absents(list(merged.values()), previous, absents)
+    for a in kept:
+        s = stop_from_row(a["arret"])
+        merged[("absent", *sorted(s["ids"]))] = s
+    kept.sort(key=lambda a: (a["arret"][3], a["arret"][0], a["arret"][9]))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("[\n" + ",\n".join(json.dumps(a, ensure_ascii=False) for a in kept) + "\n]\n", encoding="utf-8")
+    before = {a["arret"][9] for a in absents}
+    new = [a["arret"] for a in kept if a["arret"][9] not in before]
+    print(f"  ✓ arrêts absents des données officielles gardés : {len(kept)} quais "
+          f"({len(new)} de plus, {len(absents) - (len(kept) - len(new))} réapparus)", file=sys.stderr)
+    for r in new[:30]:
+        print(f"    disparu : {r[0]} ({r[3]}) {r[8]}", file=sys.stderr)
+
+
+def apply_terrain(merged, path):
+    """Ajouts et déplacements relevés sur place. Retourne les anciennes positions des arrêts déplacés."""
+    old_places = []
+    stops = list(merged.values())
+    added = moved = 0
+    for r in csv.DictReader(io.StringIO(path.read_text(encoding="utf-8-sig"))):
+        r = {k: (v or "").strip() for k, v in r.items()}
+        code, p = r["code"], {"lat": float(r["lat"]), "lon": float(r["lon"])}
+        label = f"{r['nom']} ({r['commune']})"
+        if r["type"] == "deplacement":
+            old = {"lat": float(r["ancienne_lat"]), "lon": float(r["ancienne_lon"])}
+            near = [s for s in stops if metres(s, old) < 1000 and code in code_tokens(s)]
+            hits = [s for s in near if metres(s, old) < MOVE_TOLERANCE_M or metres(s, p) < 1]     # < 1 m : déjà déplacé
+            if near:
+                old_places.append(old)
+            if not hits:
+                why = "la position officielle a changé" if near else "arrêt introuvable"
+                print(f"  ⚠ déplacement ignoré, {why} : {label} {code}", file=sys.stderr)
+            for s in hits:
+                s.update(p)
+                if "row" in s:
+                    s["row"] = [s["row"][0], p["lat"], p["lon"], *s["row"][3:]]
+            moved += bool(hits)
+        elif r["type"] == "ajout":
+            # déjà dans les données : même code dans le secteur, ou, sans code, même nom tout près
+            if any((metres(s, p) < 1000 and code in code_tokens(s)) if code
+                   else (metres(s, p) < OSM_SAME_NAME_M and norm(s["name"]) == norm(r["nom"])) for s in stops):
+                print(f"  – ajout inutile, l'arrêt est maintenant dans les données : {label} {code}", file=sys.stderr)
+                continue
+            merged[("terrain", norm(r["nom"]), p["lat"], p["lon"])] = {
+                "name": r["nom"], **p, "codes": {code} if code else set(), "ids": set(), "lines": set(),
+                "networks": {"Ajout manuel"}, "tad": set(), "served": True, "commune_hint": r["commune"]}
+            added += 1
+        else:
+            sys.exit(f"{path} : type inconnu « {r['type']} » ({label})")
+    print(f"  ✓ arrêts de terrain ({path}) : {added} ajoutés, {moved} déplacés", file=sys.stderr)
+    return old_places
+
+
+def mark_absents(rows, absent_rows):
+    """Mention sur les arrêts absents : tout l'arrêt, ou seulement une partie de ses quais."""
+    key = lambda r: (norm(r[0]), r[4])
+    present, count = {key(r) for r in rows}, {}
+    for r in absent_rows:
+        count[key(r)] = count.get(key(r), 0) + 1
+    out = []
+    for r in absent_rows:
+        n = count[key(r)]
+        text = (f"Absent {MENTION}" if key(r) not in present
+                else f"1 quai absent {MENTION}" if n == 1 else f"{n} quais absents {MENTION}")
+        out.append([*r[:6], ", ".join(x for x in (r[6], text) if x), *r[7:]])
+    return out
+
+
 def url_gtfs_sources(specs):
     """GTFS supplémentaires donnés par « Nom=URL » (ex. Mistral, Zou!)."""
     out = []
@@ -458,6 +600,10 @@ def main():
     ap.add_argument("--zone-communes", default="", help="… et dans ces communes (code INSEE)")
     ap.add_argument("--meta", help="écrire aussi un petit fichier de version (taille, date, empreinte)")
     ap.add_argument("--osm-snapshot", default="osm_snapshot.json", help="nom du fichier de sauvegarde OSM")
+    ap.add_argument("--terrain", help="ajouts et déplacements relevés sur place (arrets_terrain.csv)")
+    ap.add_argument("--garder-absents", help="fichier de suivi : garder les arrêts retirés des données officielles")
+    ap.add_argument("--liste-precedente", default="data/v2/stops.json",
+                    help="dernière liste publiée, comparée aux données du jour (avec --garder-absents)")
     args = ap.parse_args()
 
     print("Sources GTFS…", file=sys.stderr)
@@ -487,10 +633,15 @@ def main():
         for title, zf in url_gtfs_sources(args.gtfs_url):
             add_secondary_gtfs(merged, extract(title, zf), title)
 
+    if args.garder_absents:       # avant les ajouts manuels et OSM : comparaison entre données officielles seulement
+        add_absents(merged, args)
+
     extra = load_extra(Path(args.extra))
     for s in extra:
         merged[(norm(s["name"]), round(s["lat"], 4), round(s["lon"], 4))] = s
     print(f"  ✓ ajouts manuels ({args.extra}) : {len(extra)} arrêts", file=sys.stderr)
+
+    old_places = apply_terrain(merged, Path(args.terrain)) if args.terrain else []
 
     if not args.no_osm:
         print("OpenStreetMap…", file=sys.stderr)
@@ -513,6 +664,8 @@ def main():
             else:
                 print(f"  ⚠ OSM indisponible : réutilisation de la dernière sauvegarde ({OSM_SNAPSHOT_PREV})",
                       file=sys.stderr)
+        if stops and old_places:   # pas de doublon OSM à l'ancienne place d'un arrêt déplacé
+            stops = [s for s in stops if all(metres(s, o) >= OSM_SAME_SPOT_M for o in old_places)]
         if stops:
             add_supplementary(merged, stops, "OpenStreetMap")
 
@@ -520,8 +673,11 @@ def main():
     communes = load_communes()
     zone_depts = {d.strip() for d in args.zone_depts.split(",") if d.strip()}
     zone_communes = {c.strip() for c in args.zone_communes.split(",") if c.strip()}
-    rows, sans_commune, hors_zone = [], 0, 0
+    rows, absent_rows, sans_commune, hors_zone = [], [], 0, 0
     for s in merged.values():
+        if "row" in s:             # arrêt absent des données du jour : sa dernière ligne connue
+            absent_rows.append(s["row"])
+            continue
         c = find_commune(s["lon"], s["lat"], communes) or nearest_commune(s["lon"], s["lat"], communes)
         if c is None and s.get("commune_hint"):
             c = {"nom": s["commune_hint"], "code": ""}
@@ -544,6 +700,7 @@ def main():
             " ".join(sorted(s["codes"])),
             " ".join(sorted(s["ids"])),
         ])
+    rows += mark_absents(rows, absent_rows)
     rows.sort(key=lambda r: (r[3], r[0]))
 
     version = hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode()).hexdigest()[:12]

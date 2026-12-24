@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Tester la construction de la liste (sans réseau)
+        run: python tests/test_build_stops.py
       - name: Générer stops.json depuis data.gouv.fr (V1)
         run: |
           mkdir -p site
@@ -44,6 +46,8 @@ jobs:
             --gtfs-url "Zou! Proximité=https://www.datasud.fr/fr/dataset/datasets/3745/resource/5016/download/" \
             --zone-depts 13,83 --zone-communes 84089 \
             --osm-mode depts --osm-depts 13,83 --osm-communes 84089 --osm-snapshot osm_13_83.json \
+            --terrain arrets_terrain.csv \
+            --garder-absents data/v2/absents.json --liste-precedente data/v2/stops.json \
             --out site/v2/stops.json --meta site/v2/stops-meta.json 2>&1 | tee site/v2/stats.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cp -r v2/. site/v2/

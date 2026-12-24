@@ -78,7 +78,7 @@ results = []
 CSV = """Page;Ligne;Code Pégase;Commune;Nom de l'arrêt;Localisation X WGS84;Localisation Y WGS84;Type de Mobilier;1.1 Nettoyage vitre;2.3 Remplacement plexi;4.5 Pose affiche;Observations URBANEO;Observations METROPOLE;Vérification
 1;1;31901;ISTRES;Foin de Craux;4,9624676;43,5255385;cirrus;;;1;;affiche manquante;
 1;2;21260;MIRAMAS;Palouquin;5,018906;43,582685;poteau;1;;;;;
-1;3;40179;ISTRES;Stade Essai;43.4831159;4.986488965;poteau;;2;;;;
+1;3;40161;ISTRES;Stade Essai;43.4831159;4.986488965;poteau;;2;;;;
 1;4;26254;PORT-SAINT-LOUIS;La Tour;;;abri;1;;1;;;
 1;5;;MIRAMAS;Stade Méano;;;abri;;;2;;;
 1;6;;NULLEPART;Arrêt Imaginaire;;;abri;1;;;;;
