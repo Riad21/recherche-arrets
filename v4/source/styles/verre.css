@@ -161,8 +161,8 @@ h2, .run-back { letter-spacing:-.018em; }
 .now .now-head > .n { box-shadow:0 0 0 4px rgb(0 137 50 / .2); }
 .now h2 { font-size:calc(27rem * var(--u)); letter-spacing:-.022em; }
 .now .commune, .now .leg { font-size:calc(15rem * var(--u)); }
-.now-go, #run[data-vue="carte"] .now-go { grid-template-columns:repeat(auto-fit, minmax(max(3.2em, 25% - 4px), 1fr)); gap:5px; }      /* 4 par ligne ; moins avec un très grand texte */
-.now-go :is(.actions a, .listen-btn) { padding-inline:0; gap:3px; letter-spacing:-.035em; }
+.now-go, #run[data-vue="carte"] .now-go { grid-template-columns:repeat(auto-fit, minmax(max(3.4em, 25% - 4px), 1fr)); gap:5px; }      /* 4 par ligne ; moins avec un très grand texte */
+.now-go :is(.actions a, .listen-btn) { padding-inline:0; gap:3px; letter-spacing:-.035em; overflow-wrap:anywhere; }
 .line-card { margin-top:9px; padding:0 14px; border-radius:20px; background:rgb(255 255 255 / .66); }
 .line-card + .line-card { border-top:0; margin-top:9px; }
 .task { min-block-size:46px; }

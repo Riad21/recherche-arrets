@@ -9,7 +9,9 @@ sert aussitôt à la V4, et une adaptation devenue inutile arrête le test au li
 Contrôles propres à la V4, à la fin : vues Arrêt / Ligne / Carte, heures d'arrivée, retour en une touche à la journée en cours,
 données partagées entre les 4 styles et séparées de la V3, police gardée hors ligne, journal coupé.
 """
+import os
 import sys
+import traceback
 from pathlib import Path
 
 SOURCE = Path(__file__).with_name("test_v3.py")
@@ -229,6 +231,7 @@ def run_v4(p, engine):
     # 4. Mêmes données dans les 4 styles, à part de la V3 ; un onglet resté en arrière-plan n'écrase rien et se met à jour
     n_done = "(() => { const t = curTour(), d = t && curDay(t); return d ? d.done.length : null; })()"
     autre = ctx.new_page()
+    autre.bring_to_front()                                                   # l'onglet regardé : sinon WebKit peut suspendre ses animations
     demandes = []
     autre.on("request", lambda q: demandes.append(q.url))
     autre.goto(URL.replace(URL.rstrip("/").split("/")[-1], AUTRES[0]))
@@ -238,6 +241,7 @@ def run_v4(p, engine):
     T.finish(ctx, autre)
     page.evaluate("saveStore()")                                             # il enregistre en partant : rien ne doit être perdu
     garde = autre.evaluate("JSON.parse(localStorage.getItem('ra4_tours')).tours[0].days[0].done.length")
+    page.bring_to_front()
     with page.expect_navigation(timeout=10000):
         page.evaluate("(v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), 0); }", "visible")
     page.wait_for_selector("#run:not([hidden])")
@@ -279,9 +283,10 @@ def run_v4(p, engine):
 
 with sync_playwright() as p:
     engines =''', "contrôles propres à la V4")
-adapter("for scenario in (run, run_v310, run_v311):", "for scenario in SCENARIOS:", "un scénario de plus")
-
-code = code.replace("with sync_playwright() as p:\n    engines =", "import os as _os\nSCENARIOS = (run_v4,) if _os.environ.get('SEULEMENT') == 'v4' else (run, run_v310, run_v311, run_v4)\n\nwith sync_playwright() as p:\n    engines =")
+adapter("for scenario in (run, run_v310, run_v311):", "for scenario in (run_v4,) if SEUL else (run, run_v310, run_v311, run_v4):", "un scénario de plus")
+adapter("False, str(ex)[:300])", """False, str(ex)[:300] + " | " + " < ".join(LIGNES[f.lineno - 1].strip()[:90] for f in reversed(traceback.extract_tb(ex.__traceback__)) if f.filename == str(SOURCE)))""",
+        "la ligne où le test s'est arrêté")
 
 sys.argv[0] = str(SOURCE)
-exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE)})
+exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE), "traceback": traceback, "LIGNES": code.splitlines(),
+                                          "SEUL": os.environ.get("SEULEMENT") == "v4"})      # SEULEMENT=v4 : les contrôles propres à la V4

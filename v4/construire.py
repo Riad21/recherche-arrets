@@ -15,7 +15,7 @@ SRC = ICI / "source"
 LEAFLET = ICI.parent / "v3" / "vendor"              # même Leaflet que la V3
 BARLOW, SOFIA = ("Barlow Semi Condensed", "barlow-semi-condensed"), ("Sofia Sans Semi Condensed", "sofia-sans-semi-condensed")
 STYLES = {
-    "verre": dict(nom="Verre", couleur="#f2f2f7", mode="light", police=None, texte="Verre d'Apple : la carte partout, la journée dans une feuille transparente."),
+    "verre": dict(nom="Verre", couleur="#f2f2f7", mode="light", police=None, texte="La carte partout, la journée dans une feuille en verre, comme sur iPhone."),
     "sobre": dict(nom="Sobre", couleur="#ffffff", mode="light", police=BARLOW, texte="Fond blanc, trait fin, bouton vert."),
     "horaire": dict(nom="Horaire", couleur="#ffffff", mode="light", police=SOFIA, texte="L'heure d'arrivée à gauche, comme une fiche horaire."),
     "nuit": dict(nom="Nuit", couleur="#101a21", mode="dark", police=BARLOW, texte="Fond sombre, pour les départs avant le jour."),
