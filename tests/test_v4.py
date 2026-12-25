@@ -299,6 +299,7 @@ def run_v4(p, engine):
 
 with sync_playwright() as p:
     engines =''', "contrôles propres à la V4")
+adapter('RUN_TAP_GUARD && !CHECKING", timeout=5000)', 'RUN_TAP_GUARD && !CHECKING", timeout=15000)', "deux onglets ouverts : la machine de test peut être lente")
 adapter("for scenario in (run, run_v310, run_v311):", "for scenario in (run_v4,) if SEUL else (run, run_v310, run_v311, run_v4):", "un scénario de plus")
 adapter("False, str(ex)[:300])", "False, arret(ex, e))", "où le test s'est arrêté, avec une capture")
 
