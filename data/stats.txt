@@ -32,7 +32,8 @@ Sources GTFS…
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
 OpenStreetMap…
   zone : rectangle autour du 13
-  ✓ Overpass https://overpass-api.de/api/interpreter
+  ✗ Overpass https://overpass-api.de/api/interpreter (essai 1) : <urlopen error [Errno 101] Network is unreachable>
+  ✓ Overpass https://overpass.private.coffee/api/interpreter
   ✓ OpenStreetMap : 21197 arrêts lus, 3931 absents des données officielles ajoutés
 Communes…
   ↓ communes_13.geojson
