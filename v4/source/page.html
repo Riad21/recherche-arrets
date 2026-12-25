@@ -3652,7 +3652,7 @@ function runView(t, day, cur) {
 function runLayers(Lf, group, t, v, o) {
   for (const s of v.done) {
     const m = Lf.circleMarker(ll(s), { radius: 5.5, color: MAP_COLORS.ring, weight: 1.5, fillColor: MAP_COLORS.rest, fillOpacity: 1, className: "map-dot done", interactive: !!o.popups });
-    if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait${ficheBtn(s)}`);
+    if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait${ficheBtn(s)}`, o.bulle);
     m.addTo(group);
   }
   if (v.todo.length) Lf.polyline(o.route || v.routePts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9,
@@ -3663,7 +3663,7 @@ function runLayers(Lf, group, t, v, o) {
     const isCur = s === v.cur, n = v.num.get(s.id);
     const m = Lf.marker(ll(s), { icon: Lf.divIcon({ className: "map-pin" + (o.popups ? "" : " sm") + (isCur ? " cur" : ""), html: String(n), iconSize: [px, px] }),
       title: `${n}. ${s.name}${isCur ? " (en cours)" : ""}`, keyboard: !!o.popups, interactive: !!o.popups, zIndexOffset: isCur ? 2000 : 1000 - i });
-    if (o.popups) m.bindPopup(popupHtml(t, s, n) + (isCur ? "<br><em>Arrêt en cours</em>" : ""));
+    if (o.popups) m.bindPopup(popupHtml(t, s, n) + (isCur ? "<br><em>Arrêt en cours</em>" : ""), o.bulle);
     m.addTo(group);
   });
 }
@@ -3702,7 +3702,8 @@ async function drawRunMap(t, day, cur) {
     const refit = RUN_SIG.split("|")[0] !== sig.split("|")[0];       // la suite a changé : on recadre ; sinon on garde le cadrage
     RUN_SIG = sig;
     M.group.clearLayers();
-    runLayers(Lf, M.group, t, v, { route, popups: true });
+    const pad = runPad();
+    runLayers(Lf, M.group, t, v, { route, popups: true, bulle: { autoPanPaddingTopLeft: [8, pad.top + 6], autoPanPaddingBottomRight: [8, pad.bottom + 6] } });
     if (refit) frameRun(M.map, v);
   }
   if (v.todo.length && !route) fetchRoute(v.routePts).then(r => {
@@ -3712,13 +3713,18 @@ async function drawRunMap(t, day, cur) {
   refreshRunPos(false);
   startRunWatch();
 }
+// Style Verre : la barre du haut et la feuille passent par-dessus la carte ; ce qu'elles couvrent, en haut et en bas
+function runPad() {
+  const box = $("run-map-box").getBoundingClientRect(), sheet = $("run-body").getBoundingClientRect();
+  const over = sheet.top > box.top + 40 && sheet.top < box.bottom - 40;
+  return { over, top: over ? headerEl.offsetHeight : 0, bottom: over ? box.bottom - sheet.top : 0 };
+}
 // Cadrage : tous les arrêts restants ; au-dessus de la feuille (style Verre), l'arrêt en cours, le précédent et les deux suivants
 function frameRun(map, v) {
-  const box = $("run-map-box").getBoundingClientRect(), sheet = $("run-body").getBoundingClientRect();
-  const over = sheet.top > box.top + 40 && sheet.top < box.bottom - 40, near = over && RUN_VUE === "arret" && v.cur;
+  const pad = runPad(), near = pad.over && RUN_VUE === "arret" && v.cur;
   const pts = near ? [...v.done.slice(-1), ...v.todo.slice(0, 3)] : v.todo.length ? v.todo : v.done;
   if (!pts.length) return;
-  map.fitBounds(pts.map(ll), { paddingTopLeft: [34, over ? headerEl.offsetHeight + 22 : 34], paddingBottomRight: [34, over ? box.bottom - sheet.top + 26 : 34], maxZoom: 15, animate: false });
+  map.fitBounds(pts.map(ll), { paddingTopLeft: [34, pad.over ? pad.top + 22 : 34], paddingBottomRight: [34, pad.over ? pad.bottom + 26 : 34], maxZoom: 15, animate: false });
 }
 async function refreshRunPos(ask) {          // ask : « Ma position » touché (la demande d'autorisation est alors attendue)
   if (!ask && Date.now() - RUN_POS_AT < 30000) return;
@@ -3826,6 +3832,7 @@ function drawFullMap(refit) {
     $("map-days").hidden = true;
     $("map-legend").hidden = true;
   }
+  M.map.invalidateSize(false);                 // jours et légende affichés : la place qui reste à la carte (sinon une bulle du bas s'ouvre sous la légende)
   if (refit && fitPts.length) fitTo(M.map, fitPts, false);
   if (routePts && !route) fetchRoute(routePts).then(r => { if (r && dlg.open) drawFullMap(false); });
 }
