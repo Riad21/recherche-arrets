@@ -21,11 +21,7 @@ GTFS supplémentaires…
   ✓ Mistral : 2013 quais, 336 rattachés à un quai existant, 1677 nouveaux
   ✓ Zou! Express : 771 quais, 510 rattachés à un quai existant, 261 nouveaux
   ✓ Zou! Proximité : 3997 quais, 1059 rattachés à un quai existant, 2938 nouveaux
-  ✓ arrêts absents des données officielles gardés : 157 quais (4 de plus, 130 réapparus)
-    disparu : Ecoles PM (Le Puy-Sainte-Réparade) 
-    disparu : Pertuis Léon Arnoux 1 (Pertuis) LéON ARNOUX
-    disparu : Les Bourgarels (Vauvenargues) 22374
-    disparu : Les Bourgarels (Vauvenargues) 23654
+  ✓ arrêts absents des données officielles gardés : 157 quais (0 de plus, 0 réapparus)
   ✓ ajouts manuels (extra_stops.csv) : 2 arrêts
   ✓ arrêts de terrain (arrets_terrain.csv) : 10 ajoutés, 4 déplacés
 OpenStreetMap…
