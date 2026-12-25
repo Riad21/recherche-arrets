@@ -213,6 +213,18 @@ def run_v4(p, engine):
     r2 = page.eval_on_selector_all("#run-next [data-at]", "els => els.map(e => e.textContent)")
     check(f"{tag} : heures recalculées quand le temps passe", r2 != r[1] and len(r2) == 4, json.dumps(r2, ensure_ascii=False))
 
+    page.evaluate("RUN_TAP_GUARD = 0")
+    page.click("#now-done")
+    page.wait_for_selector("#dlg-confirm[open]")
+    page.evaluate("toast('Notification', 'Annuler', () => {})")
+    page.wait_for_timeout(250)
+    m = page.evaluate("""() => { const t = document.getElementById('toast').getBoundingClientRect(), b = document.querySelector('#dlg-confirm .dlg-actions').getBoundingClientRect();
+        return [Math.round(t.top), Math.round(b.bottom), Math.round(innerHeight - t.bottom)]; }""")
+    page.evaluate("hideToast()")
+    page.keyboard.press("Escape")
+    page.wait_for_function("!document.getElementById('dlg-confirm').open && !CHECKING")
+    check(f"{tag} : fenêtre ouverte : la notification reste en bas de l'écran, sans cacher les boutons", m[0] >= m[1] and 0 <= m[2] <= 60, json.dumps(m))
+
     # 3. Une touche pour revenir à la journée en cours, depuis Bon et Recherche
     back = []
     for onglet in ("tour", "search"):
