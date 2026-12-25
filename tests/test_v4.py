@@ -284,9 +284,20 @@ def run_v4(p, engine):
 with sync_playwright() as p:
     engines =''', "contrôles propres à la V4")
 adapter("for scenario in (run, run_v310, run_v311):", "for scenario in (run_v4,) if SEUL else (run, run_v310, run_v311, run_v4):", "un scénario de plus")
-adapter("False, str(ex)[:300])", """False, str(ex)[:900] + " | " + " < ".join(LIGNES[f.lineno - 1].strip()[:90] for f in reversed(traceback.extract_tb(ex.__traceback__)) if f.filename == str(SOURCE)))""",
-        "la ligne où le test s'est arrêté")
+adapter("False, str(ex)[:300])", "False, arret(ex, e))", "où le test s'est arrêté, avec une capture")
+
+
+def arret(ex, engine):
+    """Test interrompu : l'erreur, la ligne en cause et une capture de l'écran à ce moment-là."""
+    cadres = [(f, n) for f, n in traceback.walk_tb(ex.__traceback__) if f.f_code.co_filename == str(SOURCE)]
+    page = next((f.f_locals["page"] for f, _ in reversed(cadres) if "page" in f.f_locals), None)
+    try:
+        page.screenshot(path=str(Path(sys.argv[2]) / f"{engine}_interrompu.png"))
+    except Exception:
+        pass
+    return str(ex)[:3000] + " | " + " < ".join(code.splitlines()[n - 1].strip()[:90] for _, n in reversed(cadres))
+
 
 sys.argv[0] = str(SOURCE)
-exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE), "traceback": traceback, "SOURCE": SOURCE, "LIGNES": code.splitlines(),
+exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE), "arret": arret,
                                           "SEUL": os.environ.get("SEULEMENT") == "v4"})      # SEULEMENT=v4 : les contrôles propres à la V4

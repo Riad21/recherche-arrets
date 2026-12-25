@@ -495,6 +495,7 @@ header { position:fixed; inset:0 0 auto; z-index:10; background:var(--bar); colo
 @media (max-width:374px) { .brand { gap:8px; } .marque { gap:7px; } .map-btn { padding-inline:8px; } }
 .map-btn { position:relative; min-block-size:36px; padding:2px 12px; border:1.5px solid var(--field); border-radius:var(--r2); background:var(--card); color:var(--ink); font-weight:600; font-size:min(calc(15.5rem * var(--u)), 22px); }
 .help-btn { position:relative; flex:none; inline-size:36px; block-size:36px; min-block-size:36px; aspect-ratio:1; border-radius:50%; border:2px solid var(--field); background:transparent; color:var(--ink); font-weight:700; font-size:20px; line-height:1; padding:0; }
+html:is([data-ecran="tour"], [data-ecran="search"]) .map-btn { display:none; }      /* la carte de la journée : seulement sur Aujourd'hui */
 :is(.map-btn, .help-btn)::after { content:""; position:absolute; inset:-6px 0 -6px -6px; }      /* zone à toucher de 44 px au moins */
 .search { position:relative; margin-top:6px; }
 #search-input { inline-size:100%; min-block-size:48px; font-size:calc(17rem * var(--u)); padding:10px 48px 10px 42px; border:1.5px solid var(--field); border-radius:var(--r2); outline:none; -webkit-appearance:none; appearance:none; background:var(--card); color:var(--ink); }
