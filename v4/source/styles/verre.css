@@ -74,11 +74,10 @@ dialog:not(.map-dlg) .dlg-actions button:not(.ok, .del) { background:rgb(116 116
 #panel-tour .icon-btn, #panel-tour .list-bar select, .tour-actions .secondary, #today-edit { background:var(--card); border-color:transparent; }
 .tour-actions .btn, .run-foot .btn, .now-actions .two .btn, .dlg-actions button, .wide { border-radius:24px; }
 .dlg-actions button:not(.ok, .del) { border-color:transparent; background:var(--fill); }
-.actions { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 :is(.actions a, .listen-btn) { flex-direction:column; gap:3px; min-block-size:54px; padding:5px 2px; border:0; border-radius:18px; background:var(--aplat); font-size:min(calc(11.2rem * var(--u)), 17px); line-height:1.15; letter-spacing:-.02em; }
 :is(.actions a, .listen-btn) .ic { inline-size:20px; block-size:20px; color:var(--accent); }
 .tour-btn { border-color:transparent; background:var(--aplat); }
-dialog { background:rgb(249 249 252 / .9); -webkit-backdrop-filter:blur(26px) saturate(1.6); backdrop-filter:blur(26px) saturate(1.6); box-shadow:var(--relief); }
+dialog { background:rgb(249 249 252 / .95); -webkit-backdrop-filter:blur(26px) saturate(1.6); backdrop-filter:blur(26px) saturate(1.6); box-shadow:var(--relief); }
 dialog.map-dlg { background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
 .map-bar { background:rgb(242 242 247 / .9); border-bottom:0; }
 .map-close { background:#fff; border-radius:20px; min-block-size:40px; box-shadow:0 1px 4px rgb(18 34 56 / .12); }

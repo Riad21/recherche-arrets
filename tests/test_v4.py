@@ -284,9 +284,9 @@ def run_v4(p, engine):
 with sync_playwright() as p:
     engines =''', "contrôles propres à la V4")
 adapter("for scenario in (run, run_v310, run_v311):", "for scenario in (run_v4,) if SEUL else (run, run_v310, run_v311, run_v4):", "un scénario de plus")
-adapter("False, str(ex)[:300])", """False, str(ex)[:300] + " | " + " < ".join(LIGNES[f.lineno - 1].strip()[:90] for f in reversed(traceback.extract_tb(ex.__traceback__)) if f.filename == str(SOURCE)))""",
+adapter("False, str(ex)[:300])", """False, str(ex)[:900] + " | " + " < ".join(LIGNES[f.lineno - 1].strip()[:90] for f in reversed(traceback.extract_tb(ex.__traceback__)) if f.filename == str(SOURCE)))""",
         "la ligne où le test s'est arrêté")
 
 sys.argv[0] = str(SOURCE)
-exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE), "traceback": traceback, "LIGNES": code.splitlines(),
+exec(compile(code, str(SOURCE), "exec"), {"__name__": "__main__", "__file__": str(SOURCE), "traceback": traceback, "SOURCE": SOURCE, "LIGNES": code.splitlines(),
                                           "SEUL": os.environ.get("SEULEMENT") == "v4"})      # SEULEMENT=v4 : les contrôles propres à la V4

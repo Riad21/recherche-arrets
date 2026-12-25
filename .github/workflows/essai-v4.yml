@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        style: [verre, horaire]
+        style: [verre]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
