@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        style: [verre]
+        style: [horaire, sobre]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +27,7 @@ jobs:
           for d in v3 v4; do cp data/v2/stops.json data/v2/stops-meta.json /tmp/site/$d/; done
           nohup python tests/server_v3.py /tmp/site 8770 > /dev/null 2>&1 &
           sleep 2
-          time python -u tests/test_v4.py http://127.0.0.1:8770/v4/${{ matrix.style }}/ /tmp/sortie webkit || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do SEULEMENT=v4 python -u tests/test_v4.py http://127.0.0.1:8770/v4/${{ matrix.style }}/ /tmp/sortie webkit | grep "✗\|DIAG\|réussies" || true; done
       - uses: actions/upload-artifact@v4
         with:
           name: captures-${{ matrix.style }}

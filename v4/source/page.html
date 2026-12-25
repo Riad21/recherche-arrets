@@ -893,9 +893,9 @@ function search(q, fuzzy) {
 
 
 // ================================================================ V3 : tournées sur plusieurs jours, tâches par quai
-// Toutes les données de la V3 sont rangées sous des clés « ra4_* » et des caches « arrets-v3-* » :
-// la V1 et la V2 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
-// d'arrêts déjà téléchargée par la V2 pour éviter un second téléchargement.
+// Toutes les données de la V4 sont rangées sous des clés « ra4_* » et des caches « arrets-v4-* » :
+// la V1, la V2 et la V3 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
+// d'arrêts déjà téléchargée par la V3 ou la V2 pour éviter un second téléchargement.
 const APP_VERSION = "4.0.0";
 const STYLE = "{{STYLE}}", STYLE_NOM = "{{NOM}}";      // Verre, Sobre, Horaire ou Nuit : même programme, seule la feuille de style change
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2203,7 +2203,7 @@ const lowFirst = w => /^\p{Lu}\p{Ll}/u.test(w) ? w[0].toLowerCase() + w.slice(1)
 // « Abri, nettoyage vitre (2), pose affiche » : comme siteTasks, à la suite du type de mobilier (un travail écrit à la main garde sa majuscule)
 function worksHtml(t, s) {
   const n = new Map();
-  for (const l of linesOf(t, s)) for (const x of live(l)) if (own(x) > 0) { const w = !x.c || x.c === "+" ? x.label : lowFirst(taskWord(x)); n.set(w, (n.get(w) || 0) + own(x)); }
+  for (const l of linesOf(t, s)) for (const x of live(l)) if (own(x) > 0) { const w = x.c === "+" ? x.label : lowFirst(taskWord(x)); n.set(w, (n.get(w) || 0) + own(x)); }
   const txt = n.size ? [...n].map(([w, q]) => w + (q > 1 ? ` (${q})` : "")).join(", ") : "contrôle du mobilier";
   return `<span class="quoi">${kindTags(t, s)}<small class="tasks">${esc(txt)}</small></span>`;
 }
@@ -6274,7 +6274,7 @@ function showGuideStep() {
   $("guide-n").textContent = `Étape ${GUIDE_I + 1} sur ${GUIDE.length}`;
   $("guide-ic").innerHTML = ic(g.ic);
   $("guide-title").textContent = g.title;
-  $("guide-text").textContent = g.text;
+  $("guide-text").textContent = nbq(g.text);
   $("guide-next").textContent = last ? "Fermer le guide" : "Suivant";
   $("guide-skip").hidden = last;
 }

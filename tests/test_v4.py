@@ -307,6 +307,17 @@ def arret(ex, engine):
         page.screenshot(path=str(Path(sys.argv[2]) / f"{engine}_interrompu.png"))
     except Exception:
         pass
+    diag = []
+    for f, _ in cadres:
+        for k, v in list(f.f_locals.items()):
+            if type(v).__name__ == "Page":
+                try:
+                    diag.append([k, v.evaluate("""() => new Promise(r => { const d = { now: Date.now(), garde: RUN_TAP_GUARD, CHECKING, vis: document.visibilityState, focus: document.hasFocus(),
+                        dlg: [...document.querySelectorAll('dialog[open]')].map(x => x.id), fait: curDay(curTour()) && curDay(curTour()).done.length, vue: currentView };
+                        let ok = 0; const pas = () => { ok++; requestAnimationFrame(pas); }; requestAnimationFrame(pas); setTimeout(() => { d.images = ok; r(JSON.stringify(d)); }, 1500); })""")])
+                except Exception as e2:
+                    diag.append([k, str(e2)[:200]])
+    print("DIAG", diag, flush=True)
     return str(ex)[:3000] + " | " + " < ".join(code.splitlines()[n - 1].strip()[:90] for _, n in reversed(cadres))
 
 
