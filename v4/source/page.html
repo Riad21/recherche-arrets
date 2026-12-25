@@ -2203,7 +2203,7 @@ const lowFirst = w => /^\p{Lu}\p{Ll}/u.test(w) ? w[0].toLowerCase() + w.slice(1)
 // « Abri, nettoyage vitre (2), pose affiche » : comme siteTasks, à la suite du type de mobilier (un travail écrit à la main garde sa majuscule)
 function worksHtml(t, s) {
   const n = new Map();
-  for (const l of linesOf(t, s)) for (const x of live(l)) if (own(x) > 0) { const w = !x.c || x.c === "+" ? x.label : lowFirst(taskWord(x)); n.set(w, (n.get(w) || 0) + own(x)); }
+  for (const l of linesOf(t, s)) for (const x of live(l)) if (own(x) > 0) { const w = x.c === "+" ? x.label : lowFirst(taskWord(x)); n.set(w, (n.get(w) || 0) + own(x)); }
   const txt = n.size ? [...n].map(([w, q]) => w + (q > 1 ? ` (${q})` : "")).join(", ") : "contrôle du mobilier";
   return `<span class="quoi">${kindTags(t, s)}<small class="tasks">${esc(txt)}</small></span>`;
 }
@@ -6274,7 +6274,7 @@ function showGuideStep() {
   $("guide-n").textContent = `Étape ${GUIDE_I + 1} sur ${GUIDE.length}`;
   $("guide-ic").innerHTML = ic(g.ic);
   $("guide-title").textContent = g.title;
-  $("guide-text").textContent = g.text;
+  $("guide-text").textContent = nbq(g.text);
   $("guide-next").textContent = last ? "Fermer le guide" : "Suivant";
   $("guide-skip").hidden = last;
 }
