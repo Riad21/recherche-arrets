@@ -213,6 +213,10 @@ def run_v4(p, engine):
     r2 = page.eval_on_selector_all("#run-next [data-at]", "els => els.map(e => e.textContent)")
     check(f"{tag} : heures recalculées quand le temps passe", r2 != r[1] and len(r2) == 4, json.dumps(r2, ensure_ascii=False))
 
+    if "/horaire" in URL:
+        e = page.evaluate("""() => { const a = document.getElementById('now-at'), avant = a.textContent, g = document.createRange(); a.textContent = '22\\u00a0h\\u00a055';
+            g.selectNodeContents(a); const libre = document.getElementById('now-n').getBoundingClientRect().left - g.getBoundingClientRect().right; a.textContent = avant; return Math.round(libre); }""")
+        check(f"{tag} : l'heure la plus longue (22 h 55) ne touche pas le trait", e >= 3, f"{e} px")
     page.evaluate("RUN_TAP_GUARD = 0")
     page.click("#now-done")
     page.wait_for_selector("#dlg-confirm[open]")

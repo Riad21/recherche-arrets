@@ -32,7 +32,7 @@
 
 .now::before { inset-inline-start:calc(var(--bord) + var(--heure) + 14px - var(--trait) / 2); }
 .now .now-head > .n { inline-size:22px; block-size:22px; margin-block-start:9px; margin-inline:-3px; border-width:7px; background:#fff; color:var(--ink); font-size:0; box-shadow:0 0 0 2px var(--bande); }
-#now-at { display:block; grid-column:1; padding-inline-end:10px; text-align:end; font-weight:700; font-size:calc(17.6rem * var(--u)); line-height:1.2; color:var(--accent); margin-block-start:10px; white-space:nowrap; }
+#now-at { display:block; grid-column:1; padding-inline-end:9px; text-align:end; font-weight:700; font-size:calc(16.4rem * var(--u)); letter-spacing:-.015em; line-height:1.2; color:var(--accent); margin-block-start:11px; white-space:nowrap; }
 #run[data-vue="ligne"] #now-at, #run[data-vue="ligne"] .now .now-head > .n { margin-block-start:3px; }
 #run[data-vue="arret"] #run-done .site-row { grid-template-columns:calc(var(--heure) + 6px) 16px minmax(0, 1fr); }
 #run[data-vue="arret"] #run-done .at { display:block; }
