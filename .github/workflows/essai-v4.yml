@@ -1,0 +1,46 @@
+name: Essai V4 avant publication
+on:
+  push:
+    branches: [essai-v4]
+permissions:
+  contents: write
+concurrency:
+  group: essai-v4
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [verre, sobre, horaire, nuit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q playwright
+          python -m playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1
+          mkdir -p /tmp/site/v3 && cp -r v3/. /tmp/site/v3/ && python v4/construire.py /tmp/site
+          for d in v3 v4; do cp data/v2/stops.json data/v2/stops-meta.json /tmp/site/$d/; done
+          nohup python tests/server_v3.py /tmp/site 8770 > /dev/null 2>&1 &
+          sleep 2
+          time python -u tests/test_v4.py http://127.0.0.1:8770/v4/${{ matrix.style }}/ /tmp/sortie tous || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-${{ matrix.style }}
+          path: /tmp/sortie/webkit_*.png
+  captures:
+    needs: essai
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: captures-v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add captures-v4 && git commit -q -m "captures iPhone [skip ci]" && git push
