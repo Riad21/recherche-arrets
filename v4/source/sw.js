@@ -1,7 +1,7 @@
 /*
  * Service worker de la V4, style {{NOM}} : garde l'APPLICATION (page, manifeste, icônes, polices, cartes) dans le téléphone
  * pour qu'elle s'ouvre sans réseau. La LISTE d'arrêts est gérée par la page elle-même, dans le cache « arrets-v4-data »
- * commun aux 4 styles. VERSION est calculée par v4/construire.py : elle change dès que la page change.
+ * commun à tous les styles. VERSION est calculée par v4/construire.py : elle change dès que la page change.
  */
 const VERSION = "{{VERSION}}";
 const PREFIX = "arrets-v4-{{STYLE}}-shell-", SHELL_CACHE = PREFIX + VERSION;

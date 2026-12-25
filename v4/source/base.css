@@ -1,6 +1,6 @@
 /*
- * Base commune aux 4 styles de la V4 : mise en page et composants, sans couleur écrite en dur.
- * Chaque style (styles/verre.css, sobre.css, horaire.css, nuit.css) donne ses couleurs, sa police, ses arrondis, puis ses différences.
+ * Base commune aux styles de la V4 : mise en page et composants, sans couleur écrite en dur.
+ * Chaque style (styles/verre.css, sobre.css, horaire.css, nuit.css, ligne.css) donne ses couleurs, sa police, ses arrondis, puis ses différences.
  * v4/construire.py colle base.css + le style dans la page : rien d'autre à charger.
  */
 

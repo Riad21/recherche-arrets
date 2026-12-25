@@ -710,7 +710,7 @@
 const MAX_GROUPS = 40;
 
 // ---------------------------------------------------------------- journal (Google Sheets)
-const LOG_URL = "";   // journal coupé pendant l'essai des 4 styles : les chiffres de la V3 ne sont pas mélangés aux essais (vide = rien n'est envoyé)
+const LOG_URL = "";   // journal coupé pendant l'essai des styles : les chiffres de la V3 ne sont pas mélangés aux essais (vide = rien n'est envoyé)
 const SESSION_ID = Math.random().toString(36).slice(2, 10);
 const DEVICE_ID = (() => {
   try {
@@ -897,7 +897,7 @@ function search(q, fuzzy) {
 // la V1, la V2 et la V3 (même origine) ne sont ni lues ni modifiées, sauf la lecture seule de la liste
 // d'arrêts déjà téléchargée par la V3 ou la V2 pour éviter un second téléchargement.
 const APP_VERSION = "4.0.0";
-const STYLE = "{{STYLE}}", STYLE_NOM = "{{NOM}}";      // Verre, Sobre, Horaire ou Nuit : même programme, seule la feuille de style change
+const STYLE = "{{STYLE}}", STYLE_NOM = "{{NOM}}";      // Verre, Sobre, Horaire, Nuit ou Ligne : même programme, seule la feuille de style change
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
 const ic = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -994,7 +994,7 @@ function idleStatus() {
 }
 
 // ---------------------------------------------------------------- liste d'arrêts (téléchargée une fois, gardée dans le téléphone)
-const DATA_CACHE = "arrets-v4-data";         // commun aux 4 styles : dans un même navigateur, la liste n'est téléchargée qu'une fois
+const DATA_CACHE = "arrets-v4-data";         // commun à tous les styles : dans un même navigateur, la liste n'est téléchargée qu'une fois
 const OTHER_CACHES = [["arrets-v3-data", "../../v3/stops.json"], ["arrets-v2-data", "../../v2/stops.json"]];      // lus seulement, jamais créés ni modifiés
 const DATA_URL = "../stops.json", META_URL = "../stops-meta.json";
 const CHECK_EVERY_MS = 6 * 3600 * 1000;
@@ -1503,7 +1503,7 @@ function loadStore() {
   } catch {}
   return { current: null, tours: [] };
 }
-// Les 4 styles partagent ces données dans un même navigateur (deux onglets ouverts, par exemple). Un onglet resté en arrière-plan
+// Les styles partagent ces données dans un même navigateur (deux onglets ouverts, par exemple). Un onglet resté en arrière-plan
 // n'écrase jamais ce qu'un autre a enregistré, et il relit tout quand on y revient.
 const rawStore = () => { try { return localStorage.getItem(STORE_KEY); } catch { return null; } };
 let STORE = loadStore(), STORE_RAW = rawStore();
@@ -2266,6 +2266,7 @@ function renderToday() {
   more.hidden = others <= 0;
   more.textContent = TODAY_ALL ? "Réduire la liste" : others === 1 ? "Voir l'autre arrêt" : `Voir les ${others} autres arrêts`;
   more.setAttribute("aria-expanded", String(TODAY_ALL));
+  townBands($("today-ligne"));
   const np = urgentNoPos(t), npEl = $("today-nopos");
   npEl.hidden = !np.length;
   npEl.textContent = np.length ? `${np.length > 1 ? "Urgents sans position, ajoutés" : "Urgent sans position, ajouté"} en tête au lancement : ${np.map(s => s.name).join(", ")}. Position à enregistrer sur place.` : "";
@@ -2411,9 +2412,11 @@ function renderVoiceBtn() {
   const on = voiceOn(), b = $("run-voice");
   b.setAttribute("aria-pressed", String(on));
   b.setAttribute("aria-label", on ? "Voix activée : toucher pour couper le son" : "Voix coupée : toucher pour la remettre");
-  $("run-voice-lbl").textContent = on ? "Voix" : "Voix coupée";
+  $("run-voice-lbl").textContent = STYLE === "ligne" ? (on ? "Couper la voix" : "Remettre la voix") : on ? "Voix" : "Voix coupée";
+  if (STYLE === "ligne") b.removeAttribute("aria-label");      // le bouton est écrit en toutes lettres
   $("run-voice-ic").setAttribute("href", on ? "#i-voice" : "#i-mute");
 }
+if (STYLE === "ligne") $("cancel-day").before($("run-voice"));      // avec les autres commandes de la journée, sous la ligne
 $("run-voice").addEventListener("click", () => {
   const on = !voiceOn();
   try { localStorage.setItem(VOICE_KEY, on ? "1" : "0"); } catch {}
@@ -2588,15 +2591,41 @@ function renderRun() {
       <button type="button" data-addday aria-label="Ajouter ${esc(s.name)} à aujourd'hui">Ajouter</button></li>`).join("");
   $("near-title").hidden = !near.length;
   renderTimes(t, day);
+  townBands($("run-line"));
   setBottomH();
 }
+// Style Ligne : une bande par ville, le nom écrit le long de ses arrêts. Trop peu d'arrêts pour l'écrire : il reste à plat, au-dessus du premier.
+function townBands(box) {
+  if (STYLE !== "ligne" || !box.offsetHeight) return;
+  const t = curTour(), day = t && runDay(t), cur = day && !day.ended ? currentSite(t, day) : null, top = box.getBoundingClientRect().top, groups = [];
+  if (!t) return;
+  for (const el of box.querySelectorAll("li[data-site], .now")) {
+    el.classList.remove("ville-debut", "ville-cote");
+    if (!el.offsetHeight) continue;
+    const s = el.matches(".now") ? cur : siteById(t, el.dataset.site), town = s ? s.commune || "" : "";
+    if (!groups.length || groups[groups.length - 1].town !== town) groups.push({ town, rows: [] });
+    groups[groups.length - 1].rows.push(el);
+  }
+  for (const g of groups) { g.long = g.rows.length * 6.2 >= g.town.length; g.rows[0].classList.add("ville-debut"); if (g.long) for (const r of g.rows) r.classList.add("ville-cote"); }
+  box.classList.toggle("villes-cote", groups.some(g => g.long));
+  const names = [...box.querySelectorAll(":scope > .nom-ville")], long = groups.filter(g => g.long);
+  while (names.length < long.length) { const e = document.createElement("span"); e.className = "nom-ville"; e.setAttribute("aria-hidden", "true"); box.append(e); names.push(e); }
+  names.forEach((e, i) => {
+    e.hidden = i >= long.length;
+    if (e.hidden) return;
+    const a = long[i].rows[0].getBoundingClientRect(), b = long[i].rows[long[i].rows.length - 1].getBoundingClientRect();
+    e.textContent = long[i].town;
+    e.style.top = `${a.top - top}px`; e.style.height = `${b.bottom - a.top}px`;
+  });
+}
+if (STYLE === "ligne" && "ResizeObserver" in window) { const ro = new ResizeObserver(l => { for (const x of l) townBands(x.target); }); ro.observe($("today-ligne")); ro.observe($("run-line")); }
 // Heures de la journée en cours : arrivée à chaque arrêt restant et retour au dépôt, recalculées à chaque changement, puis toutes les 30 s
 function renderTimes(t, day) {
   const sites = daySites(t, day), rest = day.ended ? [] : sites.filter(s => !s.done), cur = rest[0] || null;
   if (cur) {
     const now = new Date(), at = arrivals(t, rest, now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60, lastDoneSite(t, day) || day.from);
     const back = backTime(t, day, rest), late = day.e && sameDay(back, new Date()) && back.getHours() * 60 + back.getMinutes() > day.e;
-    $("run-eta").textContent = `Retour vers ${fmtHour(back)}`;
+    $("run-eta").innerHTML = `Retour <span class="vers">vers </span>${fmtHour(back).replace(/ /g, "\u00a0")}`;
     $("run-eta").className = "run-back" + (late ? " warn" : "");
     const by = new Map(rest.map((s, i) => [s.id, fmtAt(at[i])]));
     $("now-at").textContent = by.get(cur.id);
@@ -2655,6 +2684,7 @@ $("now-lines").addEventListener("toggle", e => {
 function renderCurrent(t, day, s, sites, doneToday) {
   $("now-label").textContent = `Arrêt ${doneToday.length + 1} sur ${sites.length}`;
   $("now-name").textContent = s.name;
+  $("now-name").dataset.long = s.name.length > 22 ? 2 : s.name.length > 13 ? 1 : 0;      // style Ligne : le nom en grand, plus petit s'il est long
   $("now-n").textContent = sites.indexOf(s) + 1;
   if (MORE_SITE !== s.id) { MORE_SITE = s.id; MORE_OPEN.clear(); }
   const lines = linesOf(t, s), mobs = mobsOf(t, s);
@@ -2665,7 +2695,7 @@ function renderCurrent(t, day, s, sites, doneToday) {
   const prev = prevId ? siteById(t, prevId) : null;
   if (s.lat != null) {
     const l = leg(t, prev || day.from || getDepot(), s), to = navTarget(t, s);
-    $("now-leg").innerHTML = `<span>${l.est ? "Environ " : ""}${fmtKm(l.d)}, ${fmtMin(l.t)} depuis ${prev ? esc(prev.name) : day.from ? "le point de départ" : "le dépôt"}</span>`;
+    $("now-leg").innerHTML = `<span>${l.est ? "Environ " : ""}${fmtKm(l.d)}, ${fmtMin(l.t)} <span class="depuis">depuis ${prev ? esc(prev.name) : day.from ? "le point de départ" : "le dépôt"}</span></span>`;
     $("now-pos").innerHTML = actionsHtml(navItem(to.L, s.name, s.commune, to.L.code || codes), "nav", { coords: false }) +
       (to.n > 1 && siteSpread(lines) > 3 ? `<p class="hint nav-to">Itinéraire vers le mobilier ${to.i + 1}, ${esc(mobilierTxt(to.L) || "type non précisé")}.</p>` : "") + altHtml(lines);
     $("now-coords").innerHTML = coordsHtml(navItem(s, s.name, s.commune, codes));
@@ -3577,10 +3607,15 @@ function fitTo(map, pts, inline) {   // marges : bouton « Agrandir » en haut �
     : { paddingTopLeft: [56, 40], paddingBottomRight: [40, 40], maxZoom: 16, animate: false });
 }
 // Une journée : trajet (ou lignes droites), dépôt, arrêts numérotés dans l'ordre de passage
+// Le trajet : un trait plein (pointillé tant qu'il est estimé) ; style Ligne : deux filets, comme la ligne de l'écran
+function drawRoute(Lf, group, route, pts, big) {
+  const line = (cls, color, weight, opacity) => Lf.polyline(route || pts.map(ll), { color, weight, opacity, dashArray: route ? null : "6 7", className: cls + (route ? "" : " est"), interactive: false }).addTo(group);
+  if (STYLE !== "ligne" || !route) { line("map-route", MAP_COLORS.route, route ? 5 : 3, 0.9); return; }
+  line("map-halo", MAP_COLORS.ring, big ? 13 : 9, 1); line("map-route", MAP_COLORS.route, big ? 9.5 : 6.5, 1); line("map-coeur", MAP_COLORS.ring, big ? 4 : 2.5, 1);
+}
 function dayLayers(Lf, group, t, sites, o) {
   const depot = getDepot(), pts = [depot, ...sites, depot], px = o.popups ? 28 : 22;     // repères plus petits sur les aperçus
-  Lf.polyline(o.route || pts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9, dashArray: o.route ? null : "6 7",
-    className: "map-route" + (o.route ? "" : " est"), interactive: false }).addTo(group);
+  drawRoute(Lf, group, o.route, pts, o.popups);
   const dep = Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [px, px] }), title: depot.name,
     keyboard: false, interactive: !!o.popups, zIndexOffset: -500 });
   if (o.popups) dep.bindPopup(`<strong>${esc(depot.name)}</strong><br>Départ et retour de chaque journée`);
@@ -3655,8 +3690,7 @@ function runLayers(Lf, group, t, v, o) {
     if (o.popups) m.bindPopup(`<strong>${esc(s.name)}</strong><br>Fait${ficheBtn(s)}`, o.bulle);
     m.addTo(group);
   }
-  if (v.todo.length) Lf.polyline(o.route || v.routePts.map(ll), { color: MAP_COLORS.route, weight: o.route ? 5 : 3, opacity: 0.9,
-    dashArray: o.route ? null : "6 7", className: "map-route" + (o.route ? "" : " est"), interactive: false }).addTo(group);
+  if (v.todo.length) drawRoute(Lf, group, o.route, v.routePts, o.popups);
   const depot = getDepot(), px = o.popups ? 28 : 22;
   Lf.marker(ll(depot), { icon: Lf.divIcon({ className: "map-depot", html: ic("home"), iconSize: [px, px] }), title: depot.name, keyboard: false, interactive: false, zIndexOffset: -500 }).addTo(group);
   v.todo.forEach((s, i) => {
@@ -3671,6 +3705,13 @@ function runLayers(Lf, group, t, v, o) {
 function placeMe(M) {
   if (!M || !window.L) return;
   if (!RUN_POS) { if (M.me) { M.me.remove(); M.me = null; } return; }
+  if (STYLE === "ligne") {                       // le fourgon, tourné vers l'arrêt en cours
+    const c = runSite(), to = c && c.s.lat != null ? c.s : null, k = Math.cos(RUN_POS.lat * Math.PI / 180);
+    if (!M.me) M.me = window.L.marker([0, 0], { icon: window.L.divIcon({ className: "map-me map-van", html: "<i></i>", iconSize: [24, 42] }), keyboard: false, interactive: false, zIndexOffset: 1500 }).setLatLng([RUN_POS.lat, RUN_POS.lon]).addTo(M.map);
+    else M.me.setLatLng([RUN_POS.lat, RUN_POS.lon]);
+    if (to) M.me.getElement().firstChild.style.rotate = `${Math.round(Math.atan2((to.lon - RUN_POS.lon) * k, to.lat - RUN_POS.lat) * 180 / Math.PI - 180)}deg`;
+    return;
+  }
   if (!M.me) M.me = window.L.circleMarker([RUN_POS.lat, RUN_POS.lon], { radius: 7, color: MAP_COLORS.ring, weight: 3, fillColor: MAP_COLORS.me, fillOpacity: 1, className: "map-me", interactive: false }).addTo(M.map);
   else M.me.setLatLng([RUN_POS.lat, RUN_POS.lon]);
 }

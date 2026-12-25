@@ -1,6 +1,6 @@
-"""Construit les 4 styles de la V4 : une même page (source/page.html), une base commune (source/base.css) et une feuille de style par version.
-Usage : python v4/construire.py <dossier du site>     → <site>/v4/verre/, sobre/, horaire/, nuit/ et la page de choix <site>/v4/index.html
-La liste d'arrêts (stops.json, stops-meta.json) est copiée à part dans <site>/v4/ : les 4 styles lisent la même.
+"""Construit les styles de la V4 : une même page (source/page.html), une base commune (source/base.css) et une feuille de style par version.
+Usage : python v4/construire.py <dossier du site>     → <site>/v4/verre/, sobre/, horaire/, nuit/, ligne/ et la page de choix <site>/v4/index.html
+La liste d'arrêts (stops.json, stops-meta.json) est copiée à part dans <site>/v4/ : tous les styles lisent la même.
 Sans dépendance : Python 3 suffit.
 """
 import hashlib
@@ -19,6 +19,7 @@ STYLES = {
     "sobre": dict(nom="Sobre", couleur="#ffffff", mode="light", police=BARLOW, texte="Fond blanc, trait fin, bouton vert."),
     "horaire": dict(nom="Horaire", couleur="#ffffff", mode="light", police=SOFIA, texte="L'heure d'arrivée à gauche, comme une fiche horaire."),
     "nuit": dict(nom="Nuit", couleur="#101a21", mode="dark", police=BARLOW, texte="Fond sombre, pour les départs avant le jour."),
+    "ligne": dict(nom="Ligne", couleur="#ffffff", mode="light", police=BARLOW, texte="Un plan de ligne de bus : l'arrêt en cours s'élargit, avec son zigzag jaune."),
 }
 GRAISSES = (500, 600, 700)
 

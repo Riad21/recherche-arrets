@@ -58,11 +58,11 @@ jobs:
           cp -r v3/. site/v3/
           cp site/v2/stops.json site/v2/stops-meta.json site/v3/
           cp logo-urbaneo.png site/v3/ 2>/dev/null || true
-      - name: Générer la V4 (4 styles à l'essai, même liste d'arrêts que la V2)
+      - name: Générer la V4 (5 styles à l'essai, même liste d'arrêts que la V2)
         continue-on-error: true        # un essai : il ne doit jamais bloquer la publication des autres versions
         run: |
           if ! { python v4/construire.py site && cp site/v2/stops.json site/v2/stops-meta.json site/v4/; }; then rm -rf site/v4; exit 1; fi
-          for style in verre sobre horaire nuit; do cp logo-urbaneo.png site/v4/$style/ 2>/dev/null || true; done
+          for style in verre sobre horaire nuit ligne; do cp logo-urbaneo.png site/v4/$style/ 2>/dev/null || true; done
       - name: Tester la V2 (WebKit = moteur d'iOS, Chromium = Android)
         continue-on-error: true
         timeout-minutes: 12
@@ -122,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        style: [verre, sobre, horaire, nuit]
+        style: [verre, sobre, horaire, nuit, ligne]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

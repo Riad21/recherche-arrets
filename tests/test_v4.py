@@ -1,5 +1,5 @@
 """
-Tests de bout en bout de la V4, un style à la fois (verre, sobre, horaire, nuit).
+Tests de bout en bout de la V4, un style à la fois (verre, sobre, horaire, nuit, ligne).
 Usage : python tests/test_v4.py <url_v4/style/> <dossier_captures> [chromium|webkit|tous]
 Le site doit être servi par tests/server_v3.py, comme pour la V3 (stops.json et stops-meta.json dans <site>/v4/).
 
@@ -7,7 +7,7 @@ La V4 garde toutes les fonctions de la V3 : ce fichier rejoue donc les contrôle
 change que ce que les nouveaux écrans changent (liste ADAPTATIONS ci-dessous, une raison par ligne) : un contrôle ajouté à la V3
 sert aussitôt à la V4, et une adaptation devenue inutile arrête le test au lieu d'être ignorée.
 Contrôles propres à la V4, à la fin : vues Arrêt / Ligne / Carte, heures d'arrivée, retour en une touche à la journée en cours,
-données partagées entre les 4 styles et séparées de la V3, police gardée hors ligne, journal coupé.
+données partagées entre les styles et séparées de la V3, police gardée hors ligne, journal coupé.
 """
 import os
 import sys
@@ -34,7 +34,7 @@ adapter('''    check(f"{tag} : journal d'utilisation branché (Google Sheets), m
           jr["url"].startswith("https://script.google.com/macros/s/") and (not jr["robot"] or not sent_log) and page.is_visible("#foot-log"),
 ''', '''    check(f"{tag} : journal d'utilisation coupé pendant l'essai (rien n'est envoyé, rien n'est annoncé)",
           jr["url"] == "" and not sent_log and page.is_hidden("#foot-log"),
-''', "journal coupé pendant l'essai des 4 styles")
+''', "journal coupé pendant l'essai des styles")
 
 # ---------------------------------------------------------------- outils : l'arrêt, la ligne, la carte
 adapter('''def big_text(page, probe, px="25.5px"):''', '''    vue(page, "arret")
@@ -71,6 +71,14 @@ def ligne(page):
     vue(page, "ligne")
 
 
+def voix(page):
+    """Le bouton de la voix : dans la barre du haut, ou écrit en toutes lettres sous la ligne (style Ligne)."""
+    if "/ligne/" in URL:
+        vue(page, "ligne")
+    page.locator("#run-voice").click()
+    vue(page, "arret")
+
+
 def plus(page):
     """L'arrêt en cours, « Position, travaux, commentaire » ouvert sur chaque mobilier."""
     vue(page, "arret")
@@ -78,6 +86,8 @@ def plus(page):
 
 
 def big_text(page, probe, px="25.5px"):''', "vues de la journée en cours")
+adapter('page.click("#run-voice")', 'voix(page)', "bouton de la voix", 2)
+adapter('"Voix coupée" in vo[3]', '("Voix coupée" in vo[3] or "Remettre la voix" in vo[3])', "libellé du bouton de la voix")
 for bouton in ("run-edit", "end-day", "cancel-day"):
     adapter(f'page.click("#{bouton}")', f'ligne(page); page.click("#{bouton}")', "actions sur la journée : dans la vue Ligne", 0)
 adapter('rb = page.locator("#run-done li[data-site] [data-undo]").first', 'ligne(page); rb = page.locator("#run-done li[data-site] [data-undo]").last',
@@ -166,7 +176,7 @@ adapter('''not hdr["meta"] and hdr["id"] == "top" and hdr["wide"] >= 0.9 and hdr
 # ---------------------------------------------------------------- contrôles propres à la V4
 adapter("""with sync_playwright() as p:
     engines =""", r'''
-AUTRES = [s for s in ("verre", "sobre", "horaire", "nuit") if f"/{s}/" not in URL]
+AUTRES = [s for s in ("verre", "sobre", "horaire", "nuit", "ligne") if f"/{s}/" not in URL]
 vis = "(v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }"
 
 
@@ -188,6 +198,18 @@ def run_v4(p, engine):
                  villes: [...document.querySelectorAll('#today-list .ville')].map(e => e.textContent), visibles: [...document.querySelectorAll('#today-list li')].filter(e => e.offsetHeight).length }; }""")
     check(f"{tag} : heure d'arrivée à chaque arrêt, départ et retour au dépôt", h["vu"] == h["attendu"] == sorted(h["vu"]) and len(h["vu"]) == 7 and h["depart"][0] == h["depart"][1]
           and h["retour"][0] == h["retour"][1] and h["visibles"] == 6 and h["villes"][0] == "Miramas", json.dumps(h, ensure_ascii=False))
+
+    if "/ligne/" in URL:                                                     # noms des villes : le long de la ligne, ou à plat au-dessus d'un arrêt seul
+        page.evaluate("document.getElementById('today-more').hidden || document.getElementById('today-more').click()")
+        page.wait_for_timeout(200)
+        v = page.evaluate("""() => { const box = document.getElementById('today-ligne'), R = e => e.getBoundingClientRect(), vus = e => e.offsetWidth > 1 && !e.hidden;
+            const noms = [...box.querySelectorAll('.nom-ville, .ville')].filter(vus).sort((a, b) => R(a).top - R(b).top), at = [...box.querySelectorAll('li .at')].map(R);
+            const attendu = []; for (const li of box.querySelectorAll('li')) { const c = siteById(curTour(), li.dataset.site).commune; if (attendu[attendu.length - 1] !== c) attendu.push(c); }
+            return { noms: noms.map(e => e.textContent), attendu, cote: noms.filter(e => e.matches('.nom-ville')).length,
+                     touche: noms.some(e => at.some(a => R(e).left < a.right - 1 && R(e).right > a.left + 1 && R(e).top < a.bottom - 1 && R(e).bottom > a.top + 1)), sort: noms.some(e => R(e).right > innerWidth + 1) }; }""")
+        check(f"{tag} : chaque ville écrite une fois, le long de ses arrêts ou au-dessus, sans toucher les heures",
+              v["noms"] == v["attendu"] and v["cote"] >= 1 and not v["touche"] and not v["sort"], json.dumps(v, ensure_ascii=False))
+        page.evaluate("document.getElementById('today-more').click()")
 
     # 2. Journée en cours : l'arrêt (précédent et deux suivants), toute la ligne, la carte ; « Arrêt terminé » toujours visible
     page.click("#today-start")
@@ -244,7 +266,7 @@ def run_v4(p, engine):
         guard(page)
     check(f"{tag} : une touche ramène à la journée en cours depuis Bon et Recherche", back == [True, [True, "AFPA"], True, [True, "AFPA"]] and page.inner_text("#now-name") == "AFPA", json.dumps(back, ensure_ascii=False))
 
-    # 4. Mêmes données dans les 4 styles, à part de la V3 ; un onglet resté en arrière-plan n'écrase rien et se met à jour
+    # 4. Mêmes données dans tous les styles, à part de la V3 ; un onglet resté en arrière-plan n'écrase rien et se met à jour
     n_done = "(() => { const t = curTour(), d = t && curDay(t); return d ? d.done.length : null; })()"
     autre = ctx.new_page()
     autre.bring_to_front()                                                   # l'onglet regardé : sinon WebKit peut suspendre ses animations
@@ -262,7 +284,7 @@ def run_v4(p, engine):
         page.evaluate("(v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), 0); }", "visible")
     page.wait_for_selector("#run:not([hidden])")
     apres = page.evaluate(n_done)
-    check(f"{tag} : les 4 styles ouvrent la même journée (liste d'arrêts téléchargée une seule fois)", memes == ["AFPA", 2, True, True], json.dumps(memes, ensure_ascii=False))
+    check(f"{tag} : les styles ouvrent la même journée (liste d'arrêts téléchargée une seule fois)", memes == ["AFPA", 2, True, True], json.dumps(memes, ensure_ascii=False))
     check(f"{tag} : deux styles ouverts : l'onglet en arrière-plan n'écrase rien et se met à jour quand on y revient", garde == 3 and apres == 3, f"{garde} {apres}")
     autre.close()
     cles = page.evaluate("Object.keys(localStorage)")
