@@ -58,6 +58,11 @@ jobs:
           cp -r v3/. site/v3/
           cp site/v2/stops.json site/v2/stops-meta.json site/v3/
           cp logo-urbaneo.png site/v3/ 2>/dev/null || true
+      - name: Générer la V4 (4 styles à l'essai, même liste d'arrêts que la V2)
+        continue-on-error: true        # un essai : il ne doit jamais bloquer la publication des autres versions
+        run: |
+          if ! { python v4/construire.py site && cp site/v2/stops.json site/v2/stops-meta.json site/v4/; }; then rm -rf site/v4; exit 1; fi
+          for style in verre sobre horaire nuit; do cp logo-urbaneo.png site/v4/$style/ 2>/dev/null || true; done
       - name: Tester la V2 (WebKit = moteur d'iOS, Chromium = Android)
         continue-on-error: true
         timeout-minutes: 12
@@ -105,6 +110,37 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # Contrôles de la V4, à part : ils ne retardent pas la publication et ne la bloquent pas
+  essai-v4:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [verre, sobre, horaire, nuit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tester le style (WebKit = moteur d'iOS, Chromium = Android)
+        run: |
+          pip install -q playwright
+          timeout 300 python -m playwright install --with-deps webkit chromium > installation.txt 2>&1 || echo "installation incomplète"
+          mkdir -p /tmp/site/v3 && cp -r v3/. /tmp/site/v3/ && python v4/construire.py /tmp/site
+          for d in v3 v4; do cp data/v2/stops.json data/v2/stops-meta.json /tmp/site/$d/; done
+          nohup python tests/server_v3.py /tmp/site 8770 > /dev/null 2>&1 &
+          sleep 2
+          timeout 1000 python -u tests/test_v4.py http://127.0.0.1:8770/v4/${{ matrix.style }}/ /tmp/sortie tous 2>&1 | tee sortie.txt || true
+          echo '## Tests V4, style ${{ matrix.style }}' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat sortie.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: build

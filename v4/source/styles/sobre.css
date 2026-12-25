@@ -1,0 +1,16 @@
+/* Style Sobre : fond blanc, trait fin bleu nuit, bouton vert comme dans la V3. Police Barlow Semi Condensed. */
+:root {
+  color-scheme:light;
+  --font:"Barlow Semi Condensed", system-ui, -apple-system, Roboto, sans-serif; --u:calc(1.13 / 17);
+  --bg:#fff; --card:#fff; --bar:#fff; --fenetre:#fff; --bande:#f2f6f8; --ink:#12344d; --mute:#5a6e7d; --line:#d5dee4; --field:#c3cfd8; --contour:#12344d; --fill:#edf2f5; --track:#dfe7ec;
+  --accent:#12344d; --plein:#12344d; --on:#fff; --btn:#12344d; --on-btn:#fff; --cta:#15803d; --on-cta:#fff;
+  --ok:#15803d; --on-ok:#fff; --ok-bg:#eef7f1; --ok-ink:#14532d; --danger:#b42318; --on-danger:#fff; --ko-bg:#fcebe9; --ko-ink:#9b1c12; --warn-bg:#fff4d6; --warn-ink:#7a4a00; --later:#5a6e7d;
+  --focus:#2f80c8; --toast:#12344d; --on-toast:#fff; --toast-lien:#a9d6f7; --voile:rgb(18 52 77 / .5); --case:#12344d;
+  --fait:#12344d; --on-fait:#fff; --reste:#a9bbc8; --st-fond:#fff; --st-bord:#12344d; --st-ink:#12344d; --st-bout:#12344d;
+  --map-route:#2a6fb5; --map-rest:#7b8794; --map-done:#c3cbd3; --map-ring:#fff; --map-me:#2563eb; --map-bg:#e8eef2; --mention:rgb(255 255 255 / .85);
+  --r1:6px; --r2:8px; --r3:10px; --r4:14px; --r-chip:8px; --r-case:6px;
+}
+/* À plat : des filets, pas de cartes empilées */
+.card { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:14px 0; margin:0; }
+.card.done-card, .card.suggest, .card.finish, #today-running { border:1.5px solid var(--contour); border-radius:var(--r3); padding:14px; margin:6px 0 12px; }
+.card.suggest { border-color:var(--warn-ink); }

@@ -1,0 +1,47 @@
+/* Style Nuit : fond sombre pour les départs avant le jour, une seule couleur chaude pour l'action principale. Police Barlow Semi Condensed. */
+:root {
+  color-scheme:dark;
+  --font:"Barlow Semi Condensed", system-ui, -apple-system, Roboto, sans-serif; --u:calc(1.13 / 17);
+  --bg:#101a21; --card:#1b2932; --bar:#1b2932; --fenetre:#1b2932; --champ:#101a21; --bande:#101a21; --ink:#f3f6f7; --mute:#a5b5bf; --line:#30414c; --field:#4a5f6c; --contour:#8ca0ad; --fill:#2a3c47; --track:#30414c;
+  --accent:#f3f6f7; --plein:#3a4d59; --on:#f3f6f7; --btn:#f6b73c; --on-btn:#101a21; --cta:#f6b73c; --on-cta:#101a21;
+  --ok:#5ec98c; --on-ok:#0d1f16; --ok-bg:#183529; --ok-ink:#9fe3bb; --danger:#ff8a7a; --on-danger:#2a0d09; --ko-bg:#43211d; --ko-ink:#ffb3a7; --warn-bg:#43351a; --warn-ink:#ffd27a; --later:#8ca0ad;
+  --focus:#7cc4ff; --toast:#f3f6f7; --on-toast:#101a21; --toast-lien:#7a4a00; --voile:rgb(3 8 12 / .66); --case:#8ca0ad;
+  --fait:#6c8190; --on-fait:#101a21; --reste:#3a4d59; --st-fond:#101a21; --st-bord:#8ca0ad; --st-ink:#f3f6f7; --st-bout:#f6b73c;
+  --map-route:#ffcf6b; --map-rest:#8ca0ad; --map-done:#5a6c78; --map-ring:#101a21; --map-me:#58b2ff; --map-bg:#18242c; --mention:rgb(16 26 33 / .82);
+  --r1:9px; --r2:14px; --r3:16px; --r4:22px; --r-chip:20px; --r-case:9px; --r-bout:5px;
+}
+.brand, header { background:var(--bg); }
+header { background:var(--bg); }
+.card { border:0; border-radius:var(--r3); padding:14px; margin:0 0 10px; }
+.card.suggest { border:1.5px solid var(--warn-ink); }
+#panel-tour > #tour-body > .card, details.box, .row-link { background:none; }
+#panel-tour > #tour-body > .card { padding:14px 0; border-bottom:1px solid var(--line); border-radius:0; margin:0; }
+.map-btn, .chip:not([aria-pressed="true"]) { border-color:transparent; background:var(--card); }
+.chip[aria-pressed="true"] { border-color:transparent; }
+.secondary { border-color:transparent; background:var(--fill); }
+.start-bar .secondary, .run-foot .secondary { background:var(--plein); }
+.start-bar, .tabs, .now-actions, .run-foot { border-top:0; }
+/* Onglets et vues : un choix dans une même pastille */
+.tabs { padding-block:0 calc(env(safe-area-inset-bottom, 0px) + 6px); --onglets-h:58px; }
+.tabs::before, .run-tabs::before { content:""; position:absolute; z-index:-1; background:var(--bg); border-radius:25px; }
+.tabs::before { inset:2px var(--cote) calc(env(safe-area-inset-bottom, 0px) + 6px); }
+.tabs, .run-tabs { isolation:isolate; }
+[role="tab"] { min-block-size:44px; margin:5px 3px 5px; border:0; border-radius:22px; }
+[role="tab"][aria-selected="true"], .run-tabs button[aria-pressed="true"] { background:var(--plein); color:var(--on); }
+:root { --onglets-h:60px; }
+.run-tabs { position:relative; margin:2px 0 8px; padding:3px; border:0; }
+.run-tabs::before { inset:0; background:var(--card); border-radius:20px; }
+.run-tabs button { min-block-size:36px; margin:0; border:0; border-radius:18px; }
+.now-go :is(.actions a, .listen-btn), .actions a, .tour-btn { border-color:transparent; background:var(--card); }
+:is(.card, dialog) :is(.actions a, .tour-btn):where(:not(.now-go *)) { border-color:transparent; background:var(--fill); }
+.now .now-head > .n { box-shadow:none; }
+#run[data-vue="carte"] .now { background:var(--bg); }
+.map-close { background:var(--fill); }
+/* Plan IGN assombri : clarté inversée, teintes gardées */
+.leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.88) saturate(.7); }
+.map-pin, .map-depot { box-shadow:0 1px 4px rgb(0 0 0 / .7); }
+.leaflet-marker-icon.map-pin { background:#e8eef1; color:#101a21; }
+.leaflet-marker-icon.map-pin:is(.cur, .first) { background:var(--cta); color:var(--on-cta); box-shadow:0 0 0 4px rgb(246 183 60 / .35), 0 1px 4px rgb(0 0 0 / .7); }
+.leaflet-marker-icon.map-pin.day-ok { background:var(--ok); color:var(--on-ok); }
+.leaflet-marker-icon.map-pin.day-ko { background:var(--danger); color:var(--on-danger); }
+.leaflet-marker-icon.map-depot { background:#101a21; border-color:#e8eef1; color:#f3f6f7; }

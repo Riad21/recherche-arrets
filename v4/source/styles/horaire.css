@@ -1,0 +1,50 @@
+/* Style Horaire : une fiche horaire. L'heure d'arrivée à gauche, un trait bleu, des points au lieu des numéros. Police Sofia Sans Semi Condensed. */
+:root {
+  color-scheme:light;
+  --font:"Sofia Sans Semi Condensed", system-ui, -apple-system, Roboto, sans-serif; --u:calc(1.13 / 17);
+  --bg:#fff; --card:#fff; --bar:#fff; --fenetre:#fff; --bande:#edf3fc; --ink:#14284b; --mute:#5b6b86; --line:#d3dcea; --field:#bfcce0; --contour:#1f57c3; --fill:#edf2fa; --track:#dce5f3;
+  --accent:#1f57c3; --plein:#1f57c3; --on:#fff; --btn:#1f57c3; --on-btn:#fff; --cta:#1f57c3; --on-cta:#fff;
+  --ok:#1b7a4b; --on-ok:#fff; --ok-bg:#eaf6ef; --ok-ink:#14532d; --danger:#b3261e; --on-danger:#fff; --ko-bg:#fbeae9; --ko-ink:#9a1b14; --warn-bg:#fff3d1; --warn-ink:#7a4a00; --later:#5b6b86;
+  --focus:#7aa5ee; --toast:#14284b; --on-toast:#fff; --toast-lien:#b3cdff; --voile:rgb(20 40 75 / .5); --case:#1f57c3;
+  --fait:#9fb0cc; --on-fait:#14284b; --reste:#1f57c3; --st-fond:#fff; --st-bord:#1f57c3; --st-ink:#1f57c3; --st-bout:#1f57c3;
+  --map-route:#1f57c3; --map-rest:#7b89a3; --map-done:#c3ccdb; --map-ring:#fff; --map-me:#0ea5c6; --map-bg:#e8edf5; --mention:rgb(255 255 255 / .85);
+  --r1:8px; --r2:12px; --r3:14px; --r4:20px; --r-chip:14px; --r-case:50%; --r-bout:3px;
+  --heure:calc(56rem * var(--u)); --trait:3px; --st:calc(var(--heure) + 32px); --st-gap:0px; --col-at:0px;      /* heure, point, texte */
+}
+.card { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:14px 0; margin:0; }
+.card.done-card, .card.suggest, .card.finish, #today-running { border:1.5px solid var(--contour); border-radius:var(--r3); padding:14px; margin:6px 0 12px; }
+.card.suggest { border-color:var(--warn-ink); }
+
+:is(#today-list, #run-done, #run-next) .site-row, .bout, .now-head { grid-template-columns:calc(var(--heure) + 6px) 16px minmax(0, 1fr); column-gap:0; }
+.ligne :is(.at, .n, .txt), .now-head > * { grid-row:1; }
+.ligne .at { grid-column:1; padding-inline-end:8px; text-align:end; font-weight:600; font-size:calc(16.8rem * var(--u)); }
+.quoi { margin-inline-end:0; }
+.ligne :is(.site-row, .bout, .now-head) > .n { grid-column:2; }
+.ligne :is(.site-row, .bout) > .txt, .now-head .now-id { grid-column:3; padding-inline-start:10px; }
+:is(#today-list, #run-done, #run-next) li::before, .bout::before, .today-more::before { inset-inline-start:calc(var(--heure) + 14px - var(--trait) / 2); }
+:is(#today-list, #run-done, #run-next) .site-row > .n { inline-size:14px; block-size:14px; margin-block-start:11px; border-width:3px; font-size:0; }
+:is(#today-list, #run-done, #run-next) .site-row { padding-block:5px 7px; }
+.ligne .site-row .at { padding-block-start:1px; }
+.ligne .bout > .n { inline-size:14px; block-size:14px; }
+#run-done .n .ic { display:none; }
+#run-done .site-row > :is(.at, .txt b) { color:var(--mute); font-weight:500; }
+.ligne .today-list li.first .n { background:var(--cta); }
+
+.now::before { inset-inline-start:calc(var(--bord) + var(--heure) + 14px - var(--trait) / 2); }
+.now .now-head > .n { inline-size:22px; block-size:22px; margin-block-start:9px; margin-inline:-3px; border-width:7px; background:#fff; color:var(--ink); font-size:0; box-shadow:0 0 0 2px var(--bande); }
+#now-at { display:block; grid-column:1; padding-inline-end:10px; text-align:end; font-weight:700; font-size:calc(17.6rem * var(--u)); line-height:1.2; color:var(--accent); margin-block-start:10px; white-space:nowrap; }
+#run[data-vue="ligne"] #now-at, #run[data-vue="ligne"] .now .now-head > .n { margin-block-start:3px; }
+#run[data-vue="arret"] #run-done .site-row { grid-template-columns:calc(var(--heure) + 6px) 16px minmax(0, 1fr); }
+#run[data-vue="arret"] #run-done .at { display:block; }
+#run[data-vue="arret"] #run-done .site-row > .n { margin-block-start:0; align-self:center; }
+/* Les 4 boutons dans un seul cadre */
+.now-go { gap:1px; border:1px solid var(--line); border-radius:var(--r2); background:var(--line); overflow:hidden; }
+.now-go :is(.actions a, .listen-btn) { border:0; border-radius:0; min-block-size:49px; font-size:calc(15rem * var(--u)); }
+.now-go :is(.actions a, .listen-btn) .ic { color:var(--accent); }
+@media (max-width:374px) { .now-go :is(.actions a, .listen-btn) { font-size:calc(14rem * var(--u)); } }      /* « Google Maps » sur une ligne */
+.now-go .nav-to { background:var(--card); }
+.now-go :is(.nav-to, .pos-warn) { margin:0; padding:8px 12px; border-radius:0; }
+#run[data-vue="carte"] .now-head { grid-template-columns:auto 0 minmax(0, 1fr); }
+#run[data-vue="carte"] .now .now-head > .n { display:none; }
+#run[data-vue="carte"] :is(.now-go) { margin-inline-start:0; }
+#run[data-vue="carte"] #now-at { margin-block-start:4px; }
